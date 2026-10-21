@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['product_id', 'user_id', 'order_item_id', 'rating', 'content'])]
+#[Fillable(['product_id', 'user_id', 'order_item_id', 'rating', 'content', 'is_hidden'])]
 class Review extends Model
 {
     protected function casts(): array
     {
         return [
             'rating' => 'integer',
+            'is_hidden' => 'boolean',
         ];
     }
 

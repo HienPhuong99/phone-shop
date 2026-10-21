@@ -33,6 +33,8 @@
                             ['route' => 'admin.announcements.index', 'label' => 'Thông báo'],
                             ['route' => 'admin.posts.index', 'label' => 'Tin tức'],
                             ['route' => 'admin.orders.index', 'label' => 'Đơn hàng'],
+                            ['route' => 'admin.customers.index', 'label' => 'Khách hàng'],
+                            ['route' => 'admin.reviews.index', 'label' => 'Đánh giá'],
                         ];
                     @endphp
                     @foreach ($links as $link)

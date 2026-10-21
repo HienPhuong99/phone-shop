@@ -109,7 +109,7 @@ class Product extends Model
 
     public function reviews(): HasMany
     {
-        return $this->hasMany(Review::class);
+        return $this->hasMany(Review::class)->where('is_hidden', false);
     }
 
     public function wishlists(): HasMany
