@@ -186,3 +186,7 @@ npm run build
 ```
 
 (or `composer run dev` if they're actively developing and want it to auto-rebuild on save).
+
+## Git workflow
+
+- When a task is finished and verified (tests pass, Pint clean), commit and push to `origin/main` right away without asking. Commit messages follow the existing convention: Vietnamese without diacritics.

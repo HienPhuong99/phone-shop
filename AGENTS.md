@@ -45,3 +45,7 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+## Git workflow
+
+- When a task is finished and verified (tests pass, Pint clean), commit and push to `origin/main` right away without asking. Commit messages follow the existing convention: Vietnamese without diacritics.
