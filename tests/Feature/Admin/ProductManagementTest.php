@@ -311,4 +311,48 @@ class ProductManagementTest extends TestCase
         $response->assertRedirect();
         $this->assertNotNull($this->category->fresh());
     }
+
+    public function test_deleting_an_image_or_its_product_removes_the_files_from_disk(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $upload = fn () => $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
+            'image' => UploadedFile::fake()->image('gallery.jpg'),
+        ]);
+        $filesOf = fn ($image) => ['products/'.basename($image->url), 'products/'.basename($image->thumb_url)];
+
+        $upload();
+        $image = $product->images()->first();
+        Storage::disk('public')->assertExists($filesOf($image));
+
+        $this->actingAs($this->admin)->delete(route('admin.products.images.destroy', [$product, $image]));
+        Storage::disk('public')->assertMissing($filesOf($image));
+
+        $upload();
+        $image = $product->images()->first();
+        // A seeded photo hosted elsewhere is not ours to delete and must not trip the cleanup.
+        $product->images()->create(['url' => 'https://cdn.example.com/a.jpg', 'thumb_url' => 'https://cdn.example.com/a.jpg', 'sort_order' => 9]);
+
+        $this->actingAs($this->admin)->delete(route('admin.products.destroy', $product))->assertRedirect();
+        Storage::disk('public')->assertMissing($filesOf($image));
+    }
+
+    public function test_a_name_that_slugs_like_an_existing_one_is_refused_not_a_server_error(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.brands.store'), ['name' => 'APPLE'])
+            ->assertSessionHasErrors('name');
+
+        $other = Category::create(['name' => 'Máy tính bảng', 'slug' => 'may-tinh-bang']);
+        $this->actingAs($this->admin)
+            ->put(route('admin.categories.update', $other), ['name' => 'Điện Thoại'])
+            ->assertSessionHasErrors('name');
+
+        // Saving a record under its own name is not a clash.
+        $this->actingAs($this->admin)
+            ->put(route('admin.categories.update', $this->category), ['name' => 'Điện thoại'])
+            ->assertSessionHasNoErrors();
+    }
 }

@@ -15,11 +15,11 @@
             </div>
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Hotline</h2>
-                <p class="text-sm text-ink">{{ config('shop.phone') }}</p>
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('shop.phone')) }}" class="text-sm font-semibold text-brand hover:underline">{{ config('shop.phone') }}</a>
             </div>
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Email</h2>
-                <p class="text-sm text-ink">{{ config('shop.email') }}</p>
+                <a href="mailto:{{ config('shop.email') }}" class="text-sm font-semibold text-brand hover:underline break-all">{{ config('shop.email') }}</a>
             </div>
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Giờ làm việc</h2>

@@ -35,7 +35,7 @@ class VnpayController extends Controller
         // here regardless of who's viewing: it only ever reveals the one
         // order this valid, signature-verified VNPay callback already named.
         $orderUrl = $order
-            ? ($order->user_id ? route('orders.show', $order) : URL::signedRoute('orders.guest-show', ['order' => $order]))
+            ? ($order->user_id ? route('orders.show', $order) : $order->guestUrl())
             : null;
 
         return view('vnpay.return', [
@@ -108,7 +108,7 @@ class VnpayController extends Controller
                 $order->update(['status' => Order::STATUS_PAID]);
             } else {
                 $order->update(['status' => Order::STATUS_CANCELLED]);
-                $order->restoreStock();
+                $order->releaseStockAndCoupon();
             }
 
             return true;

@@ -163,6 +163,12 @@ class GuestCheckoutTest extends TestCase
 
         $response->assertOk();
         $response->assertSee($order->order_code);
+
+        // The link checkout hands out lapses after 30 days.
+        $guestUrl = $order->guestUrl();
+        $this->get($guestUrl)->assertOk();
+        $this->travel(31)->days();
+        $this->get($guestUrl)->assertForbidden();
     }
 
     public function test_a_logged_in_user_still_gets_the_normal_order_confirmation(): void

@@ -305,7 +305,7 @@
                                 class="flex flex-col items-center justify-center gap-0.5 rounded-xl border-[1.5px] px-2 py-2.5 text-center transition"
                             >
                                 <span class="text-sm font-semibold text-ink" x-text="storage"></span>
-                                <span class="text-[11px] text-ink-soft" x-text="new Intl.NumberFormat('vi-VN').format(priceForStorage(storage)) + 'đ'"></span>
+                                <span class="text-[11px] text-ink" x-text="new Intl.NumberFormat('vi-VN').format(priceForStorage(storage)) + 'đ'"></span>
                             </button>
                         </template>
                     </div>

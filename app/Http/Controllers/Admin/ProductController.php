@@ -85,7 +85,10 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
+        $files = $product->images()->get(['url', 'thumb_url'])->flatMap(fn ($image) => [$image->url, $image->thumb_url])->all();
+
         $product->delete();
+        $this->imageUploadService->delete(...$files);
 
         $this->bustCategoryAndSeriesNavCache();
 

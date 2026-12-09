@@ -47,6 +47,23 @@ class ImageUploadService
         return new ImageVariant($url, $thumbUrl);
     }
 
+    /**
+     * Remove the files behind URLs this service handed out. URLs that do not
+     * point at the public disk (seeded remote photos) are left alone.
+     */
+    public function delete(?string ...$urls): void
+    {
+        $prefix = Storage::disk('public')->url('');
+
+        $paths = collect($urls)
+            ->filter(fn (?string $url) => $url !== null && str_starts_with($url, $prefix))
+            ->map(fn (string $url) => substr($url, strlen($prefix)))
+            ->unique()
+            ->all();
+
+        Storage::disk('public')->delete($paths);
+    }
+
     private function renderVariant(GdImage $source, int $sourceWidth, int $sourceHeight, int $maxDimension, string $directory, string $filename): string
     {
         [$width, $height] = $this->fitDimensions($sourceWidth, $sourceHeight, $maxDimension);

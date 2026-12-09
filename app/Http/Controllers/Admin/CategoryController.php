@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -77,6 +78,12 @@ class CategoryController extends Controller
         ]);
 
         $data['slug'] = Str::slug($data['name']);
+
+        // The slug is the unique key, so two names that slug alike ("iPhone" / "iphone")
+        // are refused here instead of surfacing as a database error.
+        if (Category::where('slug', $data['slug'])->whereKeyNot($category?->getKey())->exists()) {
+            throw ValidationException::withMessages(['name' => 'Đã có danh mục khác trùng tên này.']);
+        }
 
         return $data;
     }

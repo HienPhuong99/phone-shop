@@ -14,7 +14,6 @@ use App\Services\VnpayService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -194,7 +193,7 @@ class CheckoutController extends Controller
         // A guest has no account to view "my orders" on, so the signed
         // link is their way back to this confirmation — the signature is
         // what proves it's genuinely their order without a login.
-        $signedUrl = URL::signedRoute('orders.guest-show', ['order' => $order]);
+        $signedUrl = $order->guestUrl();
 
         return redirect($signedUrl)->with('status', 'Đặt hàng thành công!');
     }

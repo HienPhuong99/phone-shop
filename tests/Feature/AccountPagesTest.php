@@ -1,0 +1,45 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Order;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AccountPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_dashboard_lists_only_the_customers_own_recent_orders(): void
+    {
+        $customer = User::factory()->create(['name' => 'Khách A']);
+        $other = User::factory()->create();
+
+        Order::create(['user_id' => $customer->id, 'order_code' => 'DHMINE0001', 'total_amount' => 1000000, 'shipping_fee' => 0, 'status' => Order::STATUS_PENDING, 'payment_method' => 'cod']);
+        Order::create(['user_id' => $other->id, 'order_code' => 'DHOTHER001', 'total_amount' => 2000000, 'shipping_fee' => 0, 'status' => Order::STATUS_PENDING, 'payment_method' => 'cod']);
+
+        $this->actingAs($customer)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Xin chào, Khách A')
+            ->assertSee('DHMINE0001')
+            ->assertDontSee('DHOTHER001')
+            ->assertDontSee("You're logged in!");
+    }
+
+    public function test_sign_in_page_is_in_vietnamese_and_links_to_sign_up(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Đăng nhập')
+            ->assertSee(route('register'))
+            ->assertDontSee('fonts.bunny.net');
+    }
+
+    public function test_validation_messages_name_fields_in_vietnamese(): void
+    {
+        $this->from(route('register'))
+            ->post(route('register'), ['name' => '', 'email' => 'not-an-email', 'password' => 'x', 'password_confirmation' => 'y'])
+            ->assertSessionHasErrors(['name' => 'Trường tên không được bỏ trống.']);
+    }
+}

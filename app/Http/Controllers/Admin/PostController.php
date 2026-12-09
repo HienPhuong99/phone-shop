@@ -76,14 +76,17 @@ class PostController extends Controller
     public function update(Request $request, Post $post): RedirectResponse
     {
         $data = $this->validated($request, $post);
+        $replacedThumbnails = [];
 
         if ($request->hasFile('thumbnail')) {
             $image = $this->imageUploadService->store($request->file('thumbnail'), 'posts');
             $data['thumbnail'] = $image->url;
             $data['thumbnail_thumb'] = $image->thumbUrl;
+            $replacedThumbnails = [$post->thumbnail, $post->thumbnail_thumb];
         }
 
         $post->update($data);
+        $this->imageUploadService->delete(...$replacedThumbnails);
 
         return redirect()->route('admin.posts.edit', $post)->with('status', 'Đã cập nhật bài viết.');
     }
@@ -91,6 +94,7 @@ class PostController extends Controller
     public function destroy(Post $post): RedirectResponse
     {
         $post->delete();
+        $this->imageUploadService->delete($post->thumbnail, $post->thumbnail_thumb);
 
         return redirect()->route('admin.posts.index')->with('status', 'Đã xoá bài viết.');
     }

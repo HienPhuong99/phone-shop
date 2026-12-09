@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Console\Commands\ExpireUnpaidOrders;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
@@ -80,5 +83,38 @@ class OrderManagementTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertSame(Order::STATUS_CANCELLED, $this->order->fresh()->status);
+    }
+
+    public function test_cancelling_an_order_gives_its_coupon_use_back(): void
+    {
+        $coupon = Coupon::create(['code' => 'GIAM10', 'type' => Coupon::TYPE_PERCENT, 'value' => 10, 'max_uses' => 1, 'used_count' => 1, 'active' => true]);
+        $this->order->update(['coupon_code' => 'GIAM10']);
+
+        $this->actingAs($this->admin)->patch(route('admin.orders.update', $this->order), ['status' => 'cancelled']);
+
+        $this->assertSame(0, $coupon->fresh()->used_count);
+    }
+
+    public function test_unpaid_vnpay_orders_expire_and_release_what_they_held(): void
+    {
+        $this->order->update(['payment_method' => 'vnpay', 'coupon_code' => 'GIAM10']);
+        $this->order->forceFill(['created_at' => now()->subMinutes(ExpireUnpaidOrders::MINUTES + 1)])->save();
+        Payment::create(['order_id' => $this->order->id, 'gateway' => 'vnpay', 'amount' => 30000000, 'status' => Payment::STATUS_PENDING]);
+        $coupon = Coupon::create(['code' => 'GIAM10', 'type' => Coupon::TYPE_PERCENT, 'value' => 10, 'used_count' => 1, 'active' => true]);
+
+        // Fresh VNPay order and an old COD order: both must be left alone.
+        $fresh = Order::create(['order_code' => 'DHFRESH001', 'total_amount' => 1, 'shipping_fee' => 0, 'status' => Order::STATUS_PENDING, 'payment_method' => 'vnpay']);
+        $cod = Order::create(['order_code' => 'DHCOD00001', 'total_amount' => 1, 'shipping_fee' => 0, 'status' => Order::STATUS_PENDING, 'payment_method' => 'cod']);
+        $cod->forceFill(['created_at' => now()->subDay()])->save();
+
+        $this->artisan('orders:expire-unpaid')->assertSuccessful();
+        $this->artisan('orders:expire-unpaid')->assertSuccessful();
+
+        $this->assertSame(Order::STATUS_CANCELLED, $this->order->fresh()->status);
+        $this->assertSame(Payment::STATUS_FAILED, $this->order->payment->fresh()->status);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+        $this->assertSame(0, $coupon->fresh()->used_count);
+        $this->assertSame(Order::STATUS_PENDING, $fresh->fresh()->status);
+        $this->assertSame(Order::STATUS_PENDING, $cod->fresh()->status);
     }
 }

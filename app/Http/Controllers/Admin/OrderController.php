@@ -51,7 +51,7 @@ class OrderController extends Controller
             $order->update($data);
 
             if (! $wasCancelled && $data['status'] === Order::STATUS_CANCELLED) {
-                $order->restoreStock();
+                $order->releaseStockAndCoupon();
             }
 
             return true;

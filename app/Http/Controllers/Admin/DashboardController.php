@@ -14,20 +14,19 @@ class DashboardController extends Controller
     public function index(): View
     {
         $totalOrders = Order::count();
-        $completedStatuses = [Order::STATUS_PAID, Order::STATUS_COMPLETED];
-        $totalRevenue = Order::whereIn('status', $completedStatuses)->sum('total_amount');
+        $totalRevenue = Order::revenue()->sum('total_amount');
         $ordersToday = Order::whereDate('created_at', today())->count();
-        $revenueThisMonth = Order::whereIn('status', $completedStatuses)
+        $revenueThisMonth = Order::revenue()
             ->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
             ->sum('total_amount');
 
         $days = collect(range(6, 0))->map(fn ($i) => Carbon::today()->subDays($i));
 
-        $revenueByDay = $days->map(function (Carbon $day) use ($completedStatuses) {
+        $revenueByDay = $days->map(function (Carbon $day) {
             return [
                 'label' => $day->format('d/m'),
-                'value' => (float) Order::whereIn('status', $completedStatuses)
+                'value' => (float) Order::revenue()
                     ->whereDate('created_at', $day)
                     ->sum('total_amount'),
             ];
@@ -44,7 +43,7 @@ class DashboardController extends Controller
         $topProducts = OrderItem::query()
             ->select('product_name_snapshot')
             ->selectRaw('SUM(quantity) as total_sold')
-            ->whereHas('order', fn ($q) => $q->whereIn('status', [Order::STATUS_PAID, Order::STATUS_COMPLETED])
+            ->whereHas('order', fn ($q) => $q->revenue()
                 ->whereMonth('created_at', now()->month)
                 ->whereYear('created_at', now()->year))
             ->groupBy('product_name_snapshot')
