@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Review;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -28,13 +29,18 @@ class ReviewController extends Controller
             'content' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        Review::create([
-            'product_id' => $product->id,
-            'user_id' => $user->id,
-            'order_item_id' => $orderItem->id,
-            'rating' => $data['rating'],
-            'content' => $data['content'] ?? null,
-        ]);
+        try {
+            Review::create([
+                'product_id' => $product->id,
+                'user_id' => $user->id,
+                'order_item_id' => $orderItem->id,
+                'rating' => $data['rating'],
+                'content' => $data['content'] ?? null,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // A double-clicked submit: the first request already saved it.
+            return back()->with('error', 'Bạn đã đánh giá sản phẩm này rồi.');
+        }
 
         return back()->with('status', 'Cảm ơn bạn đã đánh giá sản phẩm!');
     }
