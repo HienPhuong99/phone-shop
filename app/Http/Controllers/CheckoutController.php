@@ -33,7 +33,7 @@ class CheckoutController extends Controller
         $cart->load(['items.variant.product']);
 
         if ($cart->items->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Giỏ hàng của bạn đang trống.');
+            return redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
 
         $user = $request->user();
@@ -68,7 +68,7 @@ class CheckoutController extends Controller
         $cart->load('items.variant');
 
         if ($cart->items->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Giỏ hàng của bạn đang trống.');
+            return redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
 
         if (! empty($data['address_id'])) {

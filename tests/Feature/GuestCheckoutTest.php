@@ -67,7 +67,9 @@ class GuestCheckoutTest extends TestCase
     public function test_looking_at_the_cart_or_checkout_stores_no_cart_until_something_is_added(): void
     {
         $this->get(route('cart.index'))->assertOk();
-        $this->get(route('checkout.index'))->assertRedirect(route('cart.index'));
+        $this->followingRedirects()->get(route('checkout.index'))
+            ->assertSee('Hãy thêm sản phẩm vào giỏ trước khi thanh toán.')
+            ->assertSeeTextInOrder(['Giỏ hàng của bạn đang trống.']);
         $this->post(route('cart.coupon.apply'), ['code' => 'KHONGCO']);
         $this->assertDatabaseCount('carts', 0);
 
