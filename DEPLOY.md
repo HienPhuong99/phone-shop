@@ -82,7 +82,7 @@ Không bắt buộc cho môi trường local/demo — driver `database` mặc đ
 
 ## Lưu ý quan trọng
 
-- **Dev dependencies vẫn được cài ở production:** `nixpacks.toml` không dùng `--no-dev` vì seeder dùng `fakerphp/faker` (dev dependency) để tạo dữ liệu demo sau khi deploy. Đây là đánh đổi hợp lý cho dự án demo/CV; một app production thật nên tách seeder ra và dùng `--no-dev`.
+- **Không cài dev dependencies ở production:** `nixpacks.toml` dùng `composer install --no-dev`. Seeder không còn cần `fakerphp/faker` nên `db:seed` vẫn chạy được trên server; đừng dùng `fake()` hay factory trong seeder.
 - **Ảnh upload không bền vững:** Railway không giữ lại file trên đĩa giữa các lần deploy/restart (container ephemeral). Ảnh sản phẩm upload qua admin panel sẽ mất khi service restart. Với dự án demo/CV thì chấp nhận được; nếu cần bền vững thật, nên chuyển `FILESYSTEM_DISK` sang một dịch vụ object storage như Cloudflare R2 hoặc AWS S3 (Laravel hỗ trợ sẵn qua `league/flysystem-aws-s3-v3`).
 - **Web server:** vẫn là `php artisan serve`, nhưng chạy 4 tiến trình (`PHP_CLI_SERVER_WORKERS=4` + `--no-reload`) nên một request chậm (gọi VNPay, upload ảnh) không chặn mọi khách khác. Đổi biến môi trường trên Railway thì cần restart mới có hiệu lực. Khi lưu lượng lớn thật, nên chuyển sang PHP-FPM + Nginx hoặc FrankenPHP.
 - **Lịch chạy nền:** lệnh khởi động chạy kèm `php artisan schedule:work` ở nền. Nó gọi `orders:expire-unpaid` mỗi 5 phút để huỷ đơn VNPay bỏ dở quá 30 phút, trả hàng về kho và trả lượt dùng mã giảm giá. Nếu tách thành service cron riêng trên Railway, bỏ `(php artisan schedule:work &)` khỏi `nixpacks.toml` và cho cron chạy `php artisan schedule:run` mỗi phút.
