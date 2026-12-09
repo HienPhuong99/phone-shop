@@ -121,11 +121,14 @@ class CouponTest extends TestCase
         Coupon::create(['code' => 'GIAM10', 'type' => 'percent', 'value' => 10, 'active' => true]);
         $this->addToCart();
         $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'GIAM10']);
+        $this->actingAs($this->user)->get(route('cart.index'))->assertSee('đã áp dụng');
 
-        $this->actingAs($this->user)->delete(route('cart.coupon.remove'));
+        // Used to land on DELETE /gio-hang/{cartItem} and answer 404.
+        $this->actingAs($this->user)->delete(route('cart.coupon.remove'))
+            ->assertRedirect()
+            ->assertSessionMissing('coupon_code');
 
-        $response = $this->actingAs($this->user)->get(route('cart.index'));
-        $response->assertDontSee('GIAM10 đã áp dụng', false);
+        $this->actingAs($this->user)->get(route('cart.index'))->assertDontSee('đã áp dụng');
     }
 
     public function test_checkout_persists_the_discount_and_increments_the_coupon_usage(): void

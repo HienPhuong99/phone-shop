@@ -123,6 +123,19 @@ class GuestCheckoutTest extends TestCase
             ->assertSee("newProvince: 'Thành phố Hồ Chí Minh'", false);
     }
 
+    public function test_typing_in_the_search_box_does_not_use_up_the_checkout_limit(): void
+    {
+        $this->guestAddToCart();
+
+        // Each keystroke asks for suggestions; that budget is separate from checkout's.
+        for ($i = 0; $i < 15; $i++) {
+            $this->get(route('search.suggest', ['q' => 'iph']))->assertOk();
+        }
+
+        $this->post('/thanh-toan', $this->shippingDetails())->assertRedirect();
+        $this->assertSame(1, Order::count());
+    }
+
     public function test_guest_can_complete_a_cod_order_without_an_account(): void
     {
         $this->guestAddToCart();

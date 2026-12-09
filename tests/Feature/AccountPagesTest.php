@@ -89,4 +89,28 @@ class AccountPagesTest extends TestCase
         $this->assertSame('Đặt lại mật khẩu', (new ResetPassword('token'))->toMail($user)->subject);
         $this->assertSame('Xác minh địa chỉ email', (new VerifyEmail)->toMail($user)->subject);
     }
+
+    public function test_password_guesses_are_limited_across_every_form_that_asks_for_it(): void
+    {
+        $user = User::factory()->create();
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->actingAs($user)->post('/confirm-password', ['password' => 'sai-'.$i])->assertSessionHasErrors('password');
+            $this->actingAs($user)->delete(route('profile.destroy'), ['password' => 'sai-'.$i]);
+        }
+
+        // Six wrong guesses spread over two forms: the third form is now closed too.
+        $this->actingAs($user)->put(route('password.update'), ['current_password' => 'password', 'password' => 'moi-12345678', 'password_confirmation' => 'moi-12345678'])
+            ->assertStatus(429);
+        $this->assertNotNull($user->fresh());
+    }
+
+    public function test_reset_link_requests_are_limited(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $this->post(route('password.email'), ['email' => "nguoi{$i}@test.com"])->assertStatus(302);
+        }
+
+        $this->post(route('password.email'), ['email' => 'nguoi7@test.com'])->assertStatus(429);
+    }
 }
