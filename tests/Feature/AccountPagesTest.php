@@ -56,4 +56,13 @@ class AccountPagesTest extends TestCase
             ->post(route('register'), ['name' => '', 'email' => 'not-an-email', 'password' => 'x', 'password_confirmation' => 'y'])
             ->assertSessionHasErrors(['name' => 'Trường tên không được bỏ trống.']);
     }
+
+    public function test_no_request_data_can_make_an_account_admin(): void
+    {
+        $this->assertFalse(User::create(['name' => 'X', 'email' => 'x@test.com', 'password' => 'password', 'is_admin' => true])->fresh()->is_admin);
+
+        $user = User::factory()->create();
+        $this->actingAs($user)->patch(route('profile.update'), ['name' => 'Y', 'email' => $user->email, 'is_admin' => 1]);
+        $this->assertFalse($user->fresh()->is_admin);
+    }
 }

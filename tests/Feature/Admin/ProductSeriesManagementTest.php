@@ -22,7 +22,7 @@ class ProductSeriesManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::create([
+        $this->admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@test.com',
             'password' => 'password',

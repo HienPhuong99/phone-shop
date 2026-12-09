@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdminListFilterRequest;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -18,7 +19,7 @@ class ProductController extends Controller
 {
     public function __construct(private readonly ImageUploadService $imageUploadService) {}
 
-    public function index(Request $request): View
+    public function index(AdminListFilterRequest $request): View
     {
         $products = Product::query()
             ->with(['brand', 'category', 'series'])

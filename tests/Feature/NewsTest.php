@@ -105,7 +105,7 @@ class NewsTest extends TestCase
 
     public function test_draft_article_is_previewable_by_an_admin(): void
     {
-        $admin = User::create(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
+        $admin = User::forceCreate(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
         $post = Post::factory()->draft()->create(['title' => 'Bản nháp chờ duyệt']);
 
         $response = $this->actingAs($admin)->get(route('posts.show', $post->slug));

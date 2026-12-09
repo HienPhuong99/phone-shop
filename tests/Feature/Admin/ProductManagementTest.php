@@ -32,7 +32,7 @@ class ProductManagementTest extends TestCase
 
         Storage::fake('public');
 
-        $this->admin = User::create([
+        $this->admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@test.com',
             'password' => 'password',

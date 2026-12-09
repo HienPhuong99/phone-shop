@@ -19,7 +19,7 @@ class CouponManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::create(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
+        $this->admin = User::forceCreate(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
         $this->regularUser = User::create(['name' => 'User', 'email' => 'user@test.com', 'password' => 'password']);
     }
 

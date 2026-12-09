@@ -30,7 +30,7 @@ class OrderManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::create(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
+        $this->admin = User::forceCreate(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
 
         $product = Product::create([
             'category_id' => Category::create(['name' => 'Điện thoại', 'slug' => 'dien-thoai'])->id,

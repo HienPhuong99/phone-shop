@@ -53,7 +53,9 @@ class CouponController extends Controller
 
     private function validated(Request $request, ?Coupon $coupon = null): array
     {
-        $request->merge(['code' => Str::upper((string) $request->input('code'))]);
+        // Only a string is upper-cased; anything else is left for the 'string' rule to refuse.
+        $code = $request->input('code');
+        $request->merge(['code' => is_string($code) ? Str::upper($code) : $code]);
 
         $data = $request->validate([
             'code' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('coupons', 'code')->ignore($coupon)],

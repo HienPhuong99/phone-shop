@@ -24,7 +24,7 @@ class CustomerManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::create(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
+        $this->admin = User::forceCreate(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
         $this->regularUser = User::create(['name' => 'User', 'email' => 'user@test.com', 'password' => 'password']);
     }
 
@@ -57,7 +57,7 @@ class CustomerManagementTest extends TestCase
     public function test_index_lists_customers_and_excludes_admins(): void
     {
         $this->createCustomer('Khach Hang Mot', 'khach1@test.com');
-        User::create(['name' => 'Quan Tri Khac', 'email' => 'otheradmin@test.com', 'password' => 'password', 'is_admin' => true]);
+        User::forceCreate(['name' => 'Quan Tri Khac', 'email' => 'otheradmin@test.com', 'password' => 'password', 'is_admin' => true]);
 
         $this->actingAs($this->admin)->get(route('admin.customers.index'))
             ->assertOk()

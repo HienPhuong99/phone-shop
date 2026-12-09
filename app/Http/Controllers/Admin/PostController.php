@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdminListFilterRequest;
 use App\Models\Post;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +27,7 @@ class PostController extends Controller
         'ban-nhap' => 'Bản nháp',
     ];
 
-    public function index(Request $request): View
+    public function index(AdminListFilterRequest $request): View
     {
         $state = $request->string('trang-thai')->toString();
 
