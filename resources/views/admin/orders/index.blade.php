@@ -1,9 +1,9 @@
 <x-admin-layout title="Đơn hàng - Admin">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Đơn hàng</h2>
 
-        <form method="GET" class="flex items-center gap-2">
-            <select name="status" onchange="this.form.submit()" class="text-sm rounded-md border-gray-300">
+        <form method="GET" class="flex flex-wrap items-center gap-2">
+            <select name="status" aria-label="Lọc theo trạng thái" onchange="this.form.submit()" class="text-sm rounded-md border-gray-300">
                 <option value="">Tất cả trạng thái</option>
                 @foreach (['pending' => 'Chờ xử lý', 'paid' => 'Đã thanh toán', 'shipping' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã huỷ'] as $value => $label)
                     <option value="{{ $value }}" {{ request('status') === $value ? 'selected' : '' }}>{{ $label }}</option>

@@ -341,12 +341,14 @@
                         <button
                             type="button"
                             @click="quantity = Math.max(1, quantity - 1)"
+                            aria-label="Giảm số lượng"
                             class="w-9 h-11 flex items-center justify-center text-ink-soft hover:bg-paper active:scale-95 transition"
                         >−</button>
                         <input
                             type="number"
                             inputmode="numeric"
                             name="quantity"
+                            aria-label="Số lượng"
                             x-model.number="quantity"
                             @change="quantity = Math.min(Math.max(1, quantity || 1), selected?.stock ?? 1)"
                             min="1"
@@ -356,6 +358,7 @@
                         <button
                             type="button"
                             @click="quantity = Math.min(selected?.stock ?? 1, quantity + 1)"
+                            aria-label="Tăng số lượng"
                             class="w-9 h-11 flex items-center justify-center text-ink-soft hover:bg-paper active:scale-95 transition"
                         >+</button>
                     </div>

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Order;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -64,5 +66,27 @@ class AccountPagesTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user)->patch(route('profile.update'), ['name' => 'Y', 'email' => $user->email, 'is_admin' => 1]);
         $this->assertFalse($user->fresh()->is_admin);
+    }
+
+    public function test_saving_the_profile_shows_a_message_not_a_status_code(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->followingRedirects()
+            ->patch(route('profile.update'), ['name' => 'Khách Mới', 'email' => $user->email])
+            ->assertSee('Đã lưu.')
+            ->assertDontSee('profile-updated');
+
+        $this->actingAs($user)->followingRedirects()
+            ->put(route('password.update'), ['current_password' => 'password', 'password' => 'mat-khau-moi-123', 'password_confirmation' => 'mat-khau-moi-123'])
+            ->assertDontSee('password-updated');
+    }
+
+    public function test_account_emails_have_vietnamese_subjects(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertSame('Đặt lại mật khẩu', (new ResetPassword('token'))->toMail($user)->subject);
+        $this->assertSame('Xác minh địa chỉ email', (new VerifyEmail)->toMail($user)->subject);
     }
 }

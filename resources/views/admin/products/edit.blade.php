@@ -50,7 +50,7 @@
                     <div>
                         <x-input-label for="compare_at_price" value="Giá trước khi giảm (không bắt buộc)" />
                         <x-text-input id="compare_at_price" name="compare_at_price" type="number" step="1000" class="block mt-1 w-full" :value="old('compare_at_price', $product->compare_at_price)" />
-                        <p class="text-xs text-gray-500 mt-1">Để trống nếu không chạy khuyến mãi. Chỉ hiện badge giảm giá khi lớn hơn Giá gốc.</p>
+                        <p class="text-xs text-gray-600 mt-1">Để trống nếu không chạy khuyến mãi. Chỉ hiện badge giảm giá khi lớn hơn Giá gốc.</p>
                     </div>
                 </div>
 
@@ -63,7 +63,7 @@
                 </div>
 
                 @if ($product->thumbnail)
-                    <img src="{{ $product->thumbnail_thumb ?? $product->thumbnail }}" class="h-24 w-24 object-cover rounded-md border border-gray-200">
+                    <img src="{{ $product->thumbnail_thumb ?? $product->thumbnail }}" alt="Ảnh đại diện hiện tại" class="h-24 w-24 object-cover rounded-md border border-gray-200">
                 @endif
 
                 <div>
@@ -73,7 +73,7 @@
 
                 <div>
                     <x-input-label for="specifications" value="Thông số kỹ thuật" />
-                    <p class="text-xs text-gray-500 mt-1">Mỗi dòng một thông số, theo định dạng "Tên: Giá trị" (ví dụ: Màn hình: 6.1 inch OLED).</p>
+                    <p class="text-xs text-gray-600 mt-1">Mỗi dòng một thông số, theo định dạng "Tên: Giá trị" (ví dụ: Màn hình: 6.1 inch OLED).</p>
                     <textarea id="specifications" name="specifications" rows="6" class="block mt-1 w-full rounded-md border-gray-300 font-mono text-sm">{{ old('specifications', collect($product->specifications ?? [])->map(fn ($value, $label) => "{$label}: {$value}")->implode("\n")) }}</textarea>
                 </div>
 
@@ -91,7 +91,7 @@
                     <div class="mt-3">
                         <x-input-label for="featured_tagline" value="Slogan / giới thiệu ngắn (hiển thị trên trang chủ)" />
                         <x-text-input id="featured_tagline" name="featured_tagline" class="block mt-1 w-full" :value="old('featured_tagline', $product->featured_tagline)" maxlength="160" />
-                        <p class="text-xs text-gray-500 mt-1">Ví dụ: "Camera vượt trội, hiệu năng đỉnh cao." Tối đa 160 ký tự.</p>
+                        <p class="text-xs text-gray-600 mt-1">Ví dụ: "Camera vượt trội, hiệu năng đỉnh cao." Tối đa 160 ký tự.</p>
                     </div>
                 </div>
 
@@ -123,7 +123,7 @@
                     <form method="POST" action="{{ route('admin.products.variants.destroy', [$product, $variant]) }}" class="inline" onsubmit="return confirm('Xoá biến thể {{ $variant->color }} - {{ $variant->storage }}?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-xs text-red-500 hover:underline">Xoá {{ $variant->color }} - {{ $variant->storage }}</button>
+                        <button type="submit" class="text-xs text-red-600 hover:underline">Xoá {{ $variant->color }} - {{ $variant->storage }}</button>
                     </form>
                 @endforeach
 
@@ -148,7 +148,7 @@
                 <div class="grid grid-cols-4 gap-2 mb-4">
                     @foreach ($product->images as $image)
                         <div class="relative">
-                            <img src="{{ $image->thumb_url ?? $image->url }}" class="aspect-square object-cover rounded-md border border-gray-200">
+                            <img src="{{ $image->thumb_url ?? $image->url }}" alt="Ảnh sản phẩm {{ $loop->iteration }}" class="aspect-square object-cover rounded-md border border-gray-200">
                             <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" onsubmit="return confirm('Xoá ảnh này?')" class="absolute top-1 right-1">
                                 @csrf
                                 @method('DELETE')
@@ -158,9 +158,9 @@
                     @endforeach
                 </div>
 
-                <form method="POST" action="{{ route('admin.products.images.store', $product) }}" enctype="multipart/form-data" class="flex items-center gap-2">
+                <form method="POST" action="{{ route('admin.products.images.store', $product) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
                     @csrf
-                    <input type="file" name="image" accept="image/*" required class="text-sm">
+                    <input type="file" name="image" accept="image/*" required aria-label="Chọn ảnh để thêm" class="text-sm max-w-full">
                     <button type="submit" class="text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-md text-xs">Thêm ảnh</button>
                 </form>
             </section>

@@ -1,5 +1,5 @@
 <x-admin-layout title="Thông báo - Admin">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Thông báo nghỉ lễ / khuyến mãi</h2>
         <a href="{{ route('admin.announcements.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm thông báo</a>
     </div>
@@ -34,7 +34,7 @@
                     <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" onsubmit="return confirm('Xoá thông báo này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-500 hover:underline">Xoá</button>
+                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

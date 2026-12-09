@@ -1,5 +1,5 @@
 <x-admin-layout title="Mã giảm giá - Admin">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Mã giảm giá</h2>
         <a href="{{ route('admin.coupons.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm mã giảm giá</a>
     </div>
@@ -28,7 +28,7 @@
                     <form method="POST" action="{{ route('admin.coupons.destroy', $coupon) }}" onsubmit="return confirm('Xoá mã giảm giá này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-500 hover:underline">Xoá</button>
+                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

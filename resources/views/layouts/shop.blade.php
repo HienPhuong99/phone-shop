@@ -74,7 +74,7 @@
                         </nav>
 
                         <div class="flex items-center gap-4 shrink-0">
-                            <a href="{{ route('cart.index') }}" class="hidden sm:block relative text-white/80 hover:text-white transition">
+                            <a href="{{ route('cart.index') }}" aria-label="Giỏ hàng{{ ($cartItemCount ?? 0) > 0 ? ' ('.$cartItemCount.' sản phẩm)' : '' }}" class="hidden sm:block relative text-white/80 hover:text-white transition">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 1.907-4.925 2.29-7.68l.062-.469a1.125 1.125 0 00-1.115-1.276H6.106M7.5 14.25L5.106 5.272M7.5 14.25L6.6 20.4A.75.75 0 007.35 21h9.3m-7.5-1.5h7.5m-7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5zm7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5z" />
                                 </svg>
@@ -122,7 +122,8 @@
                 </div>
             </header>
 
-            @if (session('status'))
+            {{-- Breeze's status codes are shown by their own forms, not as text here. --}}
+            @if (session('status') && ! in_array(session('status'), ['profile-updated', 'password-updated', 'verification-link-sent'], true))
                 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
                     <div class="bg-green-50 text-green-800 border border-green-200 rounded-xl px-4 py-3 text-sm">
                         {{ session('status') }}

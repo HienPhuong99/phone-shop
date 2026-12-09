@@ -1,5 +1,5 @@
 <x-admin-layout title="Tin tức - Admin">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Bài viết</h2>
         <a href="{{ route('admin.posts.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Viết bài mới</a>
     </div>
@@ -55,7 +55,7 @@
                     <form method="POST" action="{{ route('admin.posts.destroy', $post) }}" onsubmit="return confirm('Xoá bài viết này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-500 hover:underline">Xoá</button>
+                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

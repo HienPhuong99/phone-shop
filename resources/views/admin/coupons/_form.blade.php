@@ -7,7 +7,7 @@
     <div>
         <x-input-label for="code" value="Mã giảm giá" />
         <x-text-input id="code" name="code" class="block mt-1 w-full font-mono uppercase" :value="old('code', $coupon->code ?? '')" required />
-        <p class="text-xs text-gray-500 mt-1">Chỉ chữ, số và dấu gạch dưới/ngang. Sẽ tự động viết hoa.</p>
+        <p class="text-xs text-gray-600 mt-1">Chỉ chữ, số và dấu gạch dưới/ngang. Sẽ tự động viết hoa.</p>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
