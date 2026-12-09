@@ -74,15 +74,40 @@ class GuestCheckoutTest extends TestCase
         $this->assertDatabaseCount('cart_items', 0);
     }
 
+    public function test_cart_warns_about_items_that_can_no_longer_be_bought(): void
+    {
+        $this->guestAddToCart(2);
+
+        $this->variant->update(['stock_quantity' => 1]);
+        $this->get(route('cart.index'))->assertOk()->assertSee('Chỉ còn 1 sản phẩm');
+
+        $this->variant->update(['stock_quantity' => 0]);
+        $this->get(route('cart.index'))->assertSee('Đã hết hàng');
+
+        $this->variant->product->update(['status' => 'inactive']);
+        $this->get(route('cart.index'))->assertSee('Sản phẩm đã ngừng bán');
+    }
+
     public function test_checkout_refuses_a_product_hidden_after_it_went_into_the_cart(): void
     {
         $this->guestAddToCart();
         $this->variant->product->update(['status' => 'inactive']);
 
-        $this->post('/thanh-toan', $this->shippingDetails())->assertSessionHasErrors('quantity');
+        $this->from('/thanh-toan')
+            ->post('/thanh-toan', ['payment_method' => 'vnpay'] + $this->shippingDetails())
+            ->assertSessionHasErrors('quantity');
 
         $this->assertDatabaseCount('orders', 0);
+        // The failed order must not leave its new address behind.
+        $this->assertDatabaseCount('addresses', 0);
         $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+
+        // Back on the form, the customer's choices are still there.
+        $this->variant->product->update(['status' => 'active']);
+        $this->get('/thanh-toan')
+            ->assertOk()
+            ->assertSee("paymentMethod: 'vnpay'", false)
+            ->assertSee("newProvince: 'Thành phố Hồ Chí Minh'", false);
     }
 
     public function test_guest_can_complete_a_cod_order_without_an_account(): void

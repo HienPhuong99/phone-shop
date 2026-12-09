@@ -149,10 +149,10 @@
                     @foreach ($product->images as $image)
                         <div class="relative">
                             <img src="{{ $image->thumb_url ?? $image->url }}" class="aspect-square object-cover rounded-md border border-gray-200">
-                            <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" class="absolute top-1 right-1">
+                            <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" onsubmit="return confirm('Xoá ảnh này?')" class="absolute top-1 right-1">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="bg-white/90 text-red-500 text-xs rounded-full w-5 h-5">×</button>
+                                <button type="submit" aria-label="Xoá ảnh" class="bg-white/90 text-red-600 text-xs rounded-full w-5 h-5">×</button>
                             </form>
                         </div>
                     @endforeach

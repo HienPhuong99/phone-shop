@@ -1,8 +1,11 @@
 <x-shop-layout title="Đơn hàng #{{ $order->order_code }} - phuonghihi">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 mb-6 text-sm">
-            Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại phuonghihi.
-        </div>
+        {{-- Only right after checkout: an old, cancelled or unpaid order is not a fresh success. --}}
+        @if (session('order_placed'))
+            <div class="bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 mb-6 text-sm">
+                Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại phuonghihi.
+            </div>
+        @endif
 
         <div class="bg-white border border-line rounded-2xl shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
@@ -17,7 +20,7 @@
                 <div class="mb-4 text-sm bg-slate-50 p-4 rounded-xl border border-line">
                     <p class="font-semibold text-ink">Giao đến</p>
                     <p class="text-ink-soft">{{ $order->address->recipient_name }} — {{ $order->address->phone }}</p>
-                    <p class="text-ink-soft">{{ $order->address->address_line }}</p>
+                    <p class="text-ink-soft">{{ $order->address->address_line }}{{ $order->address->province ? ', '.$order->address->province : '' }}</p>
                 </div>
             @endif
 
@@ -38,7 +41,7 @@
                 @if ($order->discount_amount > 0)
                     <div class="flex justify-between">
                         <span class="text-ink-soft">Giảm giá{{ $order->coupon_code ? " ({$order->coupon_code})" : '' }}</span>
-                        <span class="text-emerald-600">−{{ number_format($order->discount_amount, 0, ',', '.') }}đ</span>
+                        <span class="text-emerald-700">−{{ number_format($order->discount_amount, 0, ',', '.') }}đ</span>
                     </div>
                 @endif
                 <div class="flex justify-between font-semibold text-base">
@@ -48,7 +51,7 @@
             </div>
 
             <p class="mt-4 text-sm text-ink-soft">
-                Phương thức thanh toán: {{ $order->payment_method === 'cod' ? 'Thanh toán khi nhận hàng (COD)' : $order->payment_method }}
+                Phương thức thanh toán: {{ $order->payment_method === 'cod' ? 'Thanh toán khi nhận hàng (COD)' : 'Thanh toán qua VNPay' }}
             </p>
         </div>
 

@@ -159,7 +159,7 @@
                                 <span class="block text-sm font-bold text-brand" x-text="new Intl.NumberFormat('vi-VN').format(item.price) + 'đ'"></span>
                                 <span
                                     class="block text-[11px] font-semibold mt-0.5"
-                                    :class="item.in_stock ? 'text-emerald-600' : 'text-red-500'"
+                                    :class="item.in_stock ? 'text-emerald-700' : 'text-red-600'"
                                     x-text="item.in_stock ? 'Còn hàng' : 'Hết hàng'"
                                 ></span>
                             </span>

@@ -8,8 +8,10 @@
         x-data="{
             shippingFees: {{ Illuminate\Support\Js::from($shippingFees) }},
             savedAddresses: {{ Illuminate\Support\Js::from($addresses->map(fn ($a) => ['id' => $a->id, 'province' => $a->province])) }},
-            selectedAddressId: {{ $firstAddress?->id ?? 'null' }},
-            newProvince: '',
+            {{-- After a failed submit, start from what the customer had chosen, not the defaults. --}}
+            selectedAddressId: {{ Illuminate\Support\Js::from(old() ? (old('address_id') ? (int) old('address_id') : null) : $firstAddress?->id) }},
+            newProvince: {{ Illuminate\Support\Js::from(old('province', '')) }},
+            paymentMethod: {{ Illuminate\Support\Js::from(old('payment_method', 'cod')) }},
             subtotal: {{ $subtotal }},
             discount: {{ $discount }},
             get shippingFee() {
@@ -47,7 +49,7 @@
                     @if ($addresses->isNotEmpty())
                         <div class="space-y-2 mb-4">
                             @foreach ($addresses as $address)
-                                <label class="flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition {{ $loop->first ? 'border-brand border-2 bg-brand/5' : 'border-line' }}">
+                                <label class="flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition" :class="selectedAddressId === {{ $address->id }} ? 'border-brand border-2 bg-brand/5' : 'border-line'">
                                     <input type="radio" name="address_id" value="{{ $address->id }}" x-model.number="selectedAddressId" {{ $loop->first ? 'checked' : '' }} class="mt-1 text-brand focus:ring-brand">
                                     <span class="text-sm">
                                         <span class="font-medium text-ink">{{ $address->recipient_name }}</span> — {{ $address->phone }}<br>
@@ -58,7 +60,7 @@
                         </div>
                     @endif
 
-                    <details {{ $addresses->isEmpty() ? 'open' : '' }}>
+                    <details {{ $addresses->isEmpty() || (old() && ! old('address_id')) ? 'open' : '' }}>
                         <summary class="text-sm text-brand hover:text-brand-dark font-medium cursor-pointer" @click="selectedAddressId = null">+ Thêm địa chỉ mới</summary>
                         <div class="mt-3 space-y-3">
                             <div>
@@ -89,12 +91,12 @@
 
                 <section class="border border-line rounded-2xl bg-white shadow-sm p-5">
                     <h2 class="font-semibold text-ink mb-4">Phương thức thanh toán</h2>
-                    <label class="flex items-center gap-3 p-3 border border-brand border-2 bg-brand/5 rounded-xl cursor-pointer">
-                        <input type="radio" name="payment_method" value="cod" checked class="text-brand focus:ring-brand">
+                    <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition" :class="paymentMethod === 'cod' ? 'border-brand border-2 bg-brand/5' : 'border-line hover:border-brand/50'">
+                        <input type="radio" name="payment_method" value="cod" x-model="paymentMethod" checked class="text-brand focus:ring-brand">
                         <span class="text-sm font-medium text-ink">Thanh toán khi nhận hàng (COD)</span>
                     </label>
-                    <label class="flex items-center gap-3 p-3 border border-line rounded-xl mt-2 cursor-pointer hover:border-brand/50 transition">
-                        <input type="radio" name="payment_method" value="vnpay" class="text-brand focus:ring-brand">
+                    <label class="flex items-center gap-3 p-3 border rounded-xl mt-2 cursor-pointer transition" :class="paymentMethod === 'vnpay' ? 'border-brand border-2 bg-brand/5' : 'border-line hover:border-brand/50'">
+                        <input type="radio" name="payment_method" value="vnpay" x-model="paymentMethod" class="text-brand focus:ring-brand">
                         <span class="text-sm font-medium text-ink">Thanh toán qua VNPay</span>
                     </label>
                 </section>
@@ -118,7 +120,7 @@
                     @if ($coupon)
                         <div class="flex justify-between text-sm">
                             <span class="text-ink-soft">Giảm giá ({{ $coupon->code }})</span>
-                            <span class="text-emerald-600">−{{ number_format($discount, 0, ',', '.') }}đ</span>
+                            <span class="text-emerald-700">−{{ number_format($discount, 0, ',', '.') }}đ</span>
                         </div>
                     @endif
                     <div class="flex justify-between text-sm">

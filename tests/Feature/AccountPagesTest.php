@@ -27,6 +27,20 @@ class AccountPagesTest extends TestCase
             ->assertDontSee("You're logged in!");
     }
 
+    public function test_order_page_thanks_the_customer_only_right_after_checkout(): void
+    {
+        $customer = User::factory()->create();
+        $order = Order::create(['user_id' => $customer->id, 'order_code' => 'DHOLD00001', 'total_amount' => 1000000, 'shipping_fee' => 0, 'status' => Order::STATUS_CANCELLED, 'payment_method' => 'vnpay']);
+
+        $this->actingAs($customer)->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertDontSee('Đặt hàng thành công')
+            ->assertSee('Thanh toán qua VNPay');
+
+        $this->actingAs($customer)->withSession(['order_placed' => true])->get(route('orders.show', $order))
+            ->assertSee('Đặt hàng thành công');
+    }
+
     public function test_sign_in_page_is_in_vietnamese_and_links_to_sign_up(): void
     {
         $this->get(route('login'))

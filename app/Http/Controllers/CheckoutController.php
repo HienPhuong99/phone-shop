@@ -77,7 +77,9 @@ class CheckoutController extends Controller
             abort_if(! $user, 403);
             $address = $user->addresses()->findOrFail($data['address_id']);
         } else {
-            $address = Address::create([
+            // Saved inside the order transaction below, so an order that fails
+            // (out of stock, coupon used up) leaves no stray address behind.
+            $address = new Address([
                 'user_id' => $user?->id,
                 'recipient_name' => $data['recipient_name'],
                 'phone' => $data['phone'],
@@ -89,6 +91,8 @@ class CheckoutController extends Controller
 
         try {
             $order = DB::transaction(function () use ($cart, $user, $address, $data, $request) {
+                $address->save();
+
                 $variantIds = $cart->items->pluck('variant_id');
 
                 $variants = ProductVariant::whereIn('id', $variantIds)
@@ -187,7 +191,7 @@ class CheckoutController extends Controller
         }
 
         if ($user) {
-            return redirect()->route('orders.show', $order)->with('status', 'Đặt hàng thành công!');
+            return redirect()->route('orders.show', $order)->with('order_placed', true);
         }
 
         // A guest has no account to view "my orders" on, so the signed
@@ -195,7 +199,7 @@ class CheckoutController extends Controller
         // what proves it's genuinely their order without a login.
         $signedUrl = $order->guestUrl();
 
-        return redirect($signedUrl)->with('status', 'Đặt hàng thành công!');
+        return redirect($signedUrl)->with('order_placed', true);
     }
 
     private function generateOrderCode(): string
