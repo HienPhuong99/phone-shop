@@ -17,6 +17,19 @@ class VnpayController extends Controller
     public function __construct(private readonly VnpayService $vnpay) {}
 
     /**
+     * The query string exactly as VNPay signed it. $request->query() has
+     * already been through the global TrimStrings / ConvertEmptyStringsToNull
+     * middleware, so an empty or space-padded field would no longer match
+     * the signature and a genuine payment would be refused.
+     */
+    private function signedParams(Request $request): array
+    {
+        parse_str((string) $request->server('QUERY_STRING'), $params);
+
+        return $params;
+    }
+
+    /**
      * Browser-facing redirect target after the customer finishes on VNPay.
      * This is only ever used to show the customer a status message — it is
      * NOT trusted to confirm payment, because it can be spoofed by simply
@@ -25,10 +38,13 @@ class VnpayController extends Controller
      */
     public function return(Request $request): View
     {
-        $params = $request->query();
+        $params = $this->signedParams($request);
         $isValid = $this->vnpay->isValidSignature($params);
         $order = $isValid ? Order::where('order_code', $params['vnp_TxnRef'] ?? null)->first() : null;
-        $success = $isValid && ($params['vnp_ResponseCode'] ?? null) === '00';
+        // Same rule as the IPN: paid only when both codes are 00.
+        $success = $isValid
+            && ($params['vnp_ResponseCode'] ?? null) === '00'
+            && ($params['vnp_TransactionStatus'] ?? null) === '00';
 
         // A guest order has no account to view "my orders" on — sign a
         // one-off link to the same confirmation page instead. Safe to mint
@@ -54,7 +70,7 @@ class VnpayController extends Controller
      */
     public function ipn(Request $request): JsonResponse
     {
-        $params = $request->query();
+        $params = $this->signedParams($request);
 
         Log::info('VNPay IPN received', $params);
 

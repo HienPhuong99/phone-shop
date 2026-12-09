@@ -110,6 +110,18 @@ class VnpayIpnTest extends TestCase
         $this->assertSame(4, $this->variant->fresh()->stock_quantity);
     }
 
+    public function test_a_genuine_callback_with_empty_or_padded_fields_is_still_verified(): void
+    {
+        // VNPay signs the values exactly as sent; Laravel's global middleware
+        // would turn '' into null and trim spaces, breaking the signature.
+        $params = $this->signedIpnParams(['vnp_BankTranNo' => '', 'vnp_OrderInfo' => 'Thanh toan don hang ']);
+
+        $this->get('/vnpay/ipn?'.http_build_query($params, '', '&', PHP_QUERY_RFC3986))->assertJson(['RspCode' => '00']);
+        $this->assertSame(Order::STATUS_PAID, $this->order->fresh()->status);
+
+        $this->get('/vnpay/return?'.http_build_query($params, '', '&', PHP_QUERY_RFC3986))->assertOk()->assertSee($this->order->order_code);
+    }
+
     public function test_ipn_rejects_tampered_signature(): void
     {
         $params = $this->signedIpnParams();
