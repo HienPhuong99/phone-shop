@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -72,6 +73,12 @@ class CouponController extends Controller
         ]);
 
         $data['active'] = $request->boolean('active');
+
+        // The form picks a day, and "hết hạn 31/12" means the code still
+        // works all of 31/12 — not that it dies at midnight starting it.
+        if (! empty($data['expires_at'])) {
+            $data['expires_at'] = Carbon::parse($data['expires_at'])->endOfDay();
+        }
 
         return $data;
     }

@@ -158,4 +158,27 @@ class VnpayIpnTest extends TestCase
 
         $response->assertJson(['RspCode' => '01']);
     }
+
+    public function test_late_failed_ipn_does_not_restore_stock_of_an_order_the_admin_already_cancelled(): void
+    {
+        // The admin's cancel has already put the item back on the shelf.
+        $this->order->update(['status' => Order::STATUS_CANCELLED]);
+        $this->variant->increment('stock_quantity', 1);
+
+        $params = $this->signedIpnParams(['vnp_ResponseCode' => '24', 'vnp_TransactionStatus' => '02']);
+
+        $response = $this->get('/vnpay/ipn?'.http_build_query($params));
+
+        $response->assertJson(['RspCode' => '02']);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+    }
+
+    public function test_payment_is_not_successful_unless_the_transaction_status_is_also_00(): void
+    {
+        $params = $this->signedIpnParams(['vnp_ResponseCode' => '00', 'vnp_TransactionStatus' => '02']);
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
+
+        $this->assertSame(Order::STATUS_CANCELLED, $this->order->fresh()->status);
+    }
 }

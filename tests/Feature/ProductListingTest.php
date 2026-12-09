@@ -255,4 +255,19 @@ class ProductListingTest extends TestCase
         $response->assertOk();
         $response->assertSeeInOrder(['iPhone Bán Chạy', 'iPhone Ít Bán']);
     }
+
+    public function test_a_hand_edited_query_string_is_a_bad_request_not_a_server_error(): void
+    {
+        foreach (['sort[]=x', 'min_price=abc', 'series[0][]=x', 'color[][]=1', 'q[]=a'] as $query) {
+            $this->get('/san-pham?'.$query)->assertBadRequest();
+            $this->get('/tim-kiem?'.$query)->assertBadRequest();
+        }
+    }
+
+    public function test_array_params_on_other_storefront_pages_are_ignored(): void
+    {
+        $this->get('/so-sanh?slugs[]=a')->assertOk();
+        $this->get('/tin-tuc?chu-de[]=a')->assertOk();
+        $this->getJson('/tim-kiem/goi-y?q[]=ab')->assertOk()->assertJson(['total' => 0]);
+    }
 }

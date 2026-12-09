@@ -50,6 +50,41 @@ class GuestCheckoutTest extends TestCase
         $this->withSession(['cart_session_id' => $sessionId]);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    private function shippingDetails(): array
+    {
+        return [
+            'recipient_name' => 'Khách Vãng Lai',
+            'phone' => '0911222333',
+            'address_line' => '45 Nguyễn Trãi',
+            'province' => 'Thành phố Hồ Chí Minh',
+            'payment_method' => 'cod',
+        ];
+    }
+
+    public function test_a_hidden_product_cannot_be_added_to_the_cart(): void
+    {
+        $this->variant->product->update(['status' => 'inactive']);
+
+        $this->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 1])
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('cart_items', 0);
+    }
+
+    public function test_checkout_refuses_a_product_hidden_after_it_went_into_the_cart(): void
+    {
+        $this->guestAddToCart();
+        $this->variant->product->update(['status' => 'inactive']);
+
+        $this->post('/thanh-toan', $this->shippingDetails())->assertSessionHasErrors('quantity');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+    }
+
     public function test_guest_can_complete_a_cod_order_without_an_account(): void
     {
         $this->guestAddToCart();

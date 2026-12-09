@@ -64,9 +64,22 @@ class CartService
         $request->session()->forget(self::SESSION_KEY);
     }
 
+    /**
+     * The header badge runs on every storefront page, so it only reads:
+     * going through currentCart() here would insert a cart row for every
+     * first-time visitor and crawler hit, none of which is ever cleaned up.
+     */
     public function itemCount(Request $request): int
     {
-        return $this->currentCart($request)->items()->sum('quantity');
+        $sessionId = $request->session()->get(self::SESSION_KEY);
+
+        $cart = match (true) {
+            $request->user() !== null => Cart::where('user_id', $request->user()->id)->first(),
+            $sessionId !== null => Cart::where('session_id', $sessionId)->whereNull('user_id')->first(),
+            default => null,
+        };
+
+        return (int) ($cart?->items()->sum('quantity') ?? 0);
     }
 
     /**

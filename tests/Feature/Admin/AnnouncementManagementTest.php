@@ -54,6 +54,28 @@ class AnnouncementManagementTest extends TestCase
         $response->assertInvalid(['cta_url']);
     }
 
+    public function test_a_javascript_cta_url_is_rejected(): void
+    {
+        $response = $this->actingAs($this->admin)->post('/admin/announcements', [
+            'title' => 'Khuyến mãi', 'message' => 'Nội dung', 'cta_label' => 'Xem ngay',
+            'cta_url' => 'javascript:alert(document.cookie)',
+        ]);
+
+        $response->assertInvalid(['cta_url']);
+        $this->assertDatabaseCount('announcements', 0);
+    }
+
+    public function test_a_site_path_or_https_cta_url_is_accepted(): void
+    {
+        foreach (['/san-pham', 'https://zalo.me/shop'] as $url) {
+            $this->actingAs($this->admin)->post('/admin/announcements', [
+                'title' => 'Khuyến mãi', 'message' => 'Nội dung', 'cta_label' => 'Xem ngay', 'cta_url' => $url,
+            ])->assertValid();
+        }
+
+        $this->assertDatabaseCount('announcements', 2);
+    }
+
     public function test_an_end_date_before_the_start_date_is_rejected(): void
     {
         $response = $this->actingAs($this->admin)->post('/admin/announcements', [

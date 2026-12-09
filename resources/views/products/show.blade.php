@@ -266,7 +266,7 @@
                 <template x-if="selected">
                     <p
                         class="mt-1 text-sm font-medium transition-opacity duration-150"
-                        :class="[selected.stock > 0 ? 'text-emerald-600' : 'text-red-500', pulse ? 'opacity-60' : 'opacity-100']"
+                        :class="[selected.stock > 0 ? 'text-emerald-700' : 'text-red-600', pulse ? 'opacity-60' : 'opacity-100']"
                         x-text="selected.stock > 0 ? `Còn hàng (${selected.stock} sản phẩm)` : 'Hết hàng'"
                     ></p>
                 </template>
@@ -709,7 +709,7 @@
 
         <!-- Sticky add-to-cart bar (mobile) -->
         <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line px-3 py-2.5 [padding-bottom:calc(env(safe-area-inset-bottom)+0.625rem)] flex items-center gap-2">
-            <a href="{{ route('cart.index') }}" class="shrink-0 p-2 rounded-xl border border-line text-ink-soft">
+            <a href="{{ route('cart.index') }}" aria-label="Xem giỏ hàng" class="shrink-0 p-2 rounded-xl border border-line text-ink-soft">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 1.907-4.925 2.29-7.68l.062-.469a1.125 1.125 0 00-1.115-1.276H6.106M7.5 14.25L5.106 5.272M7.5 14.25L6.6 20.4A.75.75 0 007.35 21h9.3m-7.5-1.5h7.5m-7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5zm7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5z" />
                 </svg>

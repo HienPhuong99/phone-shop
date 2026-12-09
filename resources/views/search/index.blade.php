@@ -77,7 +77,7 @@
                                     <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                                 @endif
                             @endforeach
-                            <select name="sort" onchange="this.form.submit()" class="text-sm border-line rounded-xl focus:border-brand focus:ring-brand">
+                            <select name="sort" aria-label="Sắp xếp sản phẩm" onchange="this.form.submit()" class="text-sm border-line rounded-xl focus:border-brand focus:ring-brand">
                                 <option value="" {{ request('sort') === null || request('sort') === '' ? 'selected' : '' }}>Liên quan nhất</option>
                                 <option value="best_selling" {{ request('sort') === 'best_selling' ? 'selected' : '' }}>Bán chạy</option>
                                 <option value="discount" {{ request('sort') === 'discount' ? 'selected' : '' }}>Giảm giá nhiều nhất</option>

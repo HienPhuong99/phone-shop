@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Address;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -92,12 +93,20 @@ class CheckoutController extends Controller
                 $variantIds = $cart->items->pluck('variant_id');
 
                 $variants = ProductVariant::whereIn('id', $variantIds)
+                    ->with('product')
                     ->lockForUpdate()
                     ->get()
                     ->keyBy('id');
 
                 foreach ($cart->items as $item) {
                     $variant = $variants->get($item->variant_id);
+
+                    // Hidden after it went into the cart — no longer for sale.
+                    if ($variant && $variant->product->status !== 'active') {
+                        throw ValidationException::withMessages([
+                            'quantity' => "Sản phẩm \"{$variant->product->name}\" hiện không còn bán, vui lòng xoá khỏi giỏ hàng.",
+                        ]);
+                    }
 
                     if (! $variant || $variant->stock_quantity < $item->quantity) {
                         throw ValidationException::withMessages([
@@ -113,6 +122,19 @@ class CheckoutController extends Controller
                 $subtotal = (float) $cart->items->sum(fn ($item) => $item->quantity * $variants->get($item->variant_id)->price);
                 $shippingFee = $this->shipping->feeFor($address->province);
                 $coupon = $this->cartService->appliedCoupon($request, $subtotal);
+
+                if ($coupon) {
+                    // Lock the row and check again: two checkouts racing for
+                    // the last use of a limited coupon must not both get it.
+                    $coupon = Coupon::whereKey($coupon->id)->lockForUpdate()->first();
+
+                    if (! $coupon?->isValidFor($subtotal)) {
+                        throw ValidationException::withMessages([
+                            'coupon' => 'Mã giảm giá vừa hết lượt dùng hoặc hết hạn, vui lòng thử lại.',
+                        ]);
+                    }
+                }
+
                 $discount = $coupon?->discountFor($subtotal) ?? 0.0;
 
                 $order = Order::create([

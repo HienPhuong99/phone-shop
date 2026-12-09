@@ -30,7 +30,9 @@ Vào service web (chứa code Laravel) → tab **Variables**, thêm:
 | `DB_DATABASE` | `${{MySQL.MYSQLDATABASE}}` |
 | `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` |
 | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+| `ADMIN_PASSWORD` | (mật khẩu mạnh, tự đặt — seeder dùng cho tài khoản admin đầu tiên) |
 | `SESSION_DRIVER` | database |
+| `SESSION_SECURE_COOKIE` | true |
 | `CACHE_STORE` | database |
 | `QUEUE_CONNECTION` | database |
 | `FILESYSTEM_DISK` | local |
@@ -56,7 +58,7 @@ Trong service web → tab **Settings → Networking → Generate Domain**. Railw
 
 - Truy cập domain, xác nhận trang chủ load được sản phẩm (nghĩa là đã kết nối MySQL và migrate/seed thành công).
 - Thử đăng ký tài khoản, thêm giỏ hàng, đặt hàng COD.
-- Đăng nhập `admin@phoneshop.test` / `password` (đổi mật khẩu này ngay sau khi demo xong) để vào `/admin`.
+- Đăng nhập `admin@phoneshop.test` bằng mật khẩu đã đặt ở `ADMIN_PASSWORD` để vào `/admin`. Nếu chưa đặt, `db:seed` in ra một mật khẩu ngẫu nhiên đúng một lần.
 
 ## 7. (Khuyến nghị) Thêm Redis cho cache/session/queue
 

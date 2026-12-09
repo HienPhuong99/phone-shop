@@ -54,7 +54,7 @@
             <header class="bg-brand [padding-top:env(safe-area-inset-top)]">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex items-center gap-4 sm:gap-6 h-[76px]">
-                        <a href="{{ route('home') }}" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
+                        <a href="{{ route('home') }}" aria-label="phuonghihi — Trang chủ" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
                             <img src="{{ asset('images/logo-icon.svg') }}" alt="" class="h-9 w-9 rounded-[11px] shadow-sm">
                             <span class="hidden sm:inline"><span class="text-white">phuong</span><span class="text-[#FF6B4A]">hihi</span></span>
                         </a>

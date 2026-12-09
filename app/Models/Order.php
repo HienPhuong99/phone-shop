@@ -50,6 +50,20 @@ class Order extends Model
         return $this->hasOne(Payment::class);
     }
 
+    /**
+     * Put every item of this order back into stock — for an order that is
+     * being cancelled, whose goods are no longer leaving the warehouse.
+     * Call it inside the same transaction that sets the cancelled status.
+     */
+    public function restoreStock(): void
+    {
+        foreach ($this->items as $item) {
+            if ($item->variant_id) {
+                ProductVariant::whereKey($item->variant_id)->increment('stock_quantity', $item->quantity);
+            }
+        }
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {

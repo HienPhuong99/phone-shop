@@ -159,7 +159,7 @@ npm run build
 php artisan serve
 ```
 
-Tài khoản admin mẫu (từ seeder): `admin@phoneshop.test` / `password`.
+Tài khoản admin mẫu (từ seeder, chỉ khi `APP_ENV=local`): `admin@phoneshop.test` / `password`. Trên server, đặt `ADMIN_PASSWORD` trước khi seed; seeder chỉ tạo tài khoản một lần và không bao giờ đặt lại mật khẩu.
 
 ### Cấu hình VNPay sandbox (tuỳ chọn)
 

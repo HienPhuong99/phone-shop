@@ -29,6 +29,11 @@ class CartController extends Controller
     public function store(AddToCartRequest $request): RedirectResponse
     {
         $variant = ProductVariant::findOrFail($request->integer('variant_id'));
+
+        if ($variant->product->status !== 'active') {
+            return back()->with('error', 'Sản phẩm này hiện không còn bán.');
+        }
+
         $cart = $this->cartService->currentCart($request);
 
         $item = $cart->items()->where('variant_id', $variant->id)->first();

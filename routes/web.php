@@ -37,12 +37,18 @@ Route::get('/gio-hang', [CartController::class, 'index'])->name('cart.index');
 Route::post('/gio-hang', [CartController::class, 'store'])->name('cart.store');
 Route::patch('/gio-hang/{cartItem}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/gio-hang/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');
-Route::post('/gio-hang/ma-giam-gia', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+// Throttle: mã giảm giá thường ngắn và dễ đoán, không giới hạn thì dò được.
+Route::post('/gio-hang/ma-giam-gia', [CartController::class, 'applyCoupon'])
+    ->middleware('throttle:10,1')
+    ->name('cart.coupon.apply');
 Route::delete('/gio-hang/ma-giam-gia', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 
-// Không yêu cầu đăng nhập — khách vãng lai vẫn thanh toán được.
+// Không yêu cầu đăng nhập — khách vãng lai vẫn thanh toán được. Throttle vì
+// mỗi đơn trừ kho ngay: không giới hạn thì một script đặt đơn ảo giữ hết hàng.
 Route::get('/thanh-toan', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/thanh-toan', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/thanh-toan', [CheckoutController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('checkout.store');
 
 // Tra cứu đơn hàng bằng mã + số điện thoại, dành cho khách không có tài
 // khoản. Throttle vì mã đơn + số điện thoại là "mật khẩu" duy nhất ở đây.

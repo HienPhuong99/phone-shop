@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\Order;
 use App\Services\VnpayService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
 use Tests\TestCase;
 
@@ -38,6 +39,19 @@ class VnpayServiceTest extends TestCase
         $this->assertSame('TESTCODE', $params['vnp_TmnCode']);
         $this->assertSame('25000000', $params['vnp_Amount']);
         $this->assertTrue($service->isValidSignature($params));
+    }
+
+    public function test_create_and_expire_dates_are_in_vietnam_time_whatever_the_app_timezone(): void
+    {
+        Config::set('app.timezone', 'UTC');
+        date_default_timezone_set('UTC');
+        $this->travelTo(Carbon::parse('2026-12-09 01:00:00', 'UTC'));
+
+        $url = (new VnpayService)->buildPaymentUrl(new Order(['order_code' => 'DH1', 'total_amount' => 1000]), '127.0.0.1');
+        parse_str(parse_url($url, PHP_URL_QUERY), $params);
+
+        $this->assertSame('20261209080000', $params['vnp_CreateDate']);
+        $this->assertSame('20261209081500', $params['vnp_ExpireDate']);
     }
 
     public function test_signature_is_rejected_when_amount_is_tampered_with(): void

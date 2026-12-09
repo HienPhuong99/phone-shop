@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductFilterRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
@@ -13,7 +14,7 @@ class ProductController extends Controller
 {
     public function __construct(private SpecificationGrouper $specGrouper) {}
 
-    public function index(Request $request): View
+    public function index(ProductFilterRequest $request): View
     {
         $products = Product::query()
             ->active()
@@ -34,6 +35,11 @@ class ProductController extends Controller
 
     public function show(Request $request, Product $product): View
     {
+        // A hidden product is a 404 for everyone except an admin, who
+        // needs to preview it before switching it back on — same rule as
+        // an unpublished post.
+        abort_unless($product->status === 'active' || $request->user()?->is_admin, 404);
+
         $product->load(['series', 'category', 'variants', 'images', 'reviews' => fn ($q) => $q->with('user')->latest()]);
         $product->loadCount('reviews')->loadAvg('reviews', 'rating');
 

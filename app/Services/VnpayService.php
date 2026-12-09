@@ -6,6 +6,8 @@ use App\Models\Order;
 
 class VnpayService
 {
+    private const TIMEZONE = 'Asia/Ho_Chi_Minh';
+
     /**
      * Build the full VNPay payment URL for the given order, signed with
      * HMAC-SHA512 over the sorted, url-encoded query string as required
@@ -25,8 +27,9 @@ class VnpayService
             'vnp_Locale' => config('vnpay.locale'),
             'vnp_ReturnUrl' => config('vnpay.return_url'),
             'vnp_IpAddr' => $ipAddress,
-            'vnp_CreateDate' => now()->format('YmdHis'),
-            'vnp_ExpireDate' => now()->addMinutes(15)->format('YmdHis'),
+            // VNPay reads both dates as GMT+7, whatever the app runs in.
+            'vnp_CreateDate' => now(self::TIMEZONE)->format('YmdHis'),
+            'vnp_ExpireDate' => now(self::TIMEZONE)->addMinutes(15)->format('YmdHis'),
         ];
 
         ksort($params);

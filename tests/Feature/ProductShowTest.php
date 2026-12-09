@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -252,5 +253,21 @@ class ProductShowTest extends TestCase
         $response->assertSee('application/ld+json', false);
         $response->assertSee('"@type":"Product"', false);
         $response->assertSee('"@type":"Offer"', false);
+    }
+
+    public function test_a_hidden_product_is_not_found_for_customers(): void
+    {
+        $product = $this->makeProduct(['status' => 'inactive']);
+
+        $this->get(route('products.show', $product))->assertNotFound();
+    }
+
+    public function test_an_admin_can_still_preview_a_hidden_product(): void
+    {
+        $product = $this->makeProduct(['status' => 'inactive']);
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $this->actingAs($admin)->get(route('products.show', $product))->assertOk();
     }
 }

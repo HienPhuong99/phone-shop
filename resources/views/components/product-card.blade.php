@@ -2,9 +2,9 @@
 
 @php
     $stockToneClasses = match ($product->stock_status) {
-        'out_of_stock' => 'text-red-500',
-        'low_stock' => 'text-amber-600',
-        default => 'text-emerald-600',
+        'out_of_stock' => 'text-red-600',
+        'low_stock' => 'text-amber-700',
+        default => 'text-emerald-700',
     };
 @endphp
 

@@ -19,8 +19,11 @@ class CompareController extends Controller
 
     public function show(Request $request): View
     {
+        // slugs[]=… in a hand-made URL is an array: treat it as no pick.
+        $rawSlugs = $request->query('slugs', '');
+
         $slugs = array_slice(
-            array_filter(explode(',', (string) $request->query('slugs', ''))),
+            array_filter(explode(',', is_string($rawSlugs) ? $rawSlugs : '')),
             0,
             self::MAX_COMPARE
         );
