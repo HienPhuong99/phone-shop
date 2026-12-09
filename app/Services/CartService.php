@@ -14,10 +14,14 @@ class CartService
 
     private const COUPON_SESSION_KEY = 'coupon_code';
 
+    /**
+     * Not saved until something is added (see CartController::store): viewing
+     * the cart or checkout must not insert a row per visitor or crawler hit.
+     */
     public function currentCart(Request $request): Cart
     {
         if ($request->user()) {
-            return Cart::firstOrCreate(['user_id' => $request->user()->id]);
+            return Cart::firstOrNew(['user_id' => $request->user()->id]);
         }
 
         $sessionId = $request->session()->get(self::SESSION_KEY);
@@ -27,7 +31,7 @@ class CartService
             $request->session()->put(self::SESSION_KEY, $sessionId);
         }
 
-        return Cart::firstOrCreate([
+        return Cart::firstOrNew([
             'session_id' => $sessionId,
             'user_id' => null,
         ]);

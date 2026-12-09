@@ -35,6 +35,7 @@ class CartController extends Controller
         }
 
         $cart = $this->cartService->currentCart($request);
+        $cart->save();
 
         $item = $cart->items()->where('variant_id', $variant->id)->first();
         $newQuantity = ($item?->quantity ?? 0) + $request->integer('quantity');

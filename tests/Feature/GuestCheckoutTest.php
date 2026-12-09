@@ -64,6 +64,19 @@ class GuestCheckoutTest extends TestCase
         ];
     }
 
+    public function test_looking_at_the_cart_or_checkout_stores_no_cart_until_something_is_added(): void
+    {
+        $this->get(route('cart.index'))->assertOk();
+        $this->get(route('checkout.index'))->assertRedirect(route('cart.index'));
+        $this->post(route('cart.coupon.apply'), ['code' => 'KHONGCO']);
+        $this->assertDatabaseCount('carts', 0);
+
+        $this->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 1])->assertSessionHas('status');
+        $this->get(route('cart.index'))->assertSee($this->variant->product->name);
+        $this->assertDatabaseCount('carts', 1);
+        $this->assertDatabaseCount('cart_items', 1);
+    }
+
     public function test_a_hidden_product_cannot_be_added_to_the_cart(): void
     {
         $this->variant->product->update(['status' => 'inactive']);
@@ -214,5 +227,22 @@ class GuestCheckoutTest extends TestCase
 
         $this->assertSame($user->id, $order->user_id);
         $response->assertRedirect(route('orders.show', $order));
+    }
+
+    public function test_old_guest_carts_are_pruned_but_customer_carts_are_kept(): void
+    {
+        $user = User::factory()->create();
+        $old = Cart::create(['session_id' => 'old-guest']);
+        $old->items()->create(['variant_id' => $this->variant->id, 'quantity' => 1]);
+        $recent = Cart::create(['session_id' => 'recent-guest']);
+        $customer = Cart::create(['user_id' => $user->id]);
+        Cart::whereKey([$old->id, $customer->id])->update(['updated_at' => now()->subDays(8)]);
+
+        $this->artisan('model:prune')->assertSuccessful();
+
+        $this->assertModelMissing($old);
+        $this->assertDatabaseCount('cart_items', 0);
+        $this->assertModelExists($recent);
+        $this->assertModelExists($customer);
     }
 }
