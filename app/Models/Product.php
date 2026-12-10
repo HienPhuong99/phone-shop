@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 #[Fillable(['category_id', 'brand_id', 'series_id', 'name', 'slug', 'description', 'specifications', 'spec_highlights', 'base_price', 'compare_at_price', 'thumbnail', 'thumbnail_thumb', 'status', 'is_featured', 'featured_tagline', 'search_text'])]
@@ -127,16 +127,6 @@ class Product extends Model
         return $query->withCount('reviews')->withAvg('reviews', 'rating');
     }
 
-    /**
-     * Order items sold across this product's variants, for the "Bán chạy"
-     * sort. Excludes cancelled orders — those were never real demand.
-     */
-    public function orderItems(): HasManyThrough
-    {
-        return $this->hasManyThrough(OrderItem::class, ProductVariant::class, 'product_id', 'variant_id')
-            ->whereHas('order', fn (Builder $q) => $q->where('status', '!=', Order::STATUS_CANCELLED));
-    }
-
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
@@ -212,9 +202,33 @@ class Product extends Model
                     THEN (compare_at_price - base_price) * 1.0 / compare_at_price
                     ELSE 0 END DESC'
             ),
-            'best_selling' => $query->withSum('orderItems as sold_count', 'quantity')->orderByDesc('sold_count'),
+            'best_selling' => $this->orderByUnitsSold($query),
             default => $query->latest(),
         };
+    }
+
+    /**
+     * Summing every order item ever sold on each page view grows with the
+     * shop's whole sales history, so the ranking is worked out once and kept
+     * for ten minutes. Ids are cast to int before they go into the SQL.
+     */
+    private function orderByUnitsSold(Builder $query): Builder
+    {
+        $ranked = Cache::remember('products.best_selling', now()->addMinutes(10), fn () => OrderItem::query()
+            ->join('product_variants', 'product_variants.id', '=', 'order_items.variant_id')
+            ->whereHas('order', fn (Builder $q) => $q->where('status', '!=', Order::STATUS_CANCELLED))
+            ->groupBy('product_variants.product_id')
+            ->orderByRaw('SUM(order_items.quantity) DESC')
+            ->pluck('product_variants.product_id')
+            ->all());
+
+        if ($ranked === []) {
+            return $query->latest();
+        }
+
+        $cases = collect($ranked)->map(fn ($id, $rank) => 'WHEN '.(int) $id.' THEN '.$rank)->implode(' ');
+
+        return $query->orderByRaw("CASE products.id {$cases} ELSE ".count($ranked).' END')->latest();
     }
 
     public function getFinalPriceAttribute(): string

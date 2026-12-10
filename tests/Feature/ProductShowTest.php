@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -269,5 +270,21 @@ class ProductShowTest extends TestCase
         $admin->forceFill(['is_admin' => true])->save();
 
         $this->actingAs($admin)->get(route('products.show', $product))->assertOk();
+    }
+
+    public function test_the_page_lists_the_ten_newest_reviews_and_counts_stars_over_all_of_them(): void
+    {
+        $product = $this->makeProduct();
+        foreach (range(1, 12) as $i) {
+            $user = User::create(['name' => "Khach {$i}", 'email' => "khach{$i}@example.com", 'password' => 'password']);
+            $review = Review::create(['product_id' => $product->id, 'user_id' => $user->id, 'rating' => $i <= 9 ? 5 : 3, 'content' => "Nhan xet so {$i}"]);
+            $review->forceFill(['created_at' => now()->addMinutes($i)])->save();
+        }
+
+        $this->get(route('products.show', $product))
+            ->assertSee('Nhan xet so 12')
+            ->assertSee('Nhan xet so 3')
+            ->assertDontSee('Nhan xet so 2')
+            ->assertViewHas('ratingCounts', fn ($counts) => (int) $counts[5] === 9 && (int) $counts[3] === 3);
     }
 }

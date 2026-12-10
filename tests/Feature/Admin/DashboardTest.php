@@ -126,4 +126,25 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertViewHas('totalRevenue', fn ($total) => (float) $total === 5000000.0);
     }
+
+    public function test_the_week_chart_today_and_month_figures_count_the_right_days(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 10)->setTime(15, 0));
+        $make = function (string $code, int $amount, string $at) {
+            $order = Order::create(['order_code' => $code, 'total_amount' => $amount, 'shipping_fee' => 0, 'status' => Order::STATUS_COMPLETED, 'payment_method' => 'cod']);
+            $order->forceFill(['created_at' => $at])->save();
+        };
+
+        $make('DHDAY00001', 100, '2026-12-10 00:00:00');
+        $make('DHDAY00002', 200, '2026-12-10 14:59:00');
+        $make('DHDAY00003', 400, '2026-12-08 23:59:59');
+        $make('DHDAY00004', 800, '2026-12-01 08:00:00');
+        $make('DHDAY00005', 1600, '2026-11-30 23:59:59');
+
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))
+            ->assertViewHas('chartLabels', fn ($labels) => $labels->all() === ['04/12', '05/12', '06/12', '07/12', '08/12', '09/12', '10/12'])
+            ->assertViewHas('chartValues', fn ($values) => $values->all() === [0.0, 0.0, 0.0, 0.0, 400.0, 0.0, 300.0])
+            ->assertViewHas('ordersToday', 2)
+            ->assertViewHas('revenueThisMonth', fn ($sum) => (float) $sum === 1500.0);
+    }
 }

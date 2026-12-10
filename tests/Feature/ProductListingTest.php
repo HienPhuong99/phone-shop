@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ProductListingTest extends TestCase
@@ -287,5 +288,15 @@ class ProductListingTest extends TestCase
             ->assertSee('href="'.url('/san-pham').'"', false);
 
         $this->get('/logout')->assertStatus(405)->assertSee('Không mở được trang này');
+    }
+
+    public function test_the_best_selling_sort_does_not_re_add_up_all_sales_on_every_view(): void
+    {
+        $this->get(route('products.index', ['sort' => 'best_selling']))->assertOk();
+
+        DB::enableQueryLog();
+        $this->get(route('products.index', ['sort' => 'best_selling']))->assertOk();
+
+        $this->assertEmpty(array_filter(DB::getQueryLog(), fn ($q) => str_contains($q['query'], 'order_items')));
     }
 }

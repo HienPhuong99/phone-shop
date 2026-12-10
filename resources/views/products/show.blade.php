@@ -566,9 +566,6 @@
         @endif
 
         <!-- Đánh giá -->
-        @php
-            $ratingCounts = $product->reviews->countBy('rating');
-        @endphp
         <div id="danh-gia" class="mt-12 max-w-3xl scroll-mt-16">
             <h2 class="font-bold text-lg text-ink mb-3">Đánh giá từ khách hàng</h2>
 
@@ -633,7 +630,7 @@
                 <!-- Danh sách đánh giá -->
                 @if ($product->reviews->isNotEmpty())
                     <div class="mt-6 pt-6 border-t border-line divide-y divide-line">
-                        @foreach ($product->reviews->take(10) as $review)
+                        @foreach ($product->reviews as $review)
                             <div class="py-4 first:pt-0 last:pb-0">
                                 <div class="flex items-center gap-3">
                                     <span class="w-9 h-9 rounded-full bg-brand/10 text-brand flex items-center justify-center text-sm font-bold shrink-0">

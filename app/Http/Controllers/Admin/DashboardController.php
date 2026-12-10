@@ -15,21 +15,23 @@ class DashboardController extends Controller
     {
         $totalOrders = Order::count();
         $totalRevenue = Order::revenue()->sum('total_amount');
-        $ordersToday = Order::whereDate('created_at', today())->count();
-        $revenueThisMonth = Order::revenue()
-            ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->sum('total_amount');
+        // Plain ranges on created_at, never whereDate()/whereMonth(): wrapping
+        // the column in a function stops the database using its index.
+        $monthStart = now()->startOfMonth();
+        $ordersToday = Order::where('created_at', '>=', today())->count();
+        $revenueThisMonth = Order::revenue()->where('created_at', '>=', $monthStart)->sum('total_amount');
 
-        $days = collect(range(6, 0))->map(fn ($i) => Carbon::today()->subDays($i));
+        // One query for the whole week, split into days here.
+        $weekTotals = Order::revenue()
+            ->where('created_at', '>=', today()->subDays(6))
+            ->get(['created_at', 'total_amount'])
+            ->groupBy(fn (Order $order) => $order->created_at->format('d/m'))
+            ->map(fn ($orders) => (float) $orders->sum('total_amount'));
 
-        $revenueByDay = $days->map(function (Carbon $day) {
-            return [
-                'label' => $day->format('d/m'),
-                'value' => (float) Order::revenue()
-                    ->whereDate('created_at', $day)
-                    ->sum('total_amount'),
-            ];
+        $revenueByDay = collect(range(6, 0))->map(function (int $i) use ($weekTotals) {
+            $label = Carbon::today()->subDays($i)->format('d/m');
+
+            return ['label' => $label, 'value' => $weekTotals->get($label, 0.0)];
         });
 
         $recentOrders = Order::with('user')->latest()->take(5)->get();
@@ -43,9 +45,7 @@ class DashboardController extends Controller
         $topProducts = OrderItem::query()
             ->select('product_name_snapshot')
             ->selectRaw('SUM(quantity) as total_sold')
-            ->whereHas('order', fn ($q) => $q->revenue()
-                ->whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year))
+            ->whereHas('order', fn ($q) => $q->revenue()->where('created_at', '>=', $monthStart))
             ->groupBy('product_name_snapshot')
             ->orderByDesc('total_sold')
             ->take(5)
