@@ -67,9 +67,9 @@
                 @endforeach
             </div>
             <div class="flex items-center gap-2">
-                <input type="number" inputmode="numeric" name="min_price" min="0" step="1000" value="{{ $currentMin }}" placeholder="Từ" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                <input type="number" inputmode="numeric" name="min_price" min="0" value="{{ $currentMin }}" placeholder="Từ" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
                 <span class="text-ink-soft">-</span>
-                <input type="number" inputmode="numeric" name="max_price" min="0" step="1000" value="{{ $currentMax }}" placeholder="Đến" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                <input type="number" inputmode="numeric" name="max_price" min="0" value="{{ $currentMax }}" placeholder="Đến" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
             </div>
         </div>
 
