@@ -70,4 +70,19 @@ class PasswordResetTest extends TestCase
             return true;
         });
     }
+
+    public function test_the_reset_link_points_at_the_shop_whatever_host_the_request_claims(): void
+    {
+        Notification::fake();
+        config(['app.url' => 'https://shop.example']);
+        $user = User::factory()->create();
+
+        $this->withHeaders(['X-Forwarded-Host' => 'evil.example'])->post('/forgot-password', ['email' => $user->email]);
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+            $url = $notification->toMail($user)->actionUrl;
+
+            return str_starts_with($url, 'https://shop.example/reset-password/') && ! str_contains($url, 'evil.example');
+        });
+    }
 }
