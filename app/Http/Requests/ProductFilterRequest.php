@@ -20,6 +20,30 @@ class ProductFilterRequest extends FormRequest
     }
 
     /**
+     * Ordinary typing, not tampering, so it is fixed up rather than refused:
+     * a long pasted product name, a price typed as "10.000.000" or "-1".
+     */
+    protected function prepareForValidation(): void
+    {
+        $clean = [];
+
+        if (is_string($q = $this->query('q'))) {
+            $clean['q'] = mb_substr($q, 0, 100);
+        }
+
+        foreach (['min_price', 'max_price'] as $key) {
+            if (is_string($price = $this->query($key))) {
+                $digits = str_replace(['.', ',', ' '], '', $price);
+                $clean[$key] = ctype_digit($digits) ? $digits : null;
+            }
+        }
+
+        // The page views read request() (the original), not this copy of it.
+        $this->merge($clean);
+        request()->merge($clean);
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array

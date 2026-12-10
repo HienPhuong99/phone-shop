@@ -51,4 +51,13 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_a_text_field_sent_as_an_array_comes_back_to_a_working_form(): void
+    {
+        $this->from('/login')->post('/login', ['email' => ['a'], 'password' => 'x'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('email');
+
+        $this->get('/login')->assertOk();
+    }
 }

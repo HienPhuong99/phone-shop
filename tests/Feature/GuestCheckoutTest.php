@@ -203,10 +203,11 @@ class GuestCheckoutTest extends TestCase
 
         $order = Order::first();
 
-        // A guessed URL without the signature query param is rejected.
+        // A guessed URL without the signature query param shows nothing; it
+        // goes to the lookup form, which asks for the phone number.
         $response = $this->get(route('orders.guest-show', ['order' => $order->id]));
 
-        $response->assertForbidden();
+        $response->assertRedirect(route('orders.lookup'));
     }
 
     public function test_guest_order_confirmation_shows_the_order_with_a_valid_signature(): void
@@ -233,7 +234,7 @@ class GuestCheckoutTest extends TestCase
         $guestUrl = $order->guestUrl();
         $this->get($guestUrl)->assertOk();
         $this->travel(31)->days();
-        $this->get($guestUrl)->assertForbidden();
+        $this->get($guestUrl)->assertRedirect(route('orders.lookup'));
     }
 
     public function test_a_logged_in_user_still_gets_the_normal_order_confirmation(): void

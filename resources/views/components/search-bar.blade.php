@@ -108,6 +108,7 @@
                 @keydown.enter.prevent="openHighlighted()"
                 placeholder="Tìm iPhone theo tên, dòng máy..."
                 autocomplete="off"
+                maxlength="100"
                 class="flex-1 min-w-0 border-0 p-0 text-sm text-ink placeholder:text-ink-soft/70 focus:ring-0"
             >
         </div>
@@ -219,6 +220,7 @@
                     @keydown.enter.prevent="openHighlighted()"
                     placeholder="Tìm iPhone theo tên, dòng máy..."
                     autocomplete="off"
+                    maxlength="100"
                     class="flex-1 min-w-0 border-0 p-0 text-sm text-ink focus:ring-0"
                 >
                 <button type="button" x-show="q.length > 0" x-cloak @click="q = ''; results = []; total = 0" class="text-ink-soft text-lg leading-none px-1">&times;</button>

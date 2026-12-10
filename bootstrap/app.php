@@ -6,7 +6,10 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -35,4 +38,29 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // The 30-day guest order link ran out: point the customer at the
+        // lookup form instead of a bare "forbidden".
+        $exceptions->render(function (InvalidSignatureException $e, Request $request) {
+            if ($request->routeIs('orders.guest-show')) {
+                return redirect()->route('orders.lookup')
+                    ->with('error', 'Đường dẫn xem đơn đã hết hạn. Hãy tra cứu đơn bằng mã đơn và số điện thoại.');
+            }
+        });
+
+        // The framework's own redirect back, minus array values: a text box
+        // sent as email[]=a would come back through old('email') and crash
+        // the form page. The post editor's FAQ rows are the one real array.
+        $exceptions->render(function (ValidationException $e, Request $request) {
+            if ($e->response || $request->expectsJson()) {
+                return null;
+            }
+
+            $input = Arr::except($request->input(), ['current_password', 'password', 'password_confirmation']);
+            $errorBag = $request->input('_error_bag');
+
+            return redirect($e->redirectTo ?? url()->previous())
+                ->withInput(Arr::where($input, fn ($value, $key) => ! is_array($value) || $key === 'faqs'))
+                ->withErrors($e->errors(), is_string($errorBag) ? $errorBag : $e->errorBag);
+        });
     })->create();

@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class OrderLookupTest extends TestCase
@@ -93,5 +94,13 @@ class OrderLookupTest extends TestCase
         $response = $this->post(route('orders.lookup.show'), []);
 
         $response->assertInvalid(['order_code', 'phone']);
+    }
+
+    public function test_an_expired_guest_order_link_leads_to_the_lookup_form(): void
+    {
+        $expired = URL::temporarySignedRoute('orders.guest-show', now()->subMinute(), $this->order);
+
+        $this->get($expired)->assertRedirect(route('orders.lookup'));
+        $this->get(route('orders.lookup'))->assertSee('Đường dẫn xem đơn đã hết hạn.');
     }
 }

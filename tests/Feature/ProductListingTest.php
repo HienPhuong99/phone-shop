@@ -258,7 +258,7 @@ class ProductListingTest extends TestCase
 
     public function test_a_hand_edited_query_string_is_a_bad_request_not_a_server_error(): void
     {
-        foreach (['sort[]=x', 'min_price=abc', 'series[0][]=x', 'color[][]=1', 'q[]=a'] as $query) {
+        foreach (['sort[]=x', 'series[0][]=x', 'color[][]=1', 'q[]=a'] as $query) {
             $this->get('/san-pham?'.$query)->assertBadRequest();
             $this->get('/tim-kiem?'.$query)->assertBadRequest();
         }
@@ -269,5 +269,23 @@ class ProductListingTest extends TestCase
         $this->get('/so-sanh?slugs[]=a')->assertOk();
         $this->get('/tin-tuc?chu-de[]=a')->assertOk();
         $this->getJson('/tim-kiem/goi-y?q[]=ab')->assertOk()->assertJson(['total' => 0]);
+    }
+
+    public function test_ordinary_typing_in_search_and_price_boxes_is_not_an_error(): void
+    {
+        $this->get('/tim-kiem?q='.urlencode(str_repeat('iPhone ', 30)))->assertOk();
+        $this->get('/san-pham?min_price=-1&max_price=abc')->assertOk();
+        $this->get('/san-pham?min_price=10.000.000')->assertOk()->assertSee('value="10000000"', false);
+    }
+
+    public function test_error_pages_are_in_vietnamese_and_lead_somewhere(): void
+    {
+        $this->get('/san-pham/khong-co-that')
+            ->assertNotFound()
+            ->assertSee('<html lang="vi">', false)
+            ->assertSee('Không tìm thấy trang')
+            ->assertSee('href="'.url('/san-pham').'"', false);
+
+        $this->get('/logout')->assertStatus(405)->assertSee('Không mở được trang này');
     }
 }
