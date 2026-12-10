@@ -92,9 +92,14 @@ class CartService
      * blindly), so it silently stops applying the moment it goes invalid
      * (expired, used up, or the cart dropped below its minimum).
      */
+    public function couponCode(Request $request): ?string
+    {
+        return $request->session()->get(self::COUPON_SESSION_KEY);
+    }
+
     public function appliedCoupon(Request $request, float $subtotal): ?Coupon
     {
-        $code = $request->session()->get(self::COUPON_SESSION_KEY);
+        $code = $this->couponCode($request);
 
         if (! $code) {
             return null;

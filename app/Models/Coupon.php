@@ -55,9 +55,11 @@ class Coupon extends Model
     public function discountFor(float $orderAmount): float
     {
         $discount = $this->type === self::TYPE_PERCENT
-            ? $orderAmount * ((float) $this->value / 100)
+            ? $orderAmount * (float) $this->value / 100
             : (float) $this->value;
 
-        return min($discount, $orderAmount);
+        // Whole đồng: a half-đồng discount makes the order lines not add up
+        // and asks VNPay and the courier for an amount nobody can pay.
+        return min(floor($discount), $orderAmount);
     }
 }

@@ -117,4 +117,16 @@ class OrderManagementTest extends TestCase
         $this->assertSame(Order::STATUS_PENDING, $fresh->fresh()->status);
         $this->assertSame(Order::STATUS_PENDING, $cod->fresh()->status);
     }
+
+    public function test_a_paid_vnpay_order_moved_back_to_pending_is_not_expired(): void
+    {
+        $this->order->update(['payment_method' => 'vnpay']);
+        $this->order->forceFill(['created_at' => now()->subMinutes(ExpireUnpaidOrders::MINUTES + 1)])->save();
+        Payment::create(['order_id' => $this->order->id, 'gateway' => 'vnpay', 'amount' => 30000000, 'status' => Payment::STATUS_SUCCESS]);
+
+        $this->artisan('orders:expire-unpaid')->assertSuccessful();
+
+        $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
+        $this->assertSame(3, $this->variant->fresh()->stock_quantity);
+    }
 }

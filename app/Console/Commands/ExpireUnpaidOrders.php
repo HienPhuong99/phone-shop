@@ -25,6 +25,8 @@ class ExpireUnpaidOrders extends Command
         $ids = Order::where('status', Order::STATUS_PENDING)
             ->where('payment_method', 'vnpay')
             ->where('created_at', '<', now()->subMinutes(self::MINUTES))
+            // An admin may move a paid order back to "pending"; it is still paid.
+            ->whereDoesntHave('payment', fn ($q) => $q->where('status', Payment::STATUS_SUCCESS))
             ->pluck('id');
 
         $expired = 0;
@@ -34,7 +36,8 @@ class ExpireUnpaidOrders extends Command
                 // Re-read under lock: an IPN may have settled it since the query above.
                 $order = Order::whereKey($id)->lockForUpdate()->first();
 
-                if ($order?->status !== Order::STATUS_PENDING) {
+                if ($order?->status !== Order::STATUS_PENDING
+                    || $order->payment()->where('status', Payment::STATUS_SUCCESS)->exists()) {
                     return 0;
                 }
 

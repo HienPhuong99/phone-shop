@@ -43,6 +43,13 @@ class CheckoutController extends Controller
         $coupon = $this->cartService->appliedCoupon($request, $subtotal);
         $discount = $coupon?->discountFor($subtotal) ?? 0.0;
 
+        // Ran out, expired or the cart fell below its minimum since it was
+        // applied: say so, rather than quietly showing the full price.
+        if (! $coupon && $code = $this->cartService->couponCode($request)) {
+            $this->cartService->removeCoupon($request);
+            $request->session()->now('error', "Mã giảm giá {$code} không còn dùng được cho đơn này nên đã được bỏ.");
+        }
+
         $provinces = ShippingService::PROVINCES;
         // Every province's fee, handed to the page so it can show the live
         // total as soon as a province is picked, without a round trip.
@@ -126,16 +133,20 @@ class CheckoutController extends Controller
                 // stock check already followed.
                 $subtotal = (float) $cart->items->sum(fn ($item) => $item->quantity * $variants->get($item->variant_id)->price);
                 $shippingFee = $this->shipping->feeFor($address->province);
-                $coupon = $this->cartService->appliedCoupon($request, $subtotal);
+                $coupon = null;
 
-                if ($coupon) {
-                    // Lock the row and check again: two checkouts racing for
-                    // the last use of a limited coupon must not both get it.
-                    $coupon = Coupon::whereKey($coupon->id)->lockForUpdate()->first();
+                if ($code = $this->cartService->couponCode($request)) {
+                    // Locked, so two checkouts racing for the last use of a
+                    // limited coupon cannot both get it. One that stopped
+                    // working after the page showed its discount stops the
+                    // order: the customer must see the new total first.
+                    $coupon = Coupon::where('code', $code)->lockForUpdate()->first();
 
                     if (! $coupon?->isValidFor($subtotal)) {
+                        $this->cartService->removeCoupon($request);
+
                         throw ValidationException::withMessages([
-                            'coupon' => 'Mã giảm giá vừa hết lượt dùng hoặc hết hạn, vui lòng thử lại.',
+                            'coupon' => "Mã giảm giá {$code} vừa hết lượt dùng hoặc hết hạn nên đã được bỏ. Vui lòng xem lại tổng tiền rồi đặt hàng.",
                         ]);
                     }
                 }
