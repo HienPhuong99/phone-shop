@@ -71,6 +71,8 @@ class ProductController extends Controller
     {
         $data = $this->validated($request, $product);
 
+        $oldThumbnails = [$product->thumbnail, $product->thumbnail_thumb];
+
         if ($request->hasFile('thumbnail')) {
             $image = $this->imageUploadService->store($request->file('thumbnail'), 'products');
             $data['thumbnail'] = $image->url;
@@ -79,6 +81,10 @@ class ProductController extends Controller
 
         $product->update($data);
 
+        if ($request->hasFile('thumbnail')) {
+            $this->imageUploadService->delete(...$oldThumbnails);
+        }
+
         $this->bustCategoryAndSeriesNavCache();
 
         return redirect()->route('admin.products.edit', $product)->with('status', 'Đã cập nhật sản phẩm.');
@@ -86,7 +92,10 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
-        $files = $product->images()->get(['url', 'thumb_url'])->flatMap(fn ($image) => [$image->url, $image->thumb_url])->all();
+        $files = $product->images()->get(['url', 'thumb_url'])
+            ->flatMap(fn ($image) => [$image->url, $image->thumb_url])
+            ->push($product->thumbnail, $product->thumbnail_thumb)
+            ->all();
 
         $product->delete();
         $this->imageUploadService->delete(...$files);
@@ -125,8 +134,9 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'specifications' => ['nullable', 'string'],
-            'base_price' => ['required', 'numeric', 'min:0'],
-            'compare_at_price' => ['nullable', 'numeric', 'min:0', 'gt:base_price'],
+            // decimal(12,2): MySQL refuses anything bigger with a 500.
+            'base_price' => ['required', 'numeric', 'min:0', 'max:9999999999'],
+            'compare_at_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999', 'gt:base_price'],
             'status' => ['required', 'in:active,inactive'],
             'thumbnail' => ['nullable', 'image', 'max:4096'],
             'is_featured' => ['sometimes', 'boolean'],
@@ -136,7 +146,7 @@ class ProductController extends Controller
         unset($data['thumbnail']);
         $data['is_featured'] = $request->boolean('is_featured');
         $data['specifications'] = $this->parseSpecifications($data['specifications'] ?? null);
-        $data['slug'] = $product?->slug ?? Str::slug($data['name']).'-'.Str::random(4);
+        $data['slug'] = $product?->slug ?? (substr(Str::slug($data['name']), 0, 240) ?: 'san-pham').'-'.Str::lower(Str::random(4));
 
         return $data;
     }

@@ -355,4 +355,47 @@ class ProductManagementTest extends TestCase
             ->put(route('admin.categories.update', $this->category), ['name' => 'Điện thoại'])
             ->assertSessionHasNoErrors();
     }
+
+    public function test_a_replaced_or_deleted_thumbnail_is_removed_from_disk(): void
+    {
+        $fields = fn (array $extra = []) => array_merge([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'base_price' => 20000000, 'status' => 'active',
+        ], $extra);
+        $filesOf = fn (Product $p) => ['products/'.basename($p->thumbnail), 'products/'.basename($p->thumbnail_thumb)];
+
+        $this->actingAs($this->admin)->post('/admin/products', $fields(['thumbnail' => UploadedFile::fake()->image('a.jpg')]));
+        $product = Product::first();
+        $first = $filesOf($product);
+
+        $this->actingAs($this->admin)->put(route('admin.products.update', $product), $fields(['thumbnail' => UploadedFile::fake()->image('b.jpg')]));
+        Storage::disk('public')->assertMissing($first);
+        $second = $filesOf($product->fresh());
+        Storage::disk('public')->assertExists($second);
+
+        $this->actingAs($this->admin)->delete(route('admin.products.destroy', $product));
+        Storage::disk('public')->assertMissing($second);
+    }
+
+    public function test_prices_and_stock_beyond_what_the_columns_hold_are_refused(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/products', [
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => str_repeat('iPhone ', 40), 'base_price' => 329900000000, 'status' => 'active',
+        ])->assertSessionHasErrors('base_price');
+
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $this->actingAs($this->admin)->post("/admin/products/{$product->slug}/variants", [
+            'color' => 'Đen', 'storage' => '128GB', 'price' => 329900000000, 'sku' => 'SKU-BIG', 'stock_quantity' => 99999999999,
+        ])->assertSessionHasErrors(['price', 'stock_quantity']);
+
+        $this->actingAs($this->admin)->post('/admin/products', [
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => str_repeat('iPhone ', 36), 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $this->assertLessThanOrEqual(255, strlen(Product::latest('id')->first()->slug));
+    }
 }

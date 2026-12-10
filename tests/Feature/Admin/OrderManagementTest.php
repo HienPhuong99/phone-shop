@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Console\Commands\ExpireUnpaidOrders;
+use App\Models\Address;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Coupon;
@@ -128,5 +129,16 @@ class OrderManagementTest extends TestCase
 
         $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
         $this->assertSame(3, $this->variant->fresh()->stock_quantity);
+    }
+
+    public function test_the_order_page_shows_the_delivery_province(): void
+    {
+        $address = Address::create([
+            'recipient_name' => 'Khách', 'phone' => '0900000000', 'address_line' => '1 Lê Lợi', 'province' => 'Thành phố Hà Nội',
+        ]);
+        $this->order->update(['address_id' => $address->id]);
+
+        $this->actingAs($this->admin)->get(route('admin.orders.show', $this->order))
+            ->assertSee('1 Lê Lợi, Thành phố Hà Nội');
     }
 }

@@ -23,7 +23,7 @@
                 <div class="mb-4 text-sm">
                     <p class="font-medium text-gray-900">Giao đến</p>
                     <p class="text-gray-600">{{ $order->address->recipient_name }} — {{ $order->address->phone }}</p>
-                    <p class="text-gray-600">{{ $order->address->address_line }}</p>
+                    <p class="text-gray-600">{{ $order->address->address_line }}{{ $order->address->province ? ', '.$order->address->province : '' }}</p>
                 </div>
             @endif
 
