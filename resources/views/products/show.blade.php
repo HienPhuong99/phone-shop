@@ -149,7 +149,9 @@
                 return this.variants.filter(v => v.color === this.selected?.color).map(v => v.storage);
             },
             selectColor(color) {
-                const match = this.variants.find(v => v.color === color);
+                // Keep the storage already picked when the new colour has it.
+                const match = this.variants.find(v => v.color === color && v.storage === this.selected?.storage)
+                    ?? this.variants.find(v => v.color === color);
                 if (match) this.selectedId = match.id;
             },
             selectStorage(storage) {
