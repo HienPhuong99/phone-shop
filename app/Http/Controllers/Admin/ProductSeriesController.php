@@ -58,6 +58,11 @@ class ProductSeriesController extends Controller
 
         $productSeries->update($data);
 
+        // Products carry this name in their search text, rebuilt on save.
+        if ($productSeries->wasChanged('name')) {
+            $productSeries->products()->each(fn ($product) => $product->save());
+        }
+
         Cache::forget(ProductSeries::NAV_CACHE_KEY);
 
         return redirect()->route('admin.product-series.index')->with('status', 'Đã cập nhật dòng sản phẩm.');

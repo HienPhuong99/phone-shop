@@ -163,7 +163,9 @@ class Product extends Model
         }
 
         if (! empty($filters['category'])) {
-            $query->whereHas('category', fn (Builder $q) => $q->where('slug', $filters['category']));
+            // A parent category also lists what sits in its subcategories.
+            $query->whereHas('category', fn (Builder $q) => $q->where('slug', $filters['category'])
+                ->orWhereHas('parent', fn (Builder $p) => $p->where('slug', $filters['category'])));
         }
 
         if (! empty($filters['min_price'])) {
