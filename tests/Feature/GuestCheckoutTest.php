@@ -125,6 +125,18 @@ class GuestCheckoutTest extends TestCase
             ->assertSee("newProvince: 'Thành phố Hồ Chí Minh'", false);
     }
 
+    public function test_vnpay_is_neither_offered_nor_accepted_until_it_is_configured(): void
+    {
+        config(['vnpay.hash_secret' => null]);
+        $this->guestAddToCart();
+
+        $this->get('/thanh-toan')->assertOk()->assertDontSee('Thanh toán qua VNPay');
+        $this->from('/thanh-toan')
+            ->post('/thanh-toan', ['payment_method' => 'vnpay'] + $this->shippingDetails())
+            ->assertSessionHasErrors('payment_method');
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     public function test_typing_in_the_search_box_does_not_use_up_the_checkout_limit(): void
     {
         $this->guestAddToCart();

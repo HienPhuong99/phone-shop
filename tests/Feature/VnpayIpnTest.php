@@ -86,6 +86,7 @@ class VnpayIpnTest extends TestCase
     private function signedIpnParams(array $overrides = []): array
     {
         $params = array_merge([
+            'vnp_TmnCode' => 'TESTCODE',
             'vnp_TxnRef' => $this->order->order_code,
             'vnp_Amount' => (int) round($this->order->total_amount * 100),
             'vnp_ResponseCode' => '00',
@@ -192,5 +193,27 @@ class VnpayIpnTest extends TestCase
         $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
 
         $this->assertSame(Order::STATUS_CANCELLED, $this->order->fresh()->status);
+    }
+
+    public function test_with_no_secret_configured_a_callback_signed_with_an_empty_key_changes_nothing(): void
+    {
+        Config::set('vnpay.hash_secret', '');
+        $params = $this->signedIpnParams();
+        unset($params['vnp_SecureHash']);
+        ksort($params);
+        $params['vnp_SecureHash'] = hash_hmac('sha512', http_build_query($params, '', '&', PHP_QUERY_RFC3986), '');
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '97']);
+        $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
+
+        $this->get('/vnpay/return?'.http_build_query($params))->assertOk()->assertDontSee($this->order->order_code);
+    }
+
+    public function test_a_callback_for_another_merchant_code_is_refused(): void
+    {
+        $this->get('/vnpay/ipn?'.http_build_query($this->signedIpnParams(['vnp_TmnCode' => 'OTHERSHOP'])))
+            ->assertJson(['RspCode' => '97']);
+
+        $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
     }
 }

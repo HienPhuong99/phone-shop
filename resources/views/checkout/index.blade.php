@@ -95,10 +95,13 @@
                         <input type="radio" name="payment_method" value="cod" x-model="paymentMethod" checked class="text-brand focus:ring-brand">
                         <span class="text-sm font-medium text-ink">Thanh toán khi nhận hàng (COD)</span>
                     </label>
-                    <label class="flex items-center gap-3 p-3 border rounded-xl mt-2 cursor-pointer transition" :class="paymentMethod === 'vnpay' ? 'border-brand border-2 bg-brand/5' : 'border-line hover:border-brand/50'">
-                        <input type="radio" name="payment_method" value="vnpay" x-model="paymentMethod" class="text-brand focus:ring-brand">
-                        <span class="text-sm font-medium text-ink">Thanh toán qua VNPay</span>
-                    </label>
+                    @if ($vnpayEnabled)
+                        <label class="flex items-center gap-3 p-3 border rounded-xl mt-2 cursor-pointer transition" :class="paymentMethod === 'vnpay' ? 'border-brand border-2 bg-brand/5' : 'border-line hover:border-brand/50'">
+                            <input type="radio" name="payment_method" value="vnpay" x-model="paymentMethod" class="text-brand focus:ring-brand">
+                            <span class="text-sm font-medium text-ink">Thanh toán qua VNPay</span>
+                        </label>
+                    @endif
+
                 </section>
             </div>
 

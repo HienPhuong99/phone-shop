@@ -50,7 +50,10 @@ class VnpayService
     {
         $receivedHash = $params['vnp_SecureHash'] ?? null;
 
-        if (! $receivedHash) {
+        // With no secret the HMAC key is '', which anyone can sign with.
+        // A callback for another merchant code was not meant for this shop.
+        if (! $receivedHash || ! $this->isEnabled()
+            || ($params['vnp_TmnCode'] ?? null) !== config('vnpay.tmn_code')) {
             return false;
         }
 
@@ -62,6 +65,14 @@ class VnpayService
         $expectedHash = hash_hmac('sha512', $hashData, (string) config('vnpay.hash_secret'));
 
         return hash_equals($expectedHash, $receivedHash);
+    }
+
+    /**
+     * VNPay is only offered once the merchant code and secret are set.
+     */
+    public function isEnabled(): bool
+    {
+        return filled(config('vnpay.tmn_code')) && filled(config('vnpay.hash_secret'));
     }
 
     private function buildQueryString(array $params): string

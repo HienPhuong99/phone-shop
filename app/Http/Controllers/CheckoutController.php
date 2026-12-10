@@ -48,7 +48,9 @@ class CheckoutController extends Controller
         // total as soon as a province is picked, without a round trip.
         $shippingFees = collect($provinces)->mapWithKeys(fn ($p) => [$p => $this->shipping->feeFor($p)]);
 
-        return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'shippingFees'));
+        $vnpayEnabled = $this->vnpay->isEnabled();
+
+        return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'shippingFees', 'vnpayEnabled'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -59,7 +61,7 @@ class CheckoutController extends Controller
             'phone' => ['required_without:address_id', 'nullable', 'string', 'max:20'],
             'address_line' => ['required_without:address_id', 'nullable', 'string', 'max:255'],
             'province' => ['required_without:address_id', 'nullable', Rule::in(ShippingService::PROVINCES)],
-            'payment_method' => ['required', 'in:cod,vnpay'],
+            'payment_method' => ['required', Rule::in($this->vnpay->isEnabled() ? ['cod', 'vnpay'] : ['cod'])],
         ]);
 
         $user = $request->user();
