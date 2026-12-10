@@ -186,6 +186,7 @@ return [
         'stock_quantity' => 'số lượng tồn kho',
         'sku' => 'mã SKU',
         'storage' => 'dung lượng',
+        'address_id' => 'địa chỉ đã lưu',
         'category_id' => 'danh mục',
         'brand_id' => 'thương hiệu',
         'series_id' => 'dòng sản phẩm',

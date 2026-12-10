@@ -30,7 +30,7 @@
                         <span class="text-sm font-semibold text-ink">Ẩn điểm giống nhau</span>
                         <span class="relative inline-block w-9 h-5">
                             <input id="hide-matches" type="checkbox" x-model="hideMatches" class="peer absolute inset-0 opacity-0 cursor-pointer">
-                            <span class="pointer-events-none absolute inset-0 rounded-full transition bg-line peer-checked:bg-emerald-600"></span>
+                            <span class="pointer-events-none absolute inset-0 rounded-full transition bg-line peer-checked:bg-emerald-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2"></span>
                             <span class="pointer-events-none absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-xs transition-transform peer-checked:translate-x-4"></span>
                         </span>
                     </label>

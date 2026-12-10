@@ -69,6 +69,12 @@ class CheckoutController extends Controller
             'address_line' => ['required_without:address_id', 'nullable', 'string', 'max:255'],
             'province' => ['required_without:address_id', 'nullable', Rule::in(ShippingService::PROVINCES)],
             'payment_method' => ['required', Rule::in($this->vnpay->isEnabled() ? ['cod', 'vnpay'] : ['cod'])],
+        ], [
+            // The default reads "... khi một trong address id không có giá trị".
+            'recipient_name.required_without' => 'Vui lòng nhập họ tên người nhận.',
+            'phone.required_without' => 'Vui lòng nhập số điện thoại.',
+            'address_line.required_without' => 'Vui lòng nhập địa chỉ giao hàng.',
+            'province.required_without' => 'Vui lòng chọn tỉnh/thành.',
         ]);
 
         $user = $request->user();

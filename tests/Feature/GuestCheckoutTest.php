@@ -281,4 +281,18 @@ class GuestCheckoutTest extends TestCase
 
         $this->get(Order::first()->guestUrl())->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
     }
+
+    public function test_missing_shipping_fields_are_named_in_plain_vietnamese(): void
+    {
+        $this->guestAddToCart();
+
+        $response = $this->from('/thanh-toan')->post('/thanh-toan', ['payment_method' => 'cod']);
+
+        $response->assertSessionHasErrors([
+            'recipient_name' => 'Vui lòng nhập họ tên người nhận.',
+            'phone' => 'Vui lòng nhập số điện thoại.',
+            'address_line' => 'Vui lòng nhập địa chỉ giao hàng.',
+        ]);
+        $this->assertStringNotContainsString('address id', implode(' ', session('errors')->all()));
+    }
 }

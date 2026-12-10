@@ -287,4 +287,15 @@ class ProductShowTest extends TestCase
             ->assertDontSee('Nhan xet so 2')
             ->assertViewHas('ratingCounts', fn ($counts) => (int) $counts[5] === 9 && (int) $counts[3] === 3);
     }
+
+    public function test_gallery_thumbnails_and_rating_stars_have_names_for_screen_readers(): void
+    {
+        $product = $this->makeProduct(['thumbnail' => '/images/a.webp']);
+        $product->images()->create(['url' => '/images/b.webp', 'sort_order' => 1]);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertSee('aria-label="Xem ảnh 1"', false)
+            ->assertSee('aria-label="Xem ảnh 2"', false)
+            ->assertSee(':aria-pressed="(selected?.color === color).toString()"', false);
+    }
 }

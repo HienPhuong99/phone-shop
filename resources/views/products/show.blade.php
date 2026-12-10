@@ -234,6 +234,8 @@
                             <button
                                 type="button"
                                 @click="switchImage({{ $index }})"
+                                aria-label="Xem ảnh {{ $index + 1 }}"
+                                :aria-current="activeImage === {{ $index }} ? 'true' : null"
                                 :class="activeImage === {{ $index }} ? 'border-brand ring-1 ring-brand' : 'border-line hover:border-brand/60'"
                                 class="aspect-square bg-gray-50 border-[1.5px] rounded-xl overflow-hidden transition"
                             >
@@ -256,7 +258,7 @@
                         x-text="new Intl.NumberFormat('vi-VN').format(currentPrice) + 'đ'"
                     ></p>
                     <template x-if="savings">
-                        <p class="text-sm text-ink-soft/70 line-through" x-text="new Intl.NumberFormat('vi-VN').format(compareAtPrice) + 'đ'"></p>
+                        <p class="text-sm text-ink-soft line-through" x-text="new Intl.NumberFormat('vi-VN').format(compareAtPrice) + 'đ'"></p>
                     </template>
                     <p class="text-xs text-ink-soft">(Đã bao gồm VAT)</p>
                 </div>
@@ -303,6 +305,7 @@
                             <button
                                 type="button"
                                 @click="selectStorage(storage)"
+                                :aria-pressed="(selected?.storage === storage).toString()"
                                 :class="selected?.storage === storage ? 'border-brand ring-1 ring-brand bg-brand/5' : 'border-line hover:border-brand'"
                                 class="flex flex-col items-center justify-center gap-0.5 rounded-xl border-[1.5px] px-2 py-2.5 text-center transition"
                             >
@@ -324,6 +327,7 @@
                                 type="button"
                                 data-testid="variant-color-button"
                                 @click="selectColor(color)"
+                                :aria-pressed="(selected?.color === color).toString()"
                                 :class="selected?.color === color ? 'border-brand text-brand bg-brand/5' : 'border-line text-ink hover:border-brand hover:text-brand'"
                                 class="flex items-center gap-2 pl-2 pr-3.5 py-1.5 text-sm rounded-full border-[1.5px] font-medium transition"
                             >
@@ -411,6 +415,7 @@
                             name: {{ Illuminate\Support\Js::from($product->name) }},
                             thumbnail: {{ Illuminate\Support\Js::from($product->thumbnail_thumb ?? $product->thumbnail) }},
                         })"
+                        :aria-pressed="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}).toString()"
                         :class="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}) ? 'border-brand text-brand bg-brand/5' : 'border-line text-ink hover:border-brand hover:text-brand'"
                         class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border-[1.5px] font-semibold text-sm transition"
                     >
@@ -603,7 +608,7 @@
                             <p class="text-sm font-semibold text-ink mb-2">Đánh giá của bạn</p>
                             <div class="flex items-center gap-1 mb-3">
                                 <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
-                                    <button type="button" @click="rating = star" class="p-0.5">
+                                    <button type="button" @click="rating = star" :aria-label="star + ' sao'" :aria-pressed="(star === rating).toString()" class="p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" :class="star <= rating ? 'text-amber-400' : 'text-line'" fill="currentColor" viewBox="0 0 24 24">
                                             <path d="M12 3.5l2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85z" />
                                         </svg>

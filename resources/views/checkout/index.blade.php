@@ -53,7 +53,7 @@
                                     <input type="radio" name="address_id" value="{{ $address->id }}" x-model.number="selectedAddressId" {{ $loop->first ? 'checked' : '' }} class="mt-1 text-brand focus:ring-brand">
                                     <span class="text-sm">
                                         <span class="font-medium text-ink">{{ $address->recipient_name }}</span> — {{ $address->phone }}<br>
-                                        <span class="text-ink-soft">{{ $address->address_line }}{{ $address->province ? ', '.$address->province : '' }}</span>
+                                        <span class="text-slate-600">{{ $address->address_line }}{{ $address->province ? ', '.$address->province : '' }}</span>
                                     </span>
                                 </label>
                             @endforeach
@@ -61,7 +61,7 @@
                     @endif
 
                     <details {{ $addresses->isEmpty() || (old() && ! old('address_id')) ? 'open' : '' }}>
-                        <summary class="text-sm text-brand hover:text-brand-dark font-medium cursor-pointer" @click="selectedAddressId = null">+ Thêm địa chỉ mới</summary>
+                        <summary class="text-sm text-brand hover:text-brand-dark font-medium cursor-pointer" @click="selectedAddressId = $el.parentElement.open ? {{ $addresses->first()?->id ?? 'null' }} : null">+ Thêm địa chỉ mới</summary>
                         <div class="mt-3 space-y-3">
                             <div>
                                 <x-input-label for="recipient_name" value="Họ tên người nhận" />
@@ -110,9 +110,9 @@
                     <h2 class="font-semibold text-ink">Đơn hàng</h2>
 
                     @foreach ($cart->items as $item)
-                        <div class="flex justify-between text-sm">
+                        <div class="flex justify-between gap-3 text-sm">
                             <span class="text-ink-soft">{{ $item->variant->product->name }} ({{ $item->variant->label }}) x{{ $item->quantity }}</span>
-                            <span class="text-ink font-medium">{{ number_format($item->quantity * $item->variant->price, 0, ',', '.') }}đ</span>
+                            <span class="text-ink font-medium shrink-0 whitespace-nowrap">{{ number_format($item->quantity * $item->variant->price, 0, ',', '.') }}đ</span>
                         </div>
                     @endforeach
 

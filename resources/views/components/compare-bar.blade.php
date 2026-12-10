@@ -7,7 +7,7 @@
     class="fixed bottom-16 sm:bottom-4 inset-x-0 z-40 px-4"
 >
     <div class="max-w-2xl mx-auto bg-ink text-white rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">
-        <div class="flex -space-x-2 shrink-0">
+        <div class="hidden sm:flex -space-x-2 shrink-0">
             <template x-for="item in $store.compare.items" :key="item.slug">
                 <span class="w-9 h-9 rounded-lg bg-white/10 border-2 border-ink flex items-center justify-center overflow-hidden">
                     <img :src="item.thumbnail" :alt="item.name" class="w-full h-full object-contain p-1">
@@ -15,8 +15,11 @@
             </template>
         </div>
 
-        <p class="flex-1 min-w-0 text-sm font-medium">
-            Đã chọn <span x-text="$store.compare.items.length"></span>/<span x-text="$store.compare.max"></span> sản phẩm để so sánh
+        <p class="flex-1 min-w-0 text-sm font-medium" aria-live="polite">
+            <span x-show="$store.compare.notice" x-text="$store.compare.notice" class="block text-amber-200"></span>
+            <span x-show="! $store.compare.notice" class="whitespace-nowrap">
+                <span class="hidden sm:inline">Đã chọn</span> <span x-text="$store.compare.items.length"></span>/<span x-text="$store.compare.max"></span> <span class="hidden sm:inline">sản phẩm để</span> <span class="sm:hidden">để</span> so sánh
+            </span>
         </p>
 
         <button type="button" @click="$store.compare.clear()" class="shrink-0 text-xs font-semibold text-white/70 hover:text-white transition">Xoá</button>

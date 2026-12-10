@@ -8,12 +8,12 @@
         @endif
 
         <div class="bg-white border border-line rounded-2xl shadow-sm p-6">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center justify-between gap-3 mb-4">
                 <div>
                     <h1 class="text-xl font-bold text-ink">Đơn hàng #{{ $order->order_code }}</h1>
                     <p class="text-sm text-ink-soft">{{ $order->created_at->format('d/m/Y H:i') }}</p>
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-brand/10 text-brand">{{ $order->status_label }}</span>
+                <span class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-brand/10 text-brand">{{ $order->status_label }}</span>
             </div>
 
             @if ($order->address)
@@ -26,9 +26,9 @@
 
             <div class="divide-y divide-line border-t border-line">
                 @foreach ($order->items as $item)
-                    <div class="flex justify-between py-3 text-sm">
+                    <div class="flex justify-between gap-3 py-3 text-sm">
                         <span class="text-ink-soft">{{ $item->product_name_snapshot }} ({{ $item->variant_label_snapshot }}) x{{ $item->quantity }}</span>
-                        <span class="text-ink font-medium">{{ number_format($item->subtotal, 0, ',', '.') }}đ</span>
+                        <span class="text-ink font-medium shrink-0 whitespace-nowrap">{{ number_format($item->subtotal, 0, ',', '.') }}đ</span>
                     </div>
                 @endforeach
             </div>

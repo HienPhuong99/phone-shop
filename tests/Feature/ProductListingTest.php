@@ -299,4 +299,11 @@ class ProductListingTest extends TestCase
 
         $this->assertEmpty(array_filter(DB::getQueryLog(), fn ($q) => str_contains($q['query'], 'order_items')));
     }
+
+    public function test_the_mobile_filter_toggle_can_take_keyboard_focus(): void
+    {
+        $this->get(route('products.index'))
+            ->assertSee('id="filter-toggle" class="peer sr-only lg:hidden"', false)
+            ->assertDontSee('id="filter-toggle" class="peer hidden"', false);
+    }
 }

@@ -50,7 +50,7 @@
             <x-announcement-popup :announcement="$announcement" />
         @endif
 
-        <div class="min-h-screen flex flex-col pb-16 sm:pb-0" x-data="{ accountSheetOpen: false }">
+        <div class="min-h-screen flex flex-col pb-16 sm:pb-0" x-data="{ accountSheetOpen: false }" @keydown.escape.window="accountSheetOpen = false">
             <header class="bg-brand [padding-top:env(safe-area-inset-top)]">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex items-center gap-4 sm:gap-6 h-[76px]">
@@ -185,7 +185,7 @@
                         </span>
                         <span class="text-[11px] font-medium">Giỏ hàng</span>
                     </a>
-                    <button type="button" @click="accountSheetOpen = !accountSheetOpen" :class="accountSheetOpen ? 'text-brand' : 'text-ink-soft'" class="flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2">
+                    <button type="button" @click="accountSheetOpen = !accountSheetOpen" :aria-expanded="accountSheetOpen.toString()" aria-controls="account-sheet" :class="accountSheetOpen ? 'text-brand' : 'text-ink-soft'" class="flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                         </svg>
@@ -203,6 +203,7 @@
                 style="display: none;"
             ></div>
             <div
+                id="account-sheet"
                 x-show="accountSheetOpen"
                 class="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-white rounded-t-2xl shadow-lg [padding-bottom:env(safe-area-inset-bottom)]"
                 style="display: none;"
@@ -248,7 +249,9 @@
                 @endauth
             </div>
 
-            <x-compare-bar />
+            @unless (request()->routeIs('compare.show'))
+                <x-compare-bar />
+            @endunless
         </div>
     </body>
 </html>

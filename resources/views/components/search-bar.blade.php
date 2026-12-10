@@ -91,7 +91,7 @@
     class="relative flex-1 sm:max-w-xl"
 >
     {{-- Desktop bar --}}
-    <div class="hidden sm:block relative">
+    <div class="hidden sm:block relative" @focusout="if (! $el.contains($event.relatedTarget)) open = false">
         <div class="flex items-center gap-2.5 h-[46px] px-4 bg-white rounded-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.28)] focus-within:shadow-[0_0_0_2px_rgba(255,255,255,0.6)] transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-[19px] w-[19px] shrink-0 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="7" />
@@ -103,6 +103,12 @@
                 x-model="q"
                 @input.debounce.250ms="search()"
                 @focus="open = true"
+                role="combobox"
+                aria-label="Tìm sản phẩm"
+                aria-autocomplete="list"
+                aria-controls="search-suggestions"
+                :aria-expanded="open.toString()"
+                :aria-activedescendant="highlighted >= 0 && results.length ? 'search-option-' + highlighted : null"
                 @keydown.down.prevent="moveHighlight(1)"
                 @keydown.up.prevent="moveHighlight(-1)"
                 @keydown.enter.prevent="openHighlighted()"
@@ -114,6 +120,7 @@
         </div>
 
         <div
+            id="search-suggestions"
             x-show="open"
             x-cloak
             @click.outside="open = false"
@@ -139,15 +146,18 @@
             </template>
 
             <template x-if="q.trim().length >= 2 && !loading && results.length > 0">
-                <div>
+                <div role="listbox" aria-label="Sản phẩm phù hợp">
                     <p class="px-4 pt-3 pb-1 text-xs font-bold tracking-wide uppercase text-ink-soft">Sản phẩm phù hợp</p>
                     <template x-for="(item, index) in results" :key="item.slug">
                         <a
                             :href="item.url"
                             @click="addRecent(q)"
                             @mouseenter="highlighted = index"
-                            class="flex items-center gap-3.5 px-4 py-2.5 transition"
-                            :class="highlighted === index ? 'bg-paper' : ''"
+                            :id="'search-option-' + index"
+                            role="option"
+                            :aria-selected="(highlighted === index).toString()"
+                            class="flex items-center gap-3.5 px-4 py-2.5 border-l-4 transition"
+                            :class="highlighted === index ? 'bg-brand/10 border-brand' : 'border-transparent'"
                         >
                             <span class="w-11 h-14 rounded-xl bg-paper flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
                                 <img :src="item.thumbnail" :alt="item.name" class="max-w-full max-h-full object-contain">
