@@ -156,7 +156,11 @@ class PostController extends Controller
             return $post->slug;
         }
 
-        $slug = Str::slug($submitted ?: $title);
+        // Str::slug keeps only Latin letters and digits, so '???' or a title
+        // in emoji gives '' — and an empty slug breaks every link to the post.
+        // Cut short enough that the '-xxxx' suffix below still fits the column.
+        $slug = rtrim(substr(Str::slug($submitted ?: $title) ?: Str::slug($title), 0, 240), '-')
+            ?: 'bai-viet-'.Str::lower(Str::random(6));
 
         if ($post && $post->slug === $slug) {
             return $slug;

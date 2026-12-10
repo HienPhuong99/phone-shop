@@ -79,6 +79,10 @@ class CategoryController extends Controller
 
         $data['slug'] = Str::slug($data['name']);
 
+        if ($data['slug'] === '') {
+            throw ValidationException::withMessages(['name' => 'Tên cần có ít nhất một chữ cái hoặc chữ số.']);
+        }
+
         // The slug is the unique key, so two names that slug alike ("iPhone" / "iphone")
         // are refused here instead of surfacing as a database error.
         if (Category::where('slug', $data['slug'])->whereKeyNot($category?->getKey())->exists()) {

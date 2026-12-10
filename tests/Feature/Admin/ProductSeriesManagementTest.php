@@ -144,4 +144,11 @@ class ProductSeriesManagementTest extends TestCase
         $response->assertSessionHas('error', 'Không thể xoá dòng sản phẩm vì vẫn còn sản phẩm thuộc dòng này.');
         $this->assertDatabaseHas('product_series', ['id' => $series->id]);
     }
+
+    public function test_a_name_with_no_letters_or_digits_is_refused(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.brands.store'), ['name' => '???'])->assertSessionHasErrors('name');
+        $this->actingAs($this->admin)->post(route('admin.categories.store'), ['name' => '📱'])->assertSessionHasErrors('name');
+        $this->actingAs($this->admin)->post(route('admin.product-series.store'), ['name' => '—'])->assertSessionHasErrors('name');
+    }
 }

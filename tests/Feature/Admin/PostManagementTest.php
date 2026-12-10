@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class PostManagementTest extends TestCase
@@ -181,5 +182,19 @@ class PostManagementTest extends TestCase
             'body' => "Đoạn mở đầu trả lời thẳng câu hỏi.\n## Chọn theo ngân sách\nNội dung mục một.",
             'status' => 'published',
         ], $overrides);
+    }
+
+    public function test_a_slug_with_no_latin_letters_never_leaves_the_post_without_an_address(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/posts', $this->payload(['slug' => '???']))->assertRedirect();
+        $this->actingAs($this->admin)->post('/admin/posts', $this->payload(['title' => '📱🔥']))->assertRedirect();
+        $this->actingAs($this->admin)->post('/admin/posts', $this->payload(['title' => str_repeat('a', 255)]));
+        $this->actingAs($this->admin)->post('/admin/posts', $this->payload(['title' => str_repeat('a', 255)]));
+
+        $this->assertSame(0, Post::where('slug', '')->count());
+        $this->assertSame('nen-mua-iphone-nao-2026', Post::first()->slug);
+        $this->assertLessThanOrEqual(255, Post::max(DB::raw('length(slug)')));
+        $this->get('/')->assertOk();
+        $this->get('/tin-tuc')->assertOk();
     }
 }
