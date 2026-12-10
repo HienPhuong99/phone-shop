@@ -45,11 +45,11 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <x-input-label for="base_price" value="Giá gốc" />
-                        <x-text-input id="base_price" name="base_price" type="number" step="1000" class="block mt-1 w-full" :value="old('base_price', $product->base_price)" required />
+                        <x-text-input id="base_price" name="base_price" type="number" step="1000" class="block mt-1 w-full" :value="old('base_price', $product->base_price + 0)" required />
                     </div>
                     <div>
                         <x-input-label for="compare_at_price" value="Giá trước khi giảm (không bắt buộc)" />
-                        <x-text-input id="compare_at_price" name="compare_at_price" type="number" step="1000" class="block mt-1 w-full" :value="old('compare_at_price', $product->compare_at_price)" />
+                        <x-text-input id="compare_at_price" name="compare_at_price" type="number" step="1000" class="block mt-1 w-full" :value="old('compare_at_price', isset($product->compare_at_price) ? $product->compare_at_price + 0 : null)" />
                         <p class="text-xs text-gray-600 mt-1">Để trống nếu không chạy khuyến mãi. Chỉ hiện badge giảm giá khi lớn hơn Giá gốc.</p>
                     </div>
                 </div>
@@ -104,39 +104,71 @@
             <section class="bg-white border border-gray-200 rounded-lg p-4">
                 <h3 class="font-semibold text-gray-900 mb-4">Biến thể</h3>
 
-                <div class="space-y-2 mb-4">
+                <div class="space-y-3 mb-4">
                     @foreach ($product->variants as $variant)
-                        <form method="POST" action="{{ route('admin.products.variants.update', [$product, $variant]) }}" class="flex flex-wrap items-center gap-2 text-sm border-b border-gray-100 pb-2">
+                        {{-- Delete lives in its own form (forms cannot nest); its button sits in this card via form=. --}}
+                        <form id="delete-variant-{{ $variant->id }}" method="POST" action="{{ route('admin.products.variants.destroy', [$product, $variant]) }}" onsubmit="return confirm('Xoá biến thể {{ $variant->color }} - {{ $variant->storage }}?')">
+                            @csrf
+                            @method('DELETE')
+                        </form>
+                        <form method="POST" action="{{ route('admin.products.variants.update', [$product, $variant]) }}" class="grid grid-cols-2 gap-2 rounded-md border border-gray-200 p-3">
                             @csrf
                             @method('PATCH')
-                            <input type="text" name="color" value="{{ $variant->color }}" class="w-20 rounded-md border-gray-300 text-xs" placeholder="Màu">
-                            <input type="text" name="storage" value="{{ $variant->storage }}" class="w-20 rounded-md border-gray-300 text-xs" placeholder="Dung lượng">
-                            <input type="number" name="price" value="{{ $variant->price }}" class="w-24 rounded-md border-gray-300 text-xs" placeholder="Giá">
-                            <input type="text" name="sku" value="{{ $variant->sku }}" class="w-24 rounded-md border-gray-300 text-xs" placeholder="SKU">
-                            <input type="number" name="stock_quantity" value="{{ $variant->stock_quantity }}" class="w-16 rounded-md border-gray-300 text-xs" placeholder="Tồn kho">
-                            <button type="submit" class="text-indigo-600 hover:underline text-xs">Lưu</button>
+                            <label class="block col-span-2">
+                                <span class="block text-xs font-medium text-gray-600">Màu</span>
+                                <input type="text" name="color" value="{{ $variant->color }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
+                            </label>
+                            <label class="block">
+                                <span class="block text-xs font-medium text-gray-600">Dung lượng</span>
+                                <input type="text" name="storage" value="{{ $variant->storage }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
+                            </label>
+                            <label class="block">
+                                <span class="block text-xs font-medium text-gray-600">Tồn kho</span>
+                                <input type="number" name="stock_quantity" value="{{ $variant->stock_quantity }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">
+                            </label>
+                            <label class="block col-span-2">
+                                <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
+                                <input type="number" name="price" value="{{ $variant->price + 0 }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">
+                            </label>
+                            <label class="block col-span-2">
+                                <span class="block text-xs font-medium text-gray-600">SKU</span>
+                                <input type="text" name="sku" value="{{ $variant->sku }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
+                            </label>
+                            <div class="col-span-2 flex items-center justify-between gap-2">
+                                <button type="submit" class="text-sm font-medium text-indigo-700 hover:underline">Lưu</button>
+                                <button type="submit" form="delete-variant-{{ $variant->id }}" class="text-sm text-red-600 hover:underline">Xoá biến thể này</button>
+                            </div>
                         </form>
                     @endforeach
                 </div>
 
-                @foreach ($product->variants as $variant)
-                    <form method="POST" action="{{ route('admin.products.variants.destroy', [$product, $variant]) }}" class="inline" onsubmit="return confirm('Xoá biến thể {{ $variant->color }} - {{ $variant->storage }}?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-xs text-red-600 hover:underline">Xoá {{ $variant->color }} - {{ $variant->storage }}</button>
-                    </form>
-                @endforeach
-
                 <div class="border-t border-gray-100 mt-4 pt-4">
                     <p class="text-sm font-medium text-gray-700 mb-2">Thêm biến thể mới</p>
-                    <form method="POST" action="{{ route('admin.products.variants.store', $product) }}" class="flex flex-wrap items-center gap-2 text-sm">
+                    <form method="POST" action="{{ route('admin.products.variants.store', $product) }}" class="grid grid-cols-2 gap-2">
                         @csrf
-                        <input type="text" name="color" placeholder="Màu" class="w-20 rounded-md border-gray-300 text-xs" required>
-                        <input type="text" name="storage" placeholder="Dung lượng" class="w-20 rounded-md border-gray-300 text-xs" required>
-                        <input type="number" name="price" placeholder="Giá" class="w-24 rounded-md border-gray-300 text-xs" required>
-                        <input type="text" name="sku" placeholder="SKU" class="w-24 rounded-md border-gray-300 text-xs" required>
-                        <input type="number" name="stock_quantity" placeholder="Tồn kho" class="w-16 rounded-md border-gray-300 text-xs" required>
-                        <button type="submit" class="text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-md text-xs">Thêm</button>
+                        <label class="block col-span-2">
+                            <span class="block text-xs font-medium text-gray-600">Màu</span>
+                            <input type="text" name="color" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
+                        </label>
+                        <label class="block">
+                            <span class="block text-xs font-medium text-gray-600">Dung lượng</span>
+                            <input type="text" name="storage" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
+                        </label>
+                        <label class="block">
+                            <span class="block text-xs font-medium text-gray-600">Tồn kho</span>
+                            <input type="number" name="stock_quantity" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0" required>
+                        </label>
+                        <label class="block col-span-2">
+                            <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
+                            <input type="number" name="price" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0" required>
+                        </label>
+                        <label class="block col-span-2">
+                            <span class="block text-xs font-medium text-gray-600">SKU</span>
+                            <input type="text" name="sku" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
+                        </label>
+                        <div class="col-span-2">
+                            <button type="submit" class="text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-md text-sm">Thêm</button>
+                        </div>
                     </form>
                 </div>
             </section>

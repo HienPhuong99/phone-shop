@@ -11,10 +11,10 @@
 <div
     class="grid grid-cols-1 xl:grid-cols-3 gap-6"
     x-data="{
-        title: @js(old('title', $post->title ?? '')),
-        excerpt: @js(old('excerpt', $post->excerpt ?? '')),
-        metaDescription: @js(old('meta_description', $post->meta_description ?? '')),
-        body: @js(old('body', $post->body ?? '')),
+        title: @js((string) old('title', $post->title ?? '')),
+        excerpt: @js((string) old('excerpt', $post->excerpt ?? '')),
+        metaDescription: @js((string) old('meta_description', $post->meta_description ?? '')),
+        body: @js((string) old('body', $post->body ?? '')),
         get headingCount() { return (this.body.match(/^## /gm) || []).length },
         get linkCount() { return (this.body.match(/\]\(\//g) || []).length },
         get wordCount() { return this.body.split(/\s+/).filter(Boolean).length },

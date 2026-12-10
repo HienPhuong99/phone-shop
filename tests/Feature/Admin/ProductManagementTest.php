@@ -398,4 +398,20 @@ class ProductManagementTest extends TestCase
         ]);
         $this->assertLessThanOrEqual(255, strlen(Product::latest('id')->first()->slug));
     }
+
+    public function test_errors_name_fields_in_vietnamese_and_prices_show_without_decimals(): void
+    {
+        $this->actingAs($this->admin)->from('/admin/products/create')->post('/admin/products', ['name' => 'X', 'base_price' => 1, 'status' => 'active'])
+            ->assertSessionHasErrors(['category_id' => 'Trường danh mục không được bỏ trống.']);
+
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 23800000, 'status' => 'active',
+        ]);
+        $product->variants()->create(['color' => 'Đen', 'storage' => '128GB', 'price' => 23800000, 'sku' => 'SKU-DEC', 'stock_quantity' => 1]);
+
+        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))
+            ->assertSee('value="23800000"', false)
+            ->assertDontSee('23800000.00');
+    }
 }
