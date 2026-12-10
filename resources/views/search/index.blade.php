@@ -32,7 +32,7 @@
 
                         <p class="mt-6 text-sm text-ink-soft">
                             Thử tên ngắn hơn, hoặc gõ không dấu cũng tìm được. Một số đời máy cũ đang tạm ẩn khỏi gian hàng —
-                            gọi <a href="tel:0900300300" class="font-semibold text-ink hover:text-brand transition">0900 300 300</a> để hỏi tình trạng hàng về.
+                            gọi <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('shop.phone')) }}" class="font-semibold text-ink hover:text-brand transition">{{ config('shop.phone') }}</a> để hỏi tình trạng hàng về.
                         </p>
 
                         @if ($allSeries->isNotEmpty())

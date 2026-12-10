@@ -1,4 +1,4 @@
-<x-shop-layout title="Đơn hàng #{{ $order->order_code }} - phuonghihi">
+<x-shop-layout title="Đơn hàng #{{ $order->order_code }} - phuonghihi" :noindex="true">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {{-- Only right after checkout: an old, cancelled or unpaid order is not a fresh success. --}}
         @if (session('order_placed'))

@@ -163,4 +163,22 @@ class SeoTest extends TestCase
 
         return $product;
     }
+
+    public function test_share_image_and_schema_image_are_absolute_urls(): void
+    {
+        $product = $this->product('iPhone Ảnh', 'iphone-anh');
+        $product->update(['thumbnail' => '/images/products/iphone-15.svg']);
+
+        $this->get(route('products.show', $product))
+            ->assertSee('<meta property="og:image" content="'.url('/images/products/iphone-15.svg').'">', false)
+            ->assertSee('"image":'.json_encode([url('/images/products/iphone-15.svg')]), false);
+    }
+
+    public function test_the_shop_phone_comes_from_config_everywhere(): void
+    {
+        config(['shop.phone' => '028 1234 5678']);
+        $product = $this->product('iPhone Gọi', 'iphone-goi');
+
+        $this->get(route('products.show', $product))->assertSee('Gọi đặt mua: 028 1234 5678')->assertSee('tel:02812345678', false);
+    }
 }

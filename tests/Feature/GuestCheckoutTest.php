@@ -273,4 +273,12 @@ class GuestCheckoutTest extends TestCase
         $this->assertModelExists($recent);
         $this->assertModelExists($customer);
     }
+
+    public function test_the_guest_order_page_is_kept_out_of_search_engines(): void
+    {
+        $this->guestAddToCart();
+        $this->post('/thanh-toan', $this->shippingDetails());
+
+        $this->get(Order::first()->guestUrl())->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+    }
 }

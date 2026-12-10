@@ -45,6 +45,7 @@ Vào service web (chứa code Laravel) → tab **Variables**, thêm:
 | `VNPAY_TMN_CODE` | mã merchant VNPay (sandbox hoặc thật). Để trống thì trang thanh toán chỉ có COD |
 | `VNPAY_HASH_SECRET` | secret đi kèm mã trên. Cần cả hai thì mới bật VNPay: nếu thiếu secret, ai cũng ký giả được callback |
 | `VNPAY_RETURN_URL` | `https://<domain-railway>/vnpay/return` |
+| `SHOP_PHONE`, `SHOP_EMAIL`, `SHOP_STREET`, `SHOP_DISTRICT`, `SHOP_CITY`, `SHOP_OPENING_HOURS` | thông tin thật của cửa hàng (xem `.env.example`). Không đặt thì trang liên hệ, nút "Gọi đặt mua" và dữ liệu gửi Google dùng số và địa chỉ mẫu |
 
 Cú pháp `${{MySQL.MYSQLHOST}}` là cách Railway tham chiếu biến từ service MySQL sang service web — gõ đúng như vậy trong ô value.
 
