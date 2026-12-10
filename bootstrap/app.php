@@ -6,6 +6,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
         $middleware->append(SecurityHeaders::class);
+
+        // Remembers the password hash in each session and signs the session
+        // out once it no longer matches, so changing or resetting the
+        // password ends every other login (a stolen cookie, a shared PC).
+        $middleware->web(append: [AuthenticateSession::class]);
 
         // Railway (and most PaaS hosts) terminate TLS at the edge and
         // forward to the app over plain HTTP, adding X-Forwarded-* headers.
