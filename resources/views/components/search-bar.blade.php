@@ -91,7 +91,10 @@
     class="relative flex-1 sm:max-w-xl"
 >
     {{-- Desktop bar --}}
-    <div class="hidden sm:block relative" @focusout="if (! $el.contains($event.relatedTarget)) open = false">
+    {{-- Outside handlers sit on the wrapper, not the dropdown: the input is outside the dropdown, so
+         clicking it counted as an outside click and closed what its own focus had just opened
+         (Safari). Focus leaving with no relatedTarget (Safari mouse clicks) is left to click.outside. --}}
+    <div class="hidden sm:block relative" @click.outside="open = false" @focusout="if ($event.relatedTarget && ! $el.contains($event.relatedTarget)) open = false">
         <div class="flex items-center gap-2.5 h-[46px] px-4 bg-white rounded-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.28)] focus-within:shadow-[0_0_0_2px_rgba(255,255,255,0.6)] transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-[19px] w-[19px] shrink-0 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="7" />
@@ -123,7 +126,6 @@
             id="search-suggestions"
             x-show="open"
             x-cloak
-            @click.outside="open = false"
             x-transition:enter="transition ease-out duration-150"
             x-transition:enter-start="opacity-0 -translate-y-1"
             x-transition:enter-end="opacity-100 translate-y-0"

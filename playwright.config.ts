@@ -17,5 +17,11 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      // Safari does not focus a link on mouse click; the search dropdown broke there once.
+      name: 'webkit',
+      testMatch: /search\.spec\.ts/,
+      use: { ...devices['Desktop Safari'] },
+    },
   ],
 });
