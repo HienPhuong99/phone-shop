@@ -30,16 +30,20 @@ class OrderLookupController extends Controller
         $order = Order::where('order_code', $data['order_code'])
             // Older orders kept the number as typed ('0912 345 678'): compare
             // both sides without separators, in either 0… or +84… form.
-            ->whereHas('address', fn ($q) => $q->whereIn(
-                DB::raw("replace(replace(replace(replace(phone, ' ', ''), '.', ''), '-', ''), '+', '')"),
-                $this->phoneSpellings($data['phone']),
-            ))
+            ->whereHas('address', fn ($q) => $q->where(fn ($q) => $q
+                ->whereIn(
+                    DB::raw("replace(replace(replace(replace(phone, ' ', ''), '.', ''), '-', ''), '+', '')"),
+                    $this->phoneSpellings($data['phone']),
+                )
+                // An old number saved with other characters, typed the same way.
+                ->orWhere('phone', $data['phone'])))
             ->with(['items', 'address', 'payment'])
             ->first();
 
         if (! $order) {
-            // Keep what was typed: a miss usually means one small typo.
-            $request->flash();
+            // Keep what was typed, for this page only: flash() would carry it
+            // into the next request and prefill (and open) the checkout form.
+            $request->session()->now('_old_input', $request->only('order_code', 'phone'));
 
             return view('orders.lookup', [
                 'error' => 'Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại đã nhập.',

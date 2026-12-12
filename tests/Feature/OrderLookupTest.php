@@ -128,4 +128,20 @@ class OrderLookupTest extends TestCase
         $this->post(route('orders.lookup.show'), ['order_code' => 'DH999999TEST', 'phone' => '0911222334'])
             ->assertSee('Không tìm thấy đơn hàng');
     }
+
+    public function test_a_failed_lookup_does_not_leave_its_input_for_the_next_page(): void
+    {
+        $this->post(route('orders.lookup.show'), ['order_code' => 'DHKHONGCO', 'phone' => '0999 888 777'])
+            ->assertSee('value="0999 888 777"', false);
+
+        $this->get(route('orders.lookup'))->assertDontSee('0999 888 777');
+    }
+
+    public function test_an_old_number_saved_with_other_characters_is_found_when_typed_the_same_way(): void
+    {
+        Address::query()->update(['phone' => '(0911) 222-333']);
+
+        $this->post(route('orders.lookup.show'), ['order_code' => 'DH999999TEST', 'phone' => '(0911) 222-333'])
+            ->assertDontSee('Không tìm thấy đơn hàng');
+    }
 }

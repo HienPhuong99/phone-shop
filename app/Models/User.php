@@ -38,7 +38,14 @@ class User extends Authenticatable
 
         $digits = preg_replace('/\D/', '', $phone);
 
-        return str_starts_with($digits, '84') && strlen($digits) >= 11 ? '0'.substr($digits, 2) : $digits;
+        if (str_starts_with($digits, '84') && strlen($digits) >= 11) {
+            $national = substr($digits, 2);
+
+            // '+84 0912…' carries the trunk 0 as well: keep just one.
+            return str_starts_with($national, '0') ? $national : '0'.$national;
+        }
+
+        return $digits;
     }
 
     /**

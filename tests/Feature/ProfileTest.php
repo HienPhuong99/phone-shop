@@ -159,4 +159,11 @@ class ProfileTest extends TestCase
 
         $this->assertSame('moi@example.com', $user->fresh()->email);
     }
+
+    public function test_a_number_written_with_both_84_and_the_leading_zero_keeps_one_zero(): void
+    {
+        $this->assertSame('0912345678', User::normalizePhone('+84 0912345678'));
+        $this->assertSame('0912345678', User::normalizePhone('+84 912 345 678'));
+        $this->assertSame('0912345678', User::normalizePhone('0912.345.678'));
+    }
 }
