@@ -194,7 +194,7 @@ class CheckoutTest extends TestCase
             ->assertSessionHas('status', 'Đã thêm vào giỏ hàng.');
 
         $this->assertSame(1, Cart::where('user_id', $this->user->id)->count());
-        $this->assertSame(1, Cart::firstWhere('user_id', $this->user->id)->items()->sum('quantity'));
+        $this->assertSame(1, (int) Cart::firstWhere('user_id', $this->user->id)->items()->sum('quantity'));
     }
 
     public function test_a_cart_cannot_hold_two_rows_for_the_same_phone(): void

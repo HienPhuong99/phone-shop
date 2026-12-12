@@ -146,4 +146,29 @@ class ReviewTest extends TestCase
         $response->assertSee('Tốt');
         $response->assertSee('Tạm');
     }
+
+    public function test_deleting_the_bought_variant_does_not_take_away_the_right_to_review(): void
+    {
+        $this->createOrder(Order::STATUS_COMPLETED);
+
+        $this->variant->delete(); // e.g. a discontinued colour; the order line keeps its product
+
+        $this->actingAs($this->user)
+            ->post(route('reviews.store', $this->product), ['rating' => 5, 'content' => 'Máy tốt'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $this->product->reviews()->count());
+    }
+
+    public function test_the_migration_fills_in_the_product_of_existing_order_lines(): void
+    {
+        $this->createOrder(Order::STATUS_COMPLETED);
+        OrderItem::query()->update(['product_id' => null]);
+
+        $migration = require database_path('migrations/2026_12_12_165516_add_product_id_to_order_items_table.php');
+        $migration->down();
+        $migration->up();
+
+        $this->assertSame([$this->product->id], OrderItem::pluck('product_id')->all());
+    }
 }

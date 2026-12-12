@@ -88,7 +88,9 @@ class User extends Authenticatable
     public function purchasedOrderItemFor(Product $product): ?OrderItem
     {
         return OrderItem::query()
-            ->whereHas('variant', fn ($q) => $q->where('product_id', $product->id))
+            // product_id is kept on the line: a deleted variant must not take
+            // away the right to review what was bought.
+            ->where('product_id', $product->id)
             ->whereHas('order', fn ($q) => $q->where('user_id', $this->id)->where('status', Order::STATUS_COMPLETED))
             ->first();
     }

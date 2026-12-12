@@ -6,9 +6,20 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['order_id', 'variant_id', 'product_name_snapshot', 'variant_label_snapshot', 'price_snapshot', 'quantity'])]
+#[Fillable(['order_id', 'variant_id', 'product_id', 'product_name_snapshot', 'variant_label_snapshot', 'price_snapshot', 'quantity'])]
 class OrderItem extends Model
 {
+    /**
+     * Remember the product as well as the variant: the variant may be deleted
+     * later, and the customer's right to review must not go with it.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (OrderItem $item) {
+            $item->product_id ??= $item->variant?->product_id;
+        });
+    }
+
     protected function casts(): array
     {
         return [
