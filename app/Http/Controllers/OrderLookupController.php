@@ -31,6 +31,9 @@ class OrderLookupController extends Controller
             ->first();
 
         if (! $order) {
+            // Keep what was typed: a miss usually means one small typo.
+            $request->flash();
+
             return view('orders.lookup', [
                 'error' => 'Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại đã nhập.',
             ]);

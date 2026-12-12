@@ -103,4 +103,13 @@ class OrderLookupTest extends TestCase
         $this->get($expired)->assertRedirect(route('orders.lookup'));
         $this->get(route('orders.lookup'))->assertSee('Đường dẫn xem đơn đã hết hạn.');
     }
+
+    public function test_a_lookup_that_finds_nothing_keeps_what_was_typed(): void
+    {
+        $this->post(route('orders.lookup.show'), ['order_code' => 'DH260916ABCDE', 'phone' => '0912 345 678'])
+            ->assertOk()
+            ->assertSee('Không tìm thấy đơn hàng')
+            ->assertSee('value="DH260916ABCDE"', false)
+            ->assertSee('value="0912 345 678"', false);
+    }
 }
