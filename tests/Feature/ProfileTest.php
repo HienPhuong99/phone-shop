@@ -146,4 +146,17 @@ class ProfileTest extends TestCase
         $this->assertSame('moi@example.com', $user->fresh()->email);
         Notification::assertSentOnDemand(EmailChanged::class, fn ($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'chu@example.com');
     }
+
+    public function test_a_mail_server_that_is_down_does_not_turn_a_saved_email_change_into_an_error(): void
+    {
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+        $user = User::factory()->create(['email' => 'chu@example.com']);
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => $user->name, 'email' => 'moi@example.com', 'current_password' => 'password'])
+            ->assertRedirect('/profile')
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('moi@example.com', $user->fresh()->email);
+    }
 }

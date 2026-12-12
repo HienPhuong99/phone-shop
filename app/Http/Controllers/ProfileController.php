@@ -41,7 +41,13 @@ class ProfileController extends Controller
         $user->save();
 
         if ($user->wasChanged('email')) {
-            Notification::route('mail', $oldEmail)->notify(new EmailChanged($user->email));
+            // The change is already saved: a mail server that is down (or SMTP
+            // blocked on the host) must not show the customer an error page.
+            try {
+                Notification::route('mail', $oldEmail)->notify(new EmailChanged($user->email));
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');

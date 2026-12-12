@@ -38,7 +38,7 @@ Vào service web (chứa code Laravel) → tab **Variables**, thêm:
 | `FILESYSTEM_DISK` | local |
 | `LOG_CHANNEL` | stderr (để lỗi hiện trong tab Logs của Railway; file log trong container mất sau mỗi lần deploy) |
 | `LOG_LEVEL` | info |
-| `MAIL_MAILER` | smtp (hoặc resend/postmark). Mặc định là `log`: email đặt lại mật khẩu chỉ ghi vào log, khách không nhận được |
+| `MAIL_MAILER` | smtp (hoặc resend/postmark). Mặc định là `log`: email đặt lại mật khẩu chỉ ghi vào log, khách không nhận được. **Railway chặn SMTP ở gói Free/Trial/Hobby** (chỉ gói Pro trở lên mở): ở các gói đó dùng `resend` (cần `composer require resend/resend-php` và `RESEND_API_KEY`) hoặc `postmark` (cần `composer require symfony/postmark-mailer symfony/http-client` và `POSTMARK_API_KEY`). Mail lỗi không còn gây trang 500: quên mật khẩu báo "chưa gửi được email", đổi email vẫn lưu và ghi lỗi vào log |
 | `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` | thông tin SMTP của nhà cung cấp email |
 | `MAIL_FROM_ADDRESS` | địa chỉ gửi đi, ví dụ `hotro@<domain-cua-ban>` |
 | `MAIL_FROM_NAME` | tên cửa hàng |
