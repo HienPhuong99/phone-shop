@@ -38,7 +38,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // request is http://, so asset()/@vite() URLs get generated as
         // http:// and browsers block them as mixed content on the https
         // page.
-        $middleware->trustProxies(at: '*');
+        // Only the headers Railway's edge overwrites: it passes a client's
+        // X-Forwarded-Port through untouched, which would put a forged port
+        // into generated links (e.g. in the email-changed notice). The port
+        // then follows the forwarded scheme (443 for https).
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO);
         // Must run before TrustProxies: see the class for why.
         $middleware->prepend(UseRailwayClientIp::class);
     })

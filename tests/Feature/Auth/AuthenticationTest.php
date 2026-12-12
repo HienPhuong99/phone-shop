@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -106,5 +107,23 @@ class AuthenticationTest extends TestCase
                 ->assertRedirect(route('dashboard', absolute: false));
             $this->post('/logout');
         }
+    }
+
+    public function test_a_forged_forwarded_port_does_not_end_up_in_generated_links(): void
+    {
+        // Railway's edge overwrites X-Forwarded-Host/Proto but passes a client's X-Forwarded-Port through.
+        Route::get('/_test-url', fn () => url('/san-pham'));
+
+        $this->withServerVariables(['REMOTE_ADDR' => '100.64.0.2'])
+            ->withHeaders([
+                'X-Railway-Edge' => 'sin1',
+                'X-Real-IP' => '203.0.113.7',
+                'X-Forwarded-For' => '203.0.113.7, 152.233.68.98',
+                'X-Forwarded-Proto' => 'https',
+                'X-Forwarded-Host' => 'shop.example',
+                'X-Forwarded-Port' => '1234',
+            ])
+            ->get('/_test-url')
+            ->assertSeeText('https://shop.example/san-pham');
     }
 }
