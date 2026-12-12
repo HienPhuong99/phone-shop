@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cart;
 use App\Models\Coupon;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -77,6 +78,29 @@ class CartService
 
         if ($trimmed) {
             $request->session()->flash('status', 'Giỏ hàng đã được gộp; một số sản phẩm được giảm số lượng cho khớp hàng còn trong kho.');
+        }
+    }
+
+    /**
+     * Puts an unpaid order's phones back in the visitor's cart, as many as
+     * are still in stock.
+     */
+    public function restoreFromOrder(Request $request, Order $order): void
+    {
+        $cart = $this->currentCart($request);
+
+        if (! $cart->exists) {
+            $cart = Cart::createOrFirst($cart->getAttributes());
+        }
+
+        foreach ($order->items()->with('variant')->get() as $item) {
+            if (! $item->variant || $item->variant->stock_quantity < 1) {
+                continue;
+            }
+
+            $line = $cart->items()->firstOrNew(['variant_id' => $item->variant_id]);
+            $line->quantity = min(max($line->quantity ?? 0, $item->quantity), $item->variant->stock_quantity);
+            $line->save();
         }
     }
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Brand;
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -241,5 +242,27 @@ class VnpayIpnTest extends TestCase
         $admin->forceFill(['is_admin' => true])->save();
         $this->actingAs($admin)->get(route('admin.orders.show', $this->order))
             ->assertSee('cần hoàn tiền cho khách');
+    }
+
+    public function test_a_cancelled_payment_closes_the_order_and_puts_the_phone_back_in_the_cart(): void
+    {
+        $buyer = $this->order->user;
+        $params = $this->signedIpnParams(['vnp_ResponseCode' => '24', 'vnp_TransactionStatus' => '02']);
+
+        $this->actingAs($buyer)->get('/vnpay/return?'.http_build_query($params))
+            ->assertOk()
+            ->assertSee('sản phẩm đã quay lại giỏ hàng')
+            ->assertSee(route('cart.index'), false);
+
+        $this->assertSame(Order::STATUS_CANCELLED, $this->order->fresh()->status);
+        $this->assertSame(Payment::STATUS_FAILED, $this->order->payment()->first()->status);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+        $this->assertSame([1], Cart::firstWhere('user_id', $buyer->id)->items()->pluck('quantity')->all());
+
+        // Reloading the page, or VNPay's own failure IPN afterwards, changes nothing more.
+        $this->actingAs($buyer)->get('/vnpay/return?'.http_build_query($params))->assertDontSee('sản phẩm đã quay lại giỏ hàng');
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '02']);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+        $this->assertSame([1], Cart::firstWhere('user_id', $buyer->id)->items()->pluck('quantity')->all());
     }
 }

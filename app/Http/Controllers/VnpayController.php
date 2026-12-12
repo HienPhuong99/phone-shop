@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Services\CartService;
 use App\Services\VnpayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,10 @@ use Illuminate\View\View;
 
 class VnpayController extends Controller
 {
-    public function __construct(private readonly VnpayService $vnpay) {}
+    public function __construct(
+        private readonly VnpayService $vnpay,
+        private readonly CartService $cartService,
+    ) {}
 
     /**
      * The query string exactly as VNPay signed it. $request->query() has
@@ -46,6 +50,17 @@ class VnpayController extends Controller
             && ($params['vnp_ResponseCode'] ?? null) === '00'
             && ($params['vnp_TransactionStatus'] ?? null) === '00';
 
+        // A failed or cancelled payment, signed by VNPay, cannot succeed later
+        // under the same order code. Close the order now (as a failed IPN
+        // would) instead of holding its stock for the 30-minute expiry, and
+        // put the phones back in the cart so the customer can order again.
+        $restored = false;
+
+        if ($isValid && ! $success && $order && $this->cancelUnpaid($order)) {
+            $this->cartService->restoreFromOrder($request, $order);
+            $restored = true;
+        }
+
         // A guest order has no account to view "my orders" on — sign a
         // one-off link to the same confirmation page instead. Safe to mint
         // here regardless of who's viewing: it only ever reveals the one
@@ -59,7 +74,29 @@ class VnpayController extends Controller
             'isValid' => $isValid,
             'order' => $order,
             'orderUrl' => $orderUrl,
+            'restored' => $restored,
         ]);
+    }
+
+    /**
+     * Same locked check as the IPN, so whichever of the two arrives first
+     * closes the order and the other changes nothing.
+     */
+    private function cancelUnpaid(Order $order): bool
+    {
+        return DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+
+            if ($order->status !== Order::STATUS_PENDING || $order->payment?->status === Payment::STATUS_SUCCESS) {
+                return false;
+            }
+
+            $order->payment?->update(['status' => Payment::STATUS_FAILED]);
+            $order->update(['status' => Order::STATUS_CANCELLED]);
+            $order->releaseStockAndCoupon();
+
+            return true;
+        });
     }
 
     /**

@@ -13,7 +13,11 @@
         @else
             <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-md px-6 py-8">
                 <h1 class="text-xl font-semibold mb-2">Thanh toán chưa hoàn tất</h1>
-                <p class="text-sm">Giao dịch bị huỷ hoặc thất bại. Bạn có thể thử lại.</p>
+                <p class="text-sm">Giao dịch bị huỷ hoặc thất bại, bạn chưa bị trừ tiền.</p>
+                @if ($restored)
+                    <p class="text-sm mt-2">Đơn #{{ $order->order_code }} đã được huỷ và sản phẩm đã quay lại giỏ hàng. Bạn có thể đặt lại và chọn cách thanh toán khác.</p>
+                    <a href="{{ route('cart.index') }}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-brand-dark transition">Về giỏ hàng để đặt lại</a>
+                @endif
             </div>
         @endif
 
