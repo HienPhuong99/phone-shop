@@ -59,7 +59,10 @@ class Order extends Model
      */
     public function guestUrl(): string
     {
-        return URL::temporarySignedRoute('orders.guest-show', now()->addDays(30), ['order' => $this]);
+        // 30 days from the order, not from now: the VNPay return URL never
+        // expires, and each visit to it mints a link, which must not keep the
+        // order readable forever.
+        return URL::temporarySignedRoute('orders.guest-show', ($this->created_at ?? now())->copy()->addDays(30), ['order' => $this]);
     }
 
     /**

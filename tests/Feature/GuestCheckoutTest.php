@@ -307,4 +307,16 @@ class GuestCheckoutTest extends TestCase
         $this->post('/thanh-toan', array_merge($this->shippingDetails(), ['phone' => '+84 912.345.678']));
         $this->assertSame('0912345678', Order::sole()->address->phone);
     }
+
+    public function test_a_guest_link_minted_later_still_expires_thirty_days_after_the_order(): void
+    {
+        $this->guestAddToCart();
+        $this->post('/thanh-toan', $this->shippingDetails());
+        $order = Order::sole();
+
+        $this->travel(31)->days();
+
+        // e.g. reopening the VNPay result page, which mints a fresh link each visit
+        $this->get($order->guestUrl())->assertRedirect(route('orders.lookup'));
+    }
 }
