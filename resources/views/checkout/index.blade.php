@@ -39,7 +39,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <form method="POST" action="{{ route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-8" x-data="{ sending: false }" @submit="if (sending) { $event.preventDefault() } else { sending = true }">
             @csrf
 
             <div class="lg:col-span-2 space-y-6">
@@ -135,8 +135,8 @@
                         <span class="text-brand font-extrabold text-xl" x-text="new Intl.NumberFormat('vi-VN').format(total) + 'đ'"></span>
                     </div>
 
-                    <button type="submit" class="w-full mt-2 bg-brand hover:bg-brand-dark text-white font-semibold py-3 rounded-2xl shadow-sm transition">
-                        Đặt hàng
+                    <button type="submit" :disabled="sending" :aria-busy="sending.toString()" class="w-full mt-2 bg-brand hover:bg-brand-dark disabled:opacity-60 disabled:cursor-wait text-white font-semibold py-3 rounded-2xl shadow-sm transition">
+                        <span x-text="sending ? 'Đang đặt hàng…' : 'Đặt hàng'">Đặt hàng</span>
                     </button>
 
                     @guest

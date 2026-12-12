@@ -51,7 +51,7 @@ class CartService
             return;
         }
 
-        $userCart = Cart::firstOrCreate(['user_id' => $user->id]);
+        $userCart = Cart::createOrFirst(['user_id' => $user->id]);
 
         foreach ($guestCart->items as $guestItem) {
             $existing = $userCart->items()->where('variant_id', $guestItem->variant_id)->first();

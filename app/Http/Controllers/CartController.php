@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AddToCartRequest;
+use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\ProductVariant;
 use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CartController extends Controller
@@ -35,25 +37,34 @@ class CartController extends Controller
         }
 
         $cart = $this->cartService->currentCart($request);
-        $cart->save();
 
-        $item = $cart->items()->where('variant_id', $variant->id)->first();
-        $newQuantity = ($item?->quantity ?? 0) + $request->integer('quantity');
-
-        if ($newQuantity > $variant->stock_quantity) {
-            return back()->with('error', "Chỉ còn {$variant->stock_quantity} sản phẩm trong kho.");
+        if (! $cart->exists) {
+            // Unique per user/session: a request adding at the same moment
+            // that created it first is reused, not given a second cart.
+            $cart = Cart::createOrFirst($cart->getAttributes());
         }
 
-        if ($item) {
-            $item->update(['quantity' => $newQuantity]);
-        } else {
-            $cart->items()->create([
-                'variant_id' => $variant->id,
-                'quantity' => $request->integer('quantity'),
-            ]);
-        }
+        // Locking the variant row queues concurrent adds of the same phone,
+        // so each one sees the quantity the previous one wrote.
+        $error = DB::transaction(function () use ($cart, $variant, $request) {
+            $stock = ProductVariant::whereKey($variant->id)->lockForUpdate()->value('stock_quantity');
+            $item = $cart->items()->where('variant_id', $variant->id)->first();
+            $newQuantity = ($item?->quantity ?? 0) + $request->integer('quantity');
 
-        return back()->with('status', 'Đã thêm vào giỏ hàng.');
+            if ($newQuantity > $stock) {
+                return "Chỉ còn {$stock} sản phẩm trong kho.";
+            }
+
+            $item
+                ? $item->update(['quantity' => $newQuantity])
+                : $cart->items()->create(['variant_id' => $variant->id, 'quantity' => $newQuantity]);
+
+            return null;
+        });
+
+        return $error
+            ? back()->with('error', $error)
+            : back()->with('status', 'Đã thêm vào giỏ hàng.');
     }
 
     public function update(Request $request, CartItem $cartItem): RedirectResponse

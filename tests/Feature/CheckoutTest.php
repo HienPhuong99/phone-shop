@@ -10,7 +10,11 @@ use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
 use App\Models\User;
+use Illuminate\Database\Events\TransactionBeginning;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -143,5 +147,77 @@ class CheckoutTest extends TestCase
 
         // 20.000.000đ variant price + 20.000đ Hà Nội shipping tier.
         $this->assertEquals(20020000, $order->total_amount);
+    }
+
+    public function test_a_second_submit_of_the_same_cart_does_not_place_a_second_order(): void
+    {
+        $cart = $this->addToCart(2);
+
+        // An earlier submit of this cart (double click, browser retry) commits its
+        // order and empties the cart after this request first looked at the cart.
+        $raced = false;
+        Event::listen(TransactionBeginning::class, function () use (&$raced, $cart) {
+            if (! $raced) {
+                $raced = true;
+                $cart->items()->delete();
+            }
+        });
+
+        $response = $this->actingAs($this->user)->post('/thanh-toan', [
+            'recipient_name' => 'Buyer',
+            'phone' => '0900000000',
+            'address_line' => '123 Test Street',
+            'province' => 'Thành phố Hà Nội',
+            'payment_method' => 'cod',
+        ]);
+
+        $response->assertRedirect(route('orders.index'));
+        $this->assertSame(0, Order::count());
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+        $this->assertSame(0, $this->user->addresses()->count());
+    }
+
+    public function test_two_adds_at_once_share_one_cart(): void
+    {
+        // Another add for this user creates the cart right after this request
+        // looked for it and found none.
+        $raced = false;
+        DB::listen(function ($query) use (&$raced) {
+            if (! $raced && str_starts_with($query->sql, 'select') && str_contains($query->sql, '"carts"')) {
+                $raced = true;
+                Cart::create(['user_id' => $this->user->id]);
+            }
+        });
+
+        $this->actingAs($this->user)
+            ->post('/gio-hang', ['variant_id' => $this->variant->id, 'quantity' => 1])
+            ->assertSessionHas('status', 'Đã thêm vào giỏ hàng.');
+
+        $this->assertSame(1, Cart::where('user_id', $this->user->id)->count());
+        $this->assertSame(1, Cart::firstWhere('user_id', $this->user->id)->items()->sum('quantity'));
+    }
+
+    public function test_a_cart_cannot_hold_two_rows_for_the_same_phone(): void
+    {
+        $cart = $this->addToCart(1);
+
+        $this->expectException(UniqueConstraintViolationException::class);
+        $cart->items()->create(['variant_id' => $this->variant->id, 'quantity' => 1]);
+    }
+
+    public function test_the_unique_cart_migration_merges_existing_duplicates(): void
+    {
+        $migration = require database_path('migrations/2026_12_12_163055_add_unique_keys_to_carts_and_cart_items.php');
+        $migration->down();
+
+        $first = Cart::create(['user_id' => $this->user->id]);
+        $second = Cart::create(['user_id' => $this->user->id]);
+        $first->items()->create(['variant_id' => $this->variant->id, 'quantity' => 1]);
+        $second->items()->create(['variant_id' => $this->variant->id, 'quantity' => 2]);
+
+        $migration->up();
+
+        $this->assertSame([$first->id], Cart::where('user_id', $this->user->id)->pluck('id')->all());
+        $this->assertSame([3], $first->items()->pluck('quantity')->all());
     }
 }

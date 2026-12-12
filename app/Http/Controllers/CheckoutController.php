@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Address;
+use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -106,9 +107,21 @@ class CheckoutController extends Controller
 
         try {
             $order = DB::transaction(function () use ($cart, $user, $address, $data, $request) {
+                // Lock the cart first: a double click or a retried request for
+                // the same cart waits here, then re-reads the items the first
+                // request already turned into an order and finds none.
+                Cart::whereKey($cart->id)->lockForUpdate()->first();
+                $items = $cart->items()->with('variant.product')->get();
+
+                if ($items->isEmpty()) {
+                    return null;
+                }
+
                 $address->save();
 
-                $variantIds = $cart->items->pluck('variant_id');
+                $variantIds = $items->pluck('variant_id');
+                // Two rows for one variant must not each pass the stock check.
+                $wanted = $items->groupBy('variant_id')->map->sum('quantity');
 
                 $variants = ProductVariant::whereIn('id', $variantIds)
                     ->with('product')
@@ -116,7 +129,7 @@ class CheckoutController extends Controller
                     ->get()
                     ->keyBy('id');
 
-                foreach ($cart->items as $item) {
+                foreach ($items as $item) {
                     $variant = $variants->get($item->variant_id);
 
                     // Hidden after it went into the cart — no longer for sale.
@@ -126,7 +139,7 @@ class CheckoutController extends Controller
                         ]);
                     }
 
-                    if (! $variant || $variant->stock_quantity < $item->quantity) {
+                    if (! $variant || $variant->stock_quantity < $wanted[$item->variant_id]) {
                         throw ValidationException::withMessages([
                             'quantity' => "Sản phẩm \"{$item->variant->product->name} ({$item->variant->label})\" không đủ hàng.",
                         ]);
@@ -137,7 +150,7 @@ class CheckoutController extends Controller
                 // the just-locked variant prices — the same "never trust a
                 // value older than this transaction" reasoning the existing
                 // stock check already followed.
-                $subtotal = (float) $cart->items->sum(fn ($item) => $item->quantity * $variants->get($item->variant_id)->price);
+                $subtotal = (float) $items->sum(fn ($item) => $item->quantity * $variants->get($item->variant_id)->price);
                 $shippingFee = $this->shipping->feeFor($address->province);
                 $coupon = null;
 
@@ -171,7 +184,7 @@ class CheckoutController extends Controller
                     'payment_method' => $data['payment_method'],
                 ]);
 
-                foreach ($cart->items as $item) {
+                foreach ($items as $item) {
                     $variant = $variants->get($item->variant_id);
 
                     OrderItem::create([
@@ -194,6 +207,13 @@ class CheckoutController extends Controller
             });
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors())->withInput();
+        }
+
+        if (! $order) {
+            // The same cart was ordered a moment ago by an earlier submit.
+            return $user
+                ? redirect()->route('orders.index')->with('status', 'Đơn hàng của bạn đã được đặt, không tạo thêm đơn trùng.')
+                : redirect()->route('cart.index')->with('status', 'Đơn hàng của bạn đã được đặt. Hãy dùng link trong trang xác nhận hoặc tra cứu đơn để xem lại.');
         }
 
         $this->cartService->removeCoupon($request);
