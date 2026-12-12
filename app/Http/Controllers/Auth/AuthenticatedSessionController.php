@@ -15,8 +15,16 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        // "Đăng nhập" from checkout or a product page comes back there after
+        // login. Only a path on this site is taken, never another host.
+        $back = $request->query('redirect');
+
+        if (is_string($back) && str_starts_with($back, '/') && ! str_starts_with($back, '//') && ! str_contains($back, '\\')) {
+            $request->session()->put('url.intended', url($back));
+        }
+
         return view('auth.login');
     }
 

@@ -90,4 +90,21 @@ class AuthenticationTest extends TestCase
         $this->get('/register')->assertSee('<title>Đăng ký — ', false);
         $this->get('/forgot-password')->assertSee('<title>Quên mật khẩu — ', false);
     }
+
+    public function test_logging_in_from_checkout_comes_back_to_checkout_but_never_to_another_site(): void
+    {
+        $user = User::factory()->create();
+
+        $this->get('/login?redirect=/thanh-toan')->assertOk();
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(url('/thanh-toan'));
+        $this->post('/logout');
+
+        foreach (['//evil.test/x', 'https://evil.test/x', '/\\evil.test'] as $outside) {
+            $this->get('/login?redirect='.urlencode($outside))->assertOk();
+            $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+                ->assertRedirect(route('dashboard', absolute: false));
+            $this->post('/logout');
+        }
+    }
 }

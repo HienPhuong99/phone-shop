@@ -143,7 +143,7 @@
                     @guest
                         <p class="text-xs text-ink-soft text-center pt-1">
                             Đặt hàng không cần tài khoản. Đã có tài khoản?
-                            <a href="{{ route('login') }}" class="font-semibold text-brand hover:text-brand-dark transition">Đăng nhập</a>
+                            <a href="{{ route('login', ['redirect' => '/thanh-toan']) }}" class="font-semibold text-brand hover:text-brand-dark transition">Đăng nhập</a>
                             để lưu địa chỉ và xem lại đơn hàng dễ dàng hơn.
                         </p>
                     @endguest

@@ -399,7 +399,7 @@
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border-[1.5px] border-line text-ink hover:border-brand hover:text-brand font-semibold text-sm transition">
+                        <a href="{{ route('login', ['redirect' => '/'.request()->path()]) }}" class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border-[1.5px] border-line text-ink hover:border-brand hover:text-brand font-semibold text-sm transition">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 20s-7-4.4-7-9.2A4 4 0 0112 8a4 4 0 017 2.8C19 15.6 12 20 12 20z" />
                             </svg>
@@ -628,7 +628,7 @@
                         <p class="text-sm text-ink-soft">Bạn cần mua và nhận hàng sản phẩm này trước khi có thể đánh giá.</p>
                     @else
                         <p class="text-sm text-ink-soft">
-                            <a href="{{ route('login') }}" class="font-semibold text-brand hover:text-brand-dark transition">Đăng nhập</a>
+                            <a href="{{ route('login', ['redirect' => '/'.request()->path()]) }}" class="font-semibold text-brand hover:text-brand-dark transition">Đăng nhập</a>
                             để đánh giá sản phẩm này.
                         </p>
                     @endif
