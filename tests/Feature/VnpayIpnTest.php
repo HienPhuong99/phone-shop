@@ -216,4 +216,30 @@ class VnpayIpnTest extends TestCase
 
         $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
     }
+
+    public function test_money_arriving_for_an_order_cancelled_meanwhile_is_recorded_for_a_refund(): void
+    {
+        // The expiry job (or the admin) closed the order and released its stock
+        // before VNPay's success callback arrived.
+        $this->order->update(['status' => Order::STATUS_CANCELLED]);
+        $this->order->payment->update(['status' => Payment::STATUS_FAILED]);
+        $this->variant->increment('stock_quantity', 1);
+        $params = $this->signedIpnParams();
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
+
+        $payment = $this->order->payment()->first();
+        $this->assertSame(Payment::STATUS_SUCCESS, $payment->status);
+        $this->assertSame($params['vnp_TransactionNo'], $payment->transaction_id);
+        $this->assertSame(Order::STATUS_CANCELLED, $this->order->fresh()->status);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+
+        // A retried copy of the same callback changes nothing more.
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '02']);
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $this->actingAs($admin)->get(route('admin.orders.show', $this->order))
+            ->assertSee('cần hoàn tiền cho khách');
+    }
 }

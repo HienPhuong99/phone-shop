@@ -106,6 +106,25 @@ class VnpayController extends Controller
 
             if ($order->status !== Order::STATUS_PENDING
                 || ($existingPayment && $existingPayment->status !== Payment::STATUS_PENDING)) {
+                // Money taken for an order that was already cancelled (by the
+                // admin or the expiry job) must still be recorded, or nobody
+                // knows to refund it. The order and its released stock stay.
+                if ($isSuccess && $order->status === Order::STATUS_CANCELLED
+                    && $existingPayment?->status !== Payment::STATUS_SUCCESS) {
+                    Payment::updateOrCreate(
+                        ['order_id' => $order->id],
+                        [
+                            'gateway' => 'vnpay',
+                            'transaction_id' => $params['vnp_TransactionNo'] ?? null,
+                            'amount' => $order->total_amount,
+                            'status' => Payment::STATUS_SUCCESS,
+                            'raw_response' => json_encode($params),
+                        ]
+                    );
+
+                    return 'refund';
+                }
+
                 return false;
             }
 
@@ -129,6 +148,13 @@ class VnpayController extends Controller
 
             return true;
         });
+
+        if ($processed === 'refund') {
+            Log::warning('VNPay payment received for a cancelled order: refund needed', [
+                'order_code' => $order->order_code,
+                'transaction_id' => $params['vnp_TransactionNo'] ?? null,
+            ]);
+        }
 
         if (! $processed) {
             return response()->json(['RspCode' => '02', 'Message' => 'Order already confirmed']);

@@ -56,9 +56,18 @@
             <p class="mt-4 text-sm text-gray-500">
                 Phương thức: {{ $order->payment_method === 'cod' ? 'COD' : strtoupper($order->payment_method) }}
                 @if ($order->payment)
-                    — Thanh toán: {{ $order->payment->status }}
+                    — Thanh toán: {{ ['pending' => 'Chờ thanh toán', 'success' => 'Đã thanh toán', 'failed' => 'Thất bại'][$order->payment->status] ?? $order->payment->status }}
+                    @if ($order->payment->transaction_id)
+                        (mã GD {{ $order->payment->transaction_id }})
+                    @endif
                 @endif
             </p>
+
+            @if ($order->status === 'cancelled' && $order->payment?->status === 'success')
+                <p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
+                    Đơn đã huỷ nhưng khách đã thanh toán qua VNPay: cần hoàn tiền cho khách.
+                </p>
+            @endif
         </div>
 
         <a href="{{ route('admin.orders.index') }}" class="inline-block mt-4 text-indigo-600 hover:underline text-sm">&larr; Quay lại danh sách</a>
