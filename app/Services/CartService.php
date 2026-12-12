@@ -14,10 +14,14 @@ class CartService
 
     private const COUPON_SESSION_KEY = 'coupon_code';
 
+    /**
+     * Not saved until something is added (see CartController::store): viewing
+     * the cart or checkout must not insert a row per visitor or crawler hit.
+     */
     public function currentCart(Request $request): Cart
     {
         if ($request->user()) {
-            return Cart::firstOrCreate(['user_id' => $request->user()->id]);
+            return Cart::firstOrNew(['user_id' => $request->user()->id]);
         }
 
         $sessionId = $request->session()->get(self::SESSION_KEY);
@@ -27,7 +31,7 @@ class CartService
             $request->session()->put(self::SESSION_KEY, $sessionId);
         }
 
-        return Cart::firstOrCreate([
+        return Cart::firstOrNew([
             'session_id' => $sessionId,
             'user_id' => null,
         ]);
@@ -64,9 +68,22 @@ class CartService
         $request->session()->forget(self::SESSION_KEY);
     }
 
+    /**
+     * The header badge runs on every storefront page, so it only reads:
+     * going through currentCart() here would insert a cart row for every
+     * first-time visitor and crawler hit, none of which is ever cleaned up.
+     */
     public function itemCount(Request $request): int
     {
-        return $this->currentCart($request)->items()->sum('quantity');
+        $sessionId = $request->session()->get(self::SESSION_KEY);
+
+        $cart = match (true) {
+            $request->user() !== null => Cart::where('user_id', $request->user()->id)->first(),
+            $sessionId !== null => Cart::where('session_id', $sessionId)->whereNull('user_id')->first(),
+            default => null,
+        };
+
+        return (int) ($cart?->items()->sum('quantity') ?? 0);
     }
 
     /**
@@ -75,9 +92,14 @@ class CartService
      * blindly), so it silently stops applying the moment it goes invalid
      * (expired, used up, or the cart dropped below its minimum).
      */
+    public function couponCode(Request $request): ?string
+    {
+        return $request->session()->get(self::COUPON_SESSION_KEY);
+    }
+
     public function appliedCoupon(Request $request, float $subtotal): ?Coupon
     {
-        $code = $request->session()->get(self::COUPON_SESSION_KEY);
+        $code = $this->couponCode($request);
 
         if (! $code) {
             return null;

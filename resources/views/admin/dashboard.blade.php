@@ -42,19 +42,23 @@
 
     <div class="bg-white rounded-lg border border-gray-200 p-4">
         <h2 class="text-sm font-semibold text-gray-900 mb-4">Doanh thu 7 ngày gần nhất</h2>
-        <canvas
-            id="revenueChart"
-            height="80"
-            data-labels="{{ $chartLabels->toJson() }}"
-            data-values="{{ $chartValues->toJson() }}"
-        ></canvas>
+        {{-- Fixed height: a width-driven aspect ratio left ~30px of plot on a phone. --}}
+        <div class="relative h-64">
+            <canvas
+                id="revenueChart"
+                role="img"
+                aria-label="Biểu đồ doanh thu 7 ngày gần nhất"
+                data-labels="{{ $chartLabels->toJson() }}"
+                data-values="{{ $chartValues->toJson() }}"
+            ></canvas>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         <!-- Đơn hàng gần đây -->
         <div class="bg-white rounded-lg border border-gray-200 p-4 flex flex-col justify-between">
             <div>
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 class="text-sm font-semibold text-gray-900">Đơn hàng gần đây</h2>
                     <a href="{{ route('admin.orders.index') }}" class="text-xs text-indigo-600 hover:underline">Xem tất cả</a>
                 </div>

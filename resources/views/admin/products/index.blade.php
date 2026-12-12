@@ -1,5 +1,5 @@
 <x-admin-layout title="Sản phẩm - Admin">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Sản phẩm</h2>
         <a href="{{ route('admin.products.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm sản phẩm</a>
     </div>
@@ -23,7 +23,7 @@
                     <form method="POST" action="{{ route('admin.products.toggle-status', $product) }}">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="text-amber-600 hover:underline">
+                        <button type="submit" class="text-amber-700 hover:underline">
                             {{ $product->status === 'active' ? 'Ẩn' : 'Hiện' }}
                         </button>
                     </form>
@@ -39,7 +39,7 @@
                     <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Xoá vĩnh viễn sản phẩm này? Nếu chỉ muốn ngừng bán, hãy dùng nút Ẩn thay vì Xoá.')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-500 hover:underline">Xoá</button>
+                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

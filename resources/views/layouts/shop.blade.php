@@ -50,11 +50,11 @@
             <x-announcement-popup :announcement="$announcement" />
         @endif
 
-        <div class="min-h-screen flex flex-col pb-16 sm:pb-0" x-data="{ accountSheetOpen: false }">
+        <div class="min-h-screen flex flex-col pb-16 sm:pb-0" x-data="{ accountSheetOpen: false }" @keydown.escape.window="accountSheetOpen = false">
             <header class="bg-brand [padding-top:env(safe-area-inset-top)]">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex items-center gap-4 sm:gap-6 h-[76px]">
-                        <a href="{{ route('home') }}" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
+                        <a href="{{ route('home') }}" aria-label="phuonghihi — Trang chủ" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
                             <img src="{{ asset('images/logo-icon.svg') }}" alt="" class="h-9 w-9 rounded-[11px] shadow-sm">
                             <span class="hidden sm:inline"><span class="text-white">phuong</span><span class="text-[#FF6B4A]">hihi</span></span>
                         </a>
@@ -74,7 +74,7 @@
                         </nav>
 
                         <div class="flex items-center gap-4 shrink-0">
-                            <a href="{{ route('cart.index') }}" class="hidden sm:block relative text-white/80 hover:text-white transition">
+                            <a href="{{ route('cart.index') }}" aria-label="Giỏ hàng{{ ($cartItemCount ?? 0) > 0 ? ' ('.$cartItemCount.' sản phẩm)' : '' }}" class="hidden sm:block relative text-white/80 hover:text-white transition">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 1.907-4.925 2.29-7.68l.062-.469a1.125 1.125 0 00-1.115-1.276H6.106M7.5 14.25L5.106 5.272M7.5 14.25L6.6 20.4A.75.75 0 007.35 21h9.3m-7.5-1.5h7.5m-7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5zm7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5z" />
                                 </svg>
@@ -95,7 +95,7 @@
                                             </button>
                                         </x-slot>
                                         <x-slot name="content">
-                                            <x-dropdown-link :href="route('dashboard')">Dashboard</x-dropdown-link>
+                                            <x-dropdown-link :href="route('dashboard')">Tài khoản của tôi</x-dropdown-link>
                                             <x-dropdown-link :href="route('orders.index')">Đơn hàng của tôi</x-dropdown-link>
                                             <x-dropdown-link :href="route('wishlist.index')">Yêu thích</x-dropdown-link>
                                             <x-dropdown-link :href="route('profile.edit')">Hồ sơ</x-dropdown-link>
@@ -122,7 +122,8 @@
                 </div>
             </header>
 
-            @if (session('status'))
+            {{-- Breeze's status codes are shown by their own forms, not as text here. --}}
+            @if (session('status') && ! in_array(session('status'), ['profile-updated', 'password-updated', 'verification-link-sent'], true))
                 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
                     <div class="bg-green-50 text-green-800 border border-green-200 rounded-xl px-4 py-3 text-sm">
                         {{ session('status') }}
@@ -184,7 +185,7 @@
                         </span>
                         <span class="text-[11px] font-medium">Giỏ hàng</span>
                     </a>
-                    <button type="button" @click="accountSheetOpen = !accountSheetOpen" :class="accountSheetOpen ? 'text-brand' : 'text-ink-soft'" class="flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2">
+                    <button type="button" @click="accountSheetOpen = !accountSheetOpen" :aria-expanded="accountSheetOpen.toString()" aria-controls="account-sheet" :class="accountSheetOpen ? 'text-brand' : 'text-ink-soft'" class="flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                         </svg>
@@ -202,6 +203,7 @@
                 style="display: none;"
             ></div>
             <div
+                id="account-sheet"
                 x-show="accountSheetOpen"
                 class="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-white rounded-t-2xl shadow-lg [padding-bottom:env(safe-area-inset-bottom)]"
                 style="display: none;"
@@ -216,7 +218,7 @@
                         <p class="text-xs text-ink-soft">{{ Auth::user()->email }}</p>
                     </div>
                     <div class="px-2 pb-2 space-y-0.5">
-                        <a href="{{ route('dashboard') }}" class="block px-3 py-3 rounded-xl text-sm font-medium text-ink hover:bg-paper">Dashboard</a>
+                        <a href="{{ route('dashboard') }}" class="block px-3 py-3 rounded-xl text-sm font-medium text-ink hover:bg-paper">Tài khoản của tôi</a>
                         <a href="{{ route('orders.index') }}" class="block px-3 py-3 rounded-xl text-sm font-medium text-ink hover:bg-paper">Đơn hàng của tôi</a>
                         <a href="{{ route('wishlist.index') }}" class="block px-3 py-3 rounded-xl text-sm font-medium text-ink hover:bg-paper">Yêu thích</a>
                         <a href="{{ route('profile.edit') }}" class="block px-3 py-3 rounded-xl text-sm font-medium text-ink hover:bg-paper">Hồ sơ</a>
@@ -247,7 +249,9 @@
                 @endauth
             </div>
 
-            <x-compare-bar />
+            @unless (request()->routeIs('compare.show'))
+                <x-compare-bar />
+            @endunless
         </div>
     </body>
 </html>

@@ -1,7 +1,7 @@
 <x-admin-layout title="Đơn hàng #{{ $order->order_code }} - Admin">
     <div class="max-w-2xl">
         <div class="bg-white border border-gray-200 rounded-lg p-6">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                     <h2 class="text-lg font-semibold text-gray-900">Đơn hàng #{{ $order->order_code }}</h2>
                     <p class="text-sm text-gray-500">{{ $order->created_at->format('d/m/Y H:i') }} — {{ $order->user?->name ?? 'Khách vãng lai' }}</p>
@@ -10,7 +10,7 @@
                 <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="flex items-center gap-2">
                     @csrf
                     @method('PATCH')
-                    <select name="status" class="text-sm rounded-md border-gray-300">
+                    <select name="status" aria-label="Trạng thái đơn hàng" class="text-sm rounded-md border-gray-300">
                         @foreach (['pending' => 'Chờ xử lý', 'paid' => 'Đã thanh toán', 'shipping' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã huỷ'] as $value => $label)
                             <option value="{{ $value }}" {{ $order->status === $value ? 'selected' : '' }}>{{ $label }}</option>
                         @endforeach
@@ -23,7 +23,7 @@
                 <div class="mb-4 text-sm">
                     <p class="font-medium text-gray-900">Giao đến</p>
                     <p class="text-gray-600">{{ $order->address->recipient_name }} — {{ $order->address->phone }}</p>
-                    <p class="text-gray-600">{{ $order->address->address_line }}</p>
+                    <p class="text-gray-600">{{ $order->address->address_line }}{{ $order->address->province ? ', '.$order->address->province : '' }}</p>
                 </div>
             @endif
 
@@ -44,7 +44,7 @@
                 @if ($order->discount_amount > 0)
                     <div class="flex justify-between">
                         <span class="text-gray-600">Giảm giá{{ $order->coupon_code ? " ({$order->coupon_code})" : '' }}</span>
-                        <span class="text-emerald-600">−{{ number_format($order->discount_amount, 0, ',', '.') }}đ</span>
+                        <span class="text-emerald-700">−{{ number_format($order->discount_amount, 0, ',', '.') }}đ</span>
                     </div>
                 @endif
                 <div class="flex justify-between font-semibold text-base">

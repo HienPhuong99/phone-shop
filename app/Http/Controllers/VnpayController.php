@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Payment;
-use App\Models\ProductVariant;
 use App\Services\VnpayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +17,19 @@ class VnpayController extends Controller
     public function __construct(private readonly VnpayService $vnpay) {}
 
     /**
+     * The query string exactly as VNPay signed it. $request->query() has
+     * already been through the global TrimStrings / ConvertEmptyStringsToNull
+     * middleware, so an empty or space-padded field would no longer match
+     * the signature and a genuine payment would be refused.
+     */
+    private function signedParams(Request $request): array
+    {
+        parse_str((string) $request->server('QUERY_STRING'), $params);
+
+        return $params;
+    }
+
+    /**
      * Browser-facing redirect target after the customer finishes on VNPay.
      * This is only ever used to show the customer a status message — it is
      * NOT trusted to confirm payment, because it can be spoofed by simply
@@ -26,17 +38,20 @@ class VnpayController extends Controller
      */
     public function return(Request $request): View
     {
-        $params = $request->query();
+        $params = $this->signedParams($request);
         $isValid = $this->vnpay->isValidSignature($params);
         $order = $isValid ? Order::where('order_code', $params['vnp_TxnRef'] ?? null)->first() : null;
-        $success = $isValid && ($params['vnp_ResponseCode'] ?? null) === '00';
+        // Same rule as the IPN: paid only when both codes are 00.
+        $success = $isValid
+            && ($params['vnp_ResponseCode'] ?? null) === '00'
+            && ($params['vnp_TransactionStatus'] ?? null) === '00';
 
         // A guest order has no account to view "my orders" on — sign a
         // one-off link to the same confirmation page instead. Safe to mint
         // here regardless of who's viewing: it only ever reveals the one
         // order this valid, signature-verified VNPay callback already named.
         $orderUrl = $order
-            ? ($order->user_id ? route('orders.show', $order) : URL::signedRoute('orders.guest-show', ['order' => $order]))
+            ? ($order->user_id ? route('orders.show', $order) : $order->guestUrl())
             : null;
 
         return view('vnpay.return', [
@@ -55,7 +70,7 @@ class VnpayController extends Controller
      */
     public function ipn(Request $request): JsonResponse
     {
-        $params = $request->query();
+        $params = $this->signedParams($request);
 
         Log::info('VNPay IPN received', $params);
 
@@ -75,15 +90,25 @@ class VnpayController extends Controller
             return response()->json(['RspCode' => '04', 'Message' => 'Invalid amount']);
         }
 
-        $existingPayment = $order->payment;
+        // VNPay counts a payment as successful only when both codes are 00.
+        $isSuccess = ($params['vnp_ResponseCode'] ?? null) === '00'
+            && ($params['vnp_TransactionStatus'] ?? null) === '00';
 
-        if ($existingPayment && $existingPayment->status !== Payment::STATUS_PENDING) {
-            return response()->json(['RspCode' => '02', 'Message' => 'Order already confirmed']);
-        }
+        // The check and the update share one locked transaction: VNPay
+        // retries an IPN it got no answer to, and two copies arriving
+        // together must not both pass the check and restore stock twice.
+        // Only a still-pending order is settled here — one the admin has
+        // already cancelled (stock restored) or moved on must not be
+        // flipped by a late callback.
+        $processed = DB::transaction(function () use ($order, $params, $isSuccess) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            $existingPayment = $order->payment;
 
-        $isSuccess = ($params['vnp_ResponseCode'] ?? null) === '00';
+            if ($order->status !== Order::STATUS_PENDING
+                || ($existingPayment && $existingPayment->status !== Payment::STATUS_PENDING)) {
+                return false;
+            }
 
-        DB::transaction(function () use ($order, $params, $isSuccess) {
             Payment::updateOrCreate(
                 ['order_id' => $order->id],
                 [
@@ -99,14 +124,15 @@ class VnpayController extends Controller
                 $order->update(['status' => Order::STATUS_PAID]);
             } else {
                 $order->update(['status' => Order::STATUS_CANCELLED]);
-
-                foreach ($order->items as $item) {
-                    if ($item->variant_id) {
-                        ProductVariant::whereKey($item->variant_id)->increment('stock_quantity', $item->quantity);
-                    }
-                }
+                $order->releaseStockAndCoupon();
             }
+
+            return true;
         });
+
+        if (! $processed) {
+            return response()->json(['RspCode' => '02', 'Message' => 'Order already confirmed']);
+        }
 
         return response()->json(['RspCode' => '00', 'Message' => 'Confirm Success']);
     }

@@ -16,8 +16,9 @@
 @endphp
 
 <div class="bg-white border border-line rounded-2xl shadow-sm overflow-hidden" x-data="{ colorsExpanded: false }">
-    <input type="checkbox" id="filter-toggle" class="peer hidden">
-    <label for="filter-toggle" class="lg:hidden flex items-center justify-between gap-2 p-4 cursor-pointer text-sm font-semibold text-ink select-none">
+    {{-- sr-only, not hidden: a display:none checkbox cannot take keyboard focus. --}}
+    <input type="checkbox" id="filter-toggle" class="peer sr-only lg:hidden">
+    <label for="filter-toggle" class="lg:hidden flex items-center justify-between gap-2 p-4 cursor-pointer text-sm font-semibold text-ink select-none rounded-2xl peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-brand">
         <span>Bộ lọc</span>
         <svg class="h-4 w-4 text-ink-soft" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -66,9 +67,9 @@
                 @endforeach
             </div>
             <div class="flex items-center gap-2">
-                <input type="number" inputmode="numeric" name="min_price" value="{{ $currentMin }}" placeholder="Từ" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                <input type="number" inputmode="numeric" name="min_price" min="0" value="{{ $currentMin }}" placeholder="Từ" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
                 <span class="text-ink-soft">-</span>
-                <input type="number" inputmode="numeric" name="max_price" value="{{ $currentMax }}" placeholder="Đến" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                <input type="number" inputmode="numeric" name="max_price" min="0" value="{{ $currentMax }}" placeholder="Đến" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
             </div>
         </div>
 

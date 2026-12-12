@@ -19,7 +19,7 @@ class CouponManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::create(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
+        $this->admin = User::forceCreate(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
         $this->regularUser = User::create(['name' => 'User', 'email' => 'user@test.com', 'password' => 'password']);
     }
 
@@ -44,6 +44,22 @@ class CouponManagementTest extends TestCase
 
         $response->assertRedirect(route('admin.coupons.index'));
         $this->assertDatabaseHas('coupons', ['code' => 'TET2026', 'type' => 'fixed', 'value' => 500000]);
+    }
+
+    public function test_a_coupon_still_works_through_the_whole_of_its_expiry_day(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/coupons', [
+            'code' => 'CUOINAM', 'type' => 'fixed', 'value' => 100000, 'active' => '1',
+            'expires_at' => '2026-12-31',
+        ]);
+
+        $coupon = Coupon::firstWhere('code', 'CUOINAM');
+
+        $this->travelTo(now()->setDate(2026, 12, 31)->setTime(21, 0));
+        $this->assertTrue($coupon->isValidFor(1000000));
+
+        $this->travelTo(now()->setDate(2027, 1, 1)->setTime(0, 0, 1));
+        $this->assertFalse($coupon->isValidFor(1000000));
     }
 
     public function test_percent_coupon_over_100_is_rejected(): void

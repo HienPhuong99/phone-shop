@@ -47,7 +47,8 @@ class Category extends Model
             self::NAV_CACHE_KEY,
             now()->addHour(),
             fn () => self::whereNull('parent_id')
-                ->whereHas('products', fn ($q) => $q->where('status', 'active'))
+                ->where(fn ($q) => $q->whereHas('products', fn ($p) => $p->where('status', 'active'))
+                    ->orWhereHas('children.products', fn ($p) => $p->where('status', 'active')))
                 ->orderBy('name')->get()
                 ->map(fn (self $category) => $category->getAttributes())
                 ->all()

@@ -86,6 +86,7 @@ class VnpayIpnTest extends TestCase
     private function signedIpnParams(array $overrides = []): array
     {
         $params = array_merge([
+            'vnp_TmnCode' => 'TESTCODE',
             'vnp_TxnRef' => $this->order->order_code,
             'vnp_Amount' => (int) round($this->order->total_amount * 100),
             'vnp_ResponseCode' => '00',
@@ -108,6 +109,18 @@ class VnpayIpnTest extends TestCase
         $this->assertSame(Order::STATUS_PAID, $this->order->fresh()->status);
         $this->assertSame(Payment::STATUS_SUCCESS, $this->order->payment->fresh()->status);
         $this->assertSame(4, $this->variant->fresh()->stock_quantity);
+    }
+
+    public function test_a_genuine_callback_with_empty_or_padded_fields_is_still_verified(): void
+    {
+        // VNPay signs the values exactly as sent; Laravel's global middleware
+        // would turn '' into null and trim spaces, breaking the signature.
+        $params = $this->signedIpnParams(['vnp_BankTranNo' => '', 'vnp_OrderInfo' => 'Thanh toan don hang ']);
+
+        $this->get('/vnpay/ipn?'.http_build_query($params, '', '&', PHP_QUERY_RFC3986))->assertJson(['RspCode' => '00']);
+        $this->assertSame(Order::STATUS_PAID, $this->order->fresh()->status);
+
+        $this->get('/vnpay/return?'.http_build_query($params, '', '&', PHP_QUERY_RFC3986))->assertOk()->assertSee($this->order->order_code);
     }
 
     public function test_ipn_rejects_tampered_signature(): void
@@ -157,5 +170,50 @@ class VnpayIpnTest extends TestCase
         $response = $this->get('/vnpay/ipn?'.http_build_query($params));
 
         $response->assertJson(['RspCode' => '01']);
+    }
+
+    public function test_late_failed_ipn_does_not_restore_stock_of_an_order_the_admin_already_cancelled(): void
+    {
+        // The admin's cancel has already put the item back on the shelf.
+        $this->order->update(['status' => Order::STATUS_CANCELLED]);
+        $this->variant->increment('stock_quantity', 1);
+
+        $params = $this->signedIpnParams(['vnp_ResponseCode' => '24', 'vnp_TransactionStatus' => '02']);
+
+        $response = $this->get('/vnpay/ipn?'.http_build_query($params));
+
+        $response->assertJson(['RspCode' => '02']);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+    }
+
+    public function test_payment_is_not_successful_unless_the_transaction_status_is_also_00(): void
+    {
+        $params = $this->signedIpnParams(['vnp_ResponseCode' => '00', 'vnp_TransactionStatus' => '02']);
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
+
+        $this->assertSame(Order::STATUS_CANCELLED, $this->order->fresh()->status);
+    }
+
+    public function test_with_no_secret_configured_a_callback_signed_with_an_empty_key_changes_nothing(): void
+    {
+        Config::set('vnpay.hash_secret', '');
+        $params = $this->signedIpnParams();
+        unset($params['vnp_SecureHash']);
+        ksort($params);
+        $params['vnp_SecureHash'] = hash_hmac('sha512', http_build_query($params, '', '&', PHP_QUERY_RFC3986), '');
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '97']);
+        $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
+
+        $this->get('/vnpay/return?'.http_build_query($params))->assertOk()->assertDontSee($this->order->order_code);
+    }
+
+    public function test_a_callback_for_another_merchant_code_is_refused(): void
+    {
+        $this->get('/vnpay/ipn?'.http_build_query($this->signedIpnParams(['vnp_TmnCode' => 'OTHERSHOP'])))
+            ->assertJson(['RspCode' => '97']);
+
+        $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
     }
 }

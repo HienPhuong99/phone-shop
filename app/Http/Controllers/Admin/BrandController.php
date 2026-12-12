@@ -8,6 +8,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class BrandController extends Controller
@@ -38,7 +39,7 @@ class BrandController extends Controller
 
     public function update(Request $request, Brand $brand): RedirectResponse
     {
-        $brand->update($this->validated($request));
+        $brand->update($this->validated($request, $brand));
 
         return redirect()->route('admin.brands.index')->with('status', 'Đã cập nhật thương hiệu.');
     }
@@ -54,13 +55,23 @@ class BrandController extends Controller
         return back()->with('status', 'Đã xoá thương hiệu.');
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Brand $brand = null): array
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
         ]);
 
         $data['slug'] = Str::slug($data['name']);
+
+        if ($data['slug'] === '') {
+            throw ValidationException::withMessages(['name' => 'Tên cần có ít nhất một chữ cái hoặc chữ số.']);
+        }
+
+        // The slug is the unique key, so two names that slug alike ("iPhone" / "iphone")
+        // are refused here instead of surfacing as a database error.
+        if (Brand::where('slug', $data['slug'])->whereKeyNot($brand?->getKey())->exists()) {
+            throw ValidationException::withMessages(['name' => 'Đã có thương hiệu khác trùng tên này.']);
+        }
 
         return $data;
     }

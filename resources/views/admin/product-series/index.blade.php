@@ -1,5 +1,5 @@
 <x-admin-layout title="Dòng sản phẩm - Admin">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Dòng sản phẩm</h2>
         <a href="{{ route('admin.product-series.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm dòng sản phẩm</a>
     </div>
@@ -20,7 +20,7 @@
                         <span>{{ $series->products_count }} sản phẩm</span>
                     </div>
                     @if ($series->description)
-                        <p class="text-xs text-gray-400">{{ $series->description }}</p>
+                        <p class="text-xs text-gray-500">{{ $series->description }}</p>
                     @endif
                 </div>
                 <div class="flex items-center gap-3 text-sm">
@@ -28,7 +28,7 @@
                     <form method="POST" action="{{ route('admin.product-series.destroy', $series) }}" onsubmit="return confirm('Xoá dòng sản phẩm này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-500 hover:underline">Xoá</button>
+                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

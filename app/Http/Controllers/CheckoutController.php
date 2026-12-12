@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Address;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -13,7 +14,6 @@ use App\Services\VnpayService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -33,7 +33,7 @@ class CheckoutController extends Controller
         $cart->load(['items.variant.product']);
 
         if ($cart->items->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Giỏ hàng của bạn đang trống.');
+            return redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
 
         $user = $request->user();
@@ -43,12 +43,21 @@ class CheckoutController extends Controller
         $coupon = $this->cartService->appliedCoupon($request, $subtotal);
         $discount = $coupon?->discountFor($subtotal) ?? 0.0;
 
+        // Ran out, expired or the cart fell below its minimum since it was
+        // applied: say so, rather than quietly showing the full price.
+        if (! $coupon && $code = $this->cartService->couponCode($request)) {
+            $this->cartService->removeCoupon($request);
+            $request->session()->now('error', "Mã giảm giá {$code} không còn dùng được cho đơn này nên đã được bỏ.");
+        }
+
         $provinces = ShippingService::PROVINCES;
         // Every province's fee, handed to the page so it can show the live
         // total as soon as a province is picked, without a round trip.
         $shippingFees = collect($provinces)->mapWithKeys(fn ($p) => [$p => $this->shipping->feeFor($p)]);
 
-        return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'shippingFees'));
+        $vnpayEnabled = $this->vnpay->isEnabled();
+
+        return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'shippingFees', 'vnpayEnabled'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -59,7 +68,13 @@ class CheckoutController extends Controller
             'phone' => ['required_without:address_id', 'nullable', 'string', 'max:20'],
             'address_line' => ['required_without:address_id', 'nullable', 'string', 'max:255'],
             'province' => ['required_without:address_id', 'nullable', Rule::in(ShippingService::PROVINCES)],
-            'payment_method' => ['required', 'in:cod,vnpay'],
+            'payment_method' => ['required', Rule::in($this->vnpay->isEnabled() ? ['cod', 'vnpay'] : ['cod'])],
+        ], [
+            // The default reads "... khi một trong address id không có giá trị".
+            'recipient_name.required_without' => 'Vui lòng nhập họ tên người nhận.',
+            'phone.required_without' => 'Vui lòng nhập số điện thoại.',
+            'address_line.required_without' => 'Vui lòng nhập địa chỉ giao hàng.',
+            'province.required_without' => 'Vui lòng chọn tỉnh/thành.',
         ]);
 
         $user = $request->user();
@@ -68,7 +83,7 @@ class CheckoutController extends Controller
         $cart->load('items.variant');
 
         if ($cart->items->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Giỏ hàng của bạn đang trống.');
+            return redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
 
         if (! empty($data['address_id'])) {
@@ -77,7 +92,9 @@ class CheckoutController extends Controller
             abort_if(! $user, 403);
             $address = $user->addresses()->findOrFail($data['address_id']);
         } else {
-            $address = Address::create([
+            // Saved inside the order transaction below, so an order that fails
+            // (out of stock, coupon used up) leaves no stray address behind.
+            $address = new Address([
                 'user_id' => $user?->id,
                 'recipient_name' => $data['recipient_name'],
                 'phone' => $data['phone'],
@@ -89,15 +106,25 @@ class CheckoutController extends Controller
 
         try {
             $order = DB::transaction(function () use ($cart, $user, $address, $data, $request) {
+                $address->save();
+
                 $variantIds = $cart->items->pluck('variant_id');
 
                 $variants = ProductVariant::whereIn('id', $variantIds)
+                    ->with('product')
                     ->lockForUpdate()
                     ->get()
                     ->keyBy('id');
 
                 foreach ($cart->items as $item) {
                     $variant = $variants->get($item->variant_id);
+
+                    // Hidden after it went into the cart — no longer for sale.
+                    if ($variant && $variant->product->status !== 'active') {
+                        throw ValidationException::withMessages([
+                            'quantity' => "Sản phẩm \"{$variant->product->name}\" hiện không còn bán, vui lòng xoá khỏi giỏ hàng.",
+                        ]);
+                    }
 
                     if (! $variant || $variant->stock_quantity < $item->quantity) {
                         throw ValidationException::withMessages([
@@ -112,7 +139,24 @@ class CheckoutController extends Controller
                 // stock check already followed.
                 $subtotal = (float) $cart->items->sum(fn ($item) => $item->quantity * $variants->get($item->variant_id)->price);
                 $shippingFee = $this->shipping->feeFor($address->province);
-                $coupon = $this->cartService->appliedCoupon($request, $subtotal);
+                $coupon = null;
+
+                if ($code = $this->cartService->couponCode($request)) {
+                    // Locked, so two checkouts racing for the last use of a
+                    // limited coupon cannot both get it. One that stopped
+                    // working after the page showed its discount stops the
+                    // order: the customer must see the new total first.
+                    $coupon = Coupon::where('code', $code)->lockForUpdate()->first();
+
+                    if (! $coupon?->isValidFor($subtotal)) {
+                        $this->cartService->removeCoupon($request);
+
+                        throw ValidationException::withMessages([
+                            'coupon' => "Mã giảm giá {$code} vừa hết lượt dùng hoặc hết hạn nên đã được bỏ. Vui lòng xem lại tổng tiền rồi đặt hàng.",
+                        ]);
+                    }
+                }
+
                 $discount = $coupon?->discountFor($subtotal) ?? 0.0;
 
                 $order = Order::create([
@@ -166,15 +210,15 @@ class CheckoutController extends Controller
         }
 
         if ($user) {
-            return redirect()->route('orders.show', $order)->with('status', 'Đặt hàng thành công!');
+            return redirect()->route('orders.show', $order)->with('order_placed', true);
         }
 
         // A guest has no account to view "my orders" on, so the signed
         // link is their way back to this confirmation — the signature is
         // what proves it's genuinely their order without a login.
-        $signedUrl = URL::signedRoute('orders.guest-show', ['order' => $order]);
+        $signedUrl = $order->guestUrl();
 
-        return redirect($signedUrl)->with('status', 'Đặt hàng thành công!');
+        return redirect($signedUrl)->with('order_placed', true);
     }
 
     private function generateOrderCode(): string

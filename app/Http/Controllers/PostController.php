@@ -11,7 +11,8 @@ class PostController extends Controller
 {
     public function index(Request $request): View
     {
-        $topic = $request->string('chu-de')->toString();
+        // chu-de[]=… in a hand-made URL is an array, which string() can't take.
+        $topic = is_string($request->query('chu-de')) ? $request->query('chu-de') : '';
 
         $posts = Post::query()
             ->published()

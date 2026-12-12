@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Address;
+use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +51,12 @@ class ProfileController extends Controller
         $user = $request->user();
 
         Auth::logout();
+
+        // Addresses an order shipped to stay as that order's record (detached
+        // by the foreign key); saved addresses no order used go with the account.
+        Address::where('user_id', $user->id)
+            ->whereNotIn('id', Order::whereNotNull('address_id')->select('address_id'))
+            ->delete();
 
         $user->delete();
 

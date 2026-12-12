@@ -12,6 +12,7 @@ class WishlistController extends Controller
     public function index(Request $request): View
     {
         $products = Product::query()
+            ->active()
             ->whereHas('wishlists', fn ($q) => $q->where('user_id', $request->user()->id))
             ->with(['series', 'category', 'variants'])
             ->withRatingStats()

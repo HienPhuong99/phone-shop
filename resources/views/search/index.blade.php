@@ -32,7 +32,7 @@
 
                         <p class="mt-6 text-sm text-ink-soft">
                             Thử tên ngắn hơn, hoặc gõ không dấu cũng tìm được. Một số đời máy cũ đang tạm ẩn khỏi gian hàng —
-                            gọi <a href="tel:0900300300" class="font-semibold text-ink hover:text-brand transition">0900 300 300</a> để hỏi tình trạng hàng về.
+                            gọi <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('shop.phone')) }}" class="font-semibold text-ink hover:text-brand transition">{{ config('shop.phone') }}</a> để hỏi tình trạng hàng về.
                         </p>
 
                         @if ($allSeries->isNotEmpty())
@@ -77,7 +77,7 @@
                                     <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                                 @endif
                             @endforeach
-                            <select name="sort" onchange="this.form.submit()" class="text-sm border-line rounded-xl focus:border-brand focus:ring-brand">
+                            <select name="sort" aria-label="Sắp xếp sản phẩm" onchange="this.form.submit()" class="text-sm border-line rounded-xl focus:border-brand focus:ring-brand">
                                 <option value="" {{ request('sort') === null || request('sort') === '' ? 'selected' : '' }}>Liên quan nhất</option>
                                 <option value="best_selling" {{ request('sort') === 'best_selling' ? 'selected' : '' }}>Bán chạy</option>
                                 <option value="discount" {{ request('sort') === 'discount' ? 'selected' : '' }}>Giảm giá nhiều nhất</option>

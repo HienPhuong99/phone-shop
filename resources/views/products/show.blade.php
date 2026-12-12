@@ -39,7 +39,7 @@
         '@type' => 'Product',
         'name' => $product->name,
         'description' => $metaDescription,
-        'image' => $galleryImages->pluck('url')->values()->all(),
+        'image' => $galleryImages->pluck('url')->map(fn ($u) => url($u))->values()->all(),
         'brand' => ['@type' => 'Brand', 'name' => 'Apple'],
         'offers' => [
             '@type' => 'Offer',
@@ -85,7 +85,7 @@
     :title="$product->name.' - phuonghihi'"
     :hide-bottom-nav="true"
     :description="$metaDescription"
-    :og-image="$galleryImages->first()['url'] ?? null"
+    :og-image="isset($galleryImages->first()['url']) ? url($galleryImages->first()['url']) : null"
     :canonical="$canonical"
     og-type="product"
 >
@@ -149,7 +149,9 @@
                 return this.variants.filter(v => v.color === this.selected?.color).map(v => v.storage);
             },
             selectColor(color) {
-                const match = this.variants.find(v => v.color === color);
+                // Keep the storage already picked when the new colour has it.
+                const match = this.variants.find(v => v.color === color && v.storage === this.selected?.storage)
+                    ?? this.variants.find(v => v.color === color);
                 if (match) this.selectedId = match.id;
             },
             selectStorage(storage) {
@@ -232,6 +234,8 @@
                             <button
                                 type="button"
                                 @click="switchImage({{ $index }})"
+                                aria-label="Xem ảnh {{ $index + 1 }}"
+                                :aria-current="activeImage === {{ $index }} ? 'true' : null"
                                 :class="activeImage === {{ $index }} ? 'border-brand ring-1 ring-brand' : 'border-line hover:border-brand/60'"
                                 class="aspect-square bg-gray-50 border-[1.5px] rounded-xl overflow-hidden transition"
                             >
@@ -254,7 +258,7 @@
                         x-text="new Intl.NumberFormat('vi-VN').format(currentPrice) + 'đ'"
                     ></p>
                     <template x-if="savings">
-                        <p class="text-sm text-ink-soft/70 line-through" x-text="new Intl.NumberFormat('vi-VN').format(compareAtPrice) + 'đ'"></p>
+                        <p class="text-sm text-ink-soft line-through" x-text="new Intl.NumberFormat('vi-VN').format(compareAtPrice) + 'đ'"></p>
                     </template>
                     <p class="text-xs text-ink-soft">(Đã bao gồm VAT)</p>
                 </div>
@@ -266,7 +270,7 @@
                 <template x-if="selected">
                     <p
                         class="mt-1 text-sm font-medium transition-opacity duration-150"
-                        :class="[selected.stock > 0 ? 'text-emerald-600' : 'text-red-500', pulse ? 'opacity-60' : 'opacity-100']"
+                        :class="[selected.stock > 0 ? 'text-emerald-700' : 'text-red-600', pulse ? 'opacity-60' : 'opacity-100']"
                         x-text="selected.stock > 0 ? `Còn hàng (${selected.stock} sản phẩm)` : 'Hết hàng'"
                     ></p>
                 </template>
@@ -301,11 +305,12 @@
                             <button
                                 type="button"
                                 @click="selectStorage(storage)"
+                                :aria-pressed="(selected?.storage === storage).toString()"
                                 :class="selected?.storage === storage ? 'border-brand ring-1 ring-brand bg-brand/5' : 'border-line hover:border-brand'"
                                 class="flex flex-col items-center justify-center gap-0.5 rounded-xl border-[1.5px] px-2 py-2.5 text-center transition"
                             >
                                 <span class="text-sm font-semibold text-ink" x-text="storage"></span>
-                                <span class="text-[11px] text-ink-soft" x-text="new Intl.NumberFormat('vi-VN').format(priceForStorage(storage)) + 'đ'"></span>
+                                <span class="text-[11px] text-ink" x-text="new Intl.NumberFormat('vi-VN').format(priceForStorage(storage)) + 'đ'"></span>
                             </button>
                         </template>
                     </div>
@@ -322,6 +327,7 @@
                                 type="button"
                                 data-testid="variant-color-button"
                                 @click="selectColor(color)"
+                                :aria-pressed="(selected?.color === color).toString()"
                                 :class="selected?.color === color ? 'border-brand text-brand bg-brand/5' : 'border-line text-ink hover:border-brand hover:text-brand'"
                                 class="flex items-center gap-2 pl-2 pr-3.5 py-1.5 text-sm rounded-full border-[1.5px] font-medium transition"
                             >
@@ -341,12 +347,14 @@
                         <button
                             type="button"
                             @click="quantity = Math.max(1, quantity - 1)"
+                            aria-label="Giảm số lượng"
                             class="w-9 h-11 flex items-center justify-center text-ink-soft hover:bg-paper active:scale-95 transition"
                         >−</button>
                         <input
                             type="number"
                             inputmode="numeric"
                             name="quantity"
+                            aria-label="Số lượng"
                             x-model.number="quantity"
                             @change="quantity = Math.min(Math.max(1, quantity || 1), selected?.stock ?? 1)"
                             min="1"
@@ -356,6 +364,7 @@
                         <button
                             type="button"
                             @click="quantity = Math.min(selected?.stock ?? 1, quantity + 1)"
+                            aria-label="Tăng số lượng"
                             class="w-9 h-11 flex items-center justify-center text-ink-soft hover:bg-paper active:scale-95 transition"
                         >+</button>
                     </div>
@@ -370,11 +379,11 @@
                     </button>
                 </form>
 
-                <a href="tel:0900300300" class="hidden sm:flex mt-3 items-center justify-center gap-2 w-full px-8 py-2.5 rounded-2xl border-[1.5px] border-line text-ink font-semibold hover:border-brand hover:text-brand transition text-sm">
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('shop.phone')) }}" class="hidden sm:flex mt-3 items-center justify-center gap-2 w-full px-8 py-2.5 rounded-2xl border-[1.5px] border-line text-ink font-semibold hover:border-brand hover:text-brand transition text-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
                     </svg>
-                    Gọi đặt mua: 0900 300 300
+                    Gọi đặt mua: {{ config('shop.phone') }}
                 </a>
 
                 <div class="mt-3 flex items-center gap-2">
@@ -406,6 +415,7 @@
                             name: {{ Illuminate\Support\Js::from($product->name) }},
                             thumbnail: {{ Illuminate\Support\Js::from($product->thumbnail_thumb ?? $product->thumbnail) }},
                         })"
+                        :aria-pressed="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}).toString()"
                         :class="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}) ? 'border-brand text-brand bg-brand/5' : 'border-line text-ink hover:border-brand hover:text-brand'"
                         class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border-[1.5px] font-semibold text-sm transition"
                     >
@@ -563,9 +573,6 @@
         @endif
 
         <!-- Đánh giá -->
-        @php
-            $ratingCounts = $product->reviews->countBy('rating');
-        @endphp
         <div id="danh-gia" class="mt-12 max-w-3xl scroll-mt-16">
             <h2 class="font-bold text-lg text-ink mb-3">Đánh giá từ khách hàng</h2>
 
@@ -601,7 +608,7 @@
                             <p class="text-sm font-semibold text-ink mb-2">Đánh giá của bạn</p>
                             <div class="flex items-center gap-1 mb-3">
                                 <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
-                                    <button type="button" @click="rating = star" class="p-0.5">
+                                    <button type="button" @click="rating = star" :aria-label="star + ' sao'" :aria-pressed="(star === rating).toString()" class="p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" :class="star <= rating ? 'text-amber-400' : 'text-line'" fill="currentColor" viewBox="0 0 24 24">
                                             <path d="M12 3.5l2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85z" />
                                         </svg>
@@ -630,7 +637,7 @@
                 <!-- Danh sách đánh giá -->
                 @if ($product->reviews->isNotEmpty())
                     <div class="mt-6 pt-6 border-t border-line divide-y divide-line">
-                        @foreach ($product->reviews->take(10) as $review)
+                        @foreach ($product->reviews as $review)
                             <div class="py-4 first:pt-0 last:pb-0">
                                 <div class="flex items-center gap-3">
                                     <span class="w-9 h-9 rounded-full bg-brand/10 text-brand flex items-center justify-center text-sm font-bold shrink-0">
@@ -709,7 +716,7 @@
 
         <!-- Sticky add-to-cart bar (mobile) -->
         <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line px-3 py-2.5 [padding-bottom:calc(env(safe-area-inset-bottom)+0.625rem)] flex items-center gap-2">
-            <a href="{{ route('cart.index') }}" class="shrink-0 p-2 rounded-xl border border-line text-ink-soft">
+            <a href="{{ route('cart.index') }}" aria-label="Xem giỏ hàng" class="shrink-0 p-2 rounded-xl border border-line text-ink-soft">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 1.907-4.925 2.29-7.68l.062-.469a1.125 1.125 0 00-1.115-1.276H6.106M7.5 14.25L5.106 5.272M7.5 14.25L6.6 20.4A.75.75 0 007.35 21h9.3m-7.5-1.5h7.5m-7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5zm7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5z" />
                 </svg>

@@ -26,6 +26,9 @@ Alpine.store('compare', {
         } catch (e) {}
     },
 
+    notice: '',
+    noticeTimer: null,
+
     has(slug) {
         return this.items.some((item) => item.slug === slug);
     },
@@ -34,7 +37,13 @@ Alpine.store('compare', {
         if (this.has(product.slug)) {
             this.items = this.items.filter((item) => item.slug !== product.slug);
         } else {
-            if (this.items.length >= this.max) return;
+            if (this.items.length >= this.max) {
+                // Say why the 4th click does nothing instead of silently ignoring it.
+                this.notice = `Chỉ so sánh tối đa ${this.max} sản phẩm.`;
+                clearTimeout(this.noticeTimer);
+                this.noticeTimer = setTimeout(() => (this.notice = ''), 4000);
+                return;
+            }
             this.items = [...this.items, product];
         }
         this.persist();

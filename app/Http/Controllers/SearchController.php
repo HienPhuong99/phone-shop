@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductFilterRequest;
 use App\Http\Resources\ProductSuggestionResource;
 use App\Models\Category;
 use App\Models\Product;
@@ -21,7 +22,7 @@ class SearchController extends Controller
 
     private const SUGGESTION_LIMIT = 5;
 
-    public function index(Request $request): View
+    public function index(ProductFilterRequest $request): View
     {
         $term = trim($request->string('q')->toString());
 
@@ -52,7 +53,9 @@ class SearchController extends Controller
      */
     public function suggest(Request $request): JsonResponse
     {
-        $term = trim($request->string('q')->toString());
+        // q[]=… in a hand-made URL is an array, which string() can't take.
+        $q = $request->query('q');
+        $term = is_string($q) ? trim($q) : '';
 
         if (mb_strlen($term) < self::MIN_QUERY_LENGTH) {
             return response()->json(['products' => [], 'total' => 0]);

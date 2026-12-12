@@ -86,7 +86,7 @@ class ProductSeeder extends Seeder
                         'storage' => $storage['label'],
                         'price' => $storage['price'],
                         'sku' => strtoupper($slug.'-'.Str::slug($color).'-'.$storage['label']),
-                        'stock_quantity' => fake()->numberBetween(0, 50),
+                        'stock_quantity' => random_int(0, 50),
                     ]);
                 }
             }

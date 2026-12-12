@@ -30,13 +30,22 @@ Vào service web (chứa code Laravel) → tab **Variables**, thêm:
 | `DB_DATABASE` | `${{MySQL.MYSQLDATABASE}}` |
 | `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` |
 | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+| `ADMIN_PASSWORD` | (mật khẩu mạnh, tự đặt — seeder dùng cho tài khoản admin đầu tiên) |
 | `SESSION_DRIVER` | database |
+| `SESSION_SECURE_COOKIE` | true |
 | `CACHE_STORE` | database |
 | `QUEUE_CONNECTION` | database |
 | `FILESYSTEM_DISK` | local |
-| `VNPAY_TMN_CODE` | (để trống, hoặc điền khi có tài khoản sandbox thật) |
-| `VNPAY_HASH_SECRET` | (để trống, hoặc điền khi có) |
+| `LOG_CHANNEL` | stderr (để lỗi hiện trong tab Logs của Railway; file log trong container mất sau mỗi lần deploy) |
+| `LOG_LEVEL` | info |
+| `MAIL_MAILER` | smtp (hoặc resend/postmark). Mặc định là `log`: email đặt lại mật khẩu chỉ ghi vào log, khách không nhận được |
+| `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` | thông tin SMTP của nhà cung cấp email |
+| `MAIL_FROM_ADDRESS` | địa chỉ gửi đi, ví dụ `hotro@<domain-cua-ban>` |
+| `MAIL_FROM_NAME` | tên cửa hàng |
+| `VNPAY_TMN_CODE` | mã merchant VNPay (sandbox hoặc thật). Để trống thì trang thanh toán chỉ có COD |
+| `VNPAY_HASH_SECRET` | secret đi kèm mã trên. Cần cả hai thì mới bật VNPay: nếu thiếu secret, ai cũng ký giả được callback |
 | `VNPAY_RETURN_URL` | `https://<domain-railway>/vnpay/return` |
+| `SHOP_PHONE`, `SHOP_EMAIL`, `SHOP_STREET`, `SHOP_DISTRICT`, `SHOP_CITY`, `SHOP_OPENING_HOURS` | thông tin thật của cửa hàng (xem `.env.example`). Không đặt thì trang liên hệ, nút "Gọi đặt mua" và dữ liệu gửi Google dùng số và địa chỉ mẫu |
 
 Cú pháp `${{MySQL.MYSQLHOST}}` là cách Railway tham chiếu biến từ service MySQL sang service web — gõ đúng như vậy trong ô value.
 
@@ -56,7 +65,7 @@ Trong service web → tab **Settings → Networking → Generate Domain**. Railw
 
 - Truy cập domain, xác nhận trang chủ load được sản phẩm (nghĩa là đã kết nối MySQL và migrate/seed thành công).
 - Thử đăng ký tài khoản, thêm giỏ hàng, đặt hàng COD.
-- Đăng nhập `admin@phoneshop.test` / `password` (đổi mật khẩu này ngay sau khi demo xong) để vào `/admin`.
+- Đăng nhập `admin@phoneshop.test` bằng mật khẩu đã đặt ở `ADMIN_PASSWORD` để vào `/admin`. Nếu chưa đặt, `db:seed` in ra một mật khẩu ngẫu nhiên đúng một lần.
 
 ## 7. (Khuyến nghị) Thêm Redis cho cache/session/queue
 
@@ -80,7 +89,9 @@ Không bắt buộc cho môi trường local/demo — driver `database` mặc đ
 
 ## Lưu ý quan trọng
 
-- **Dev dependencies vẫn được cài ở production:** `nixpacks.toml` không dùng `--no-dev` vì seeder dùng `fakerphp/faker` (dev dependency) để tạo dữ liệu demo sau khi deploy. Đây là đánh đổi hợp lý cho dự án demo/CV; một app production thật nên tách seeder ra và dùng `--no-dev`.
+- **Không cài dev dependencies ở production:** `nixpacks.toml` dùng `composer install --no-dev`. Seeder không còn cần `fakerphp/faker` nên `db:seed` vẫn chạy được trên server; đừng dùng `fake()` hay factory trong seeder.
 - **Ảnh upload không bền vững:** Railway không giữ lại file trên đĩa giữa các lần deploy/restart (container ephemeral). Ảnh sản phẩm upload qua admin panel sẽ mất khi service restart. Với dự án demo/CV thì chấp nhận được; nếu cần bền vững thật, nên chuyển `FILESYSTEM_DISK` sang một dịch vụ object storage như Cloudflare R2 hoặc AWS S3 (Laravel hỗ trợ sẵn qua `league/flysystem-aws-s3-v3`).
-- **Seed dữ liệu mẫu:** `nixpacks.toml` chỉ chạy `migrate`, không tự `--seed` (tránh seed lại mỗi lần deploy). Sau lần deploy đầu tiên, vào Railway → service web → tab **Deploy → run command** (hoặc dùng Railway CLI `railway run php artisan db:seed`) để có dữ liệu mẫu.
+- **Web server:** vẫn là `php artisan serve`, nhưng chạy 4 tiến trình (`PHP_CLI_SERVER_WORKERS=4` + `--no-reload`) nên một request chậm (gọi VNPay, upload ảnh) không chặn mọi khách khác. Đổi biến môi trường trên Railway thì cần restart mới có hiệu lực. Khi lưu lượng lớn thật, nên chuyển sang PHP-FPM + Nginx hoặc FrankenPHP.
+- **Lịch chạy nền:** lệnh khởi động chạy kèm `php artisan schedule:work` ở nền. Nó gọi `orders:expire-unpaid` mỗi 5 phút để huỷ đơn VNPay bỏ dở quá 30 phút, trả hàng về kho và trả lượt dùng mã giảm giá. Nếu tách thành service cron riêng trên Railway, bỏ `(php artisan schedule:work &)` khỏi `nixpacks.toml` và cho cron chạy `php artisan schedule:run` mỗi phút.
+- **Seed dữ liệu mẫu:** `nixpacks.toml` chỉ chạy `migrate`, không tự `--seed` (tránh seed lại mỗi lần deploy). Sau lần deploy đầu tiên, vào Railway → service web → tab **Deploy → run command** (hoặc dùng Railway CLI `railway run php artisan db:seed`) để có dữ liệu mẫu. Chạy lại `db:seed` khi cửa hàng đã có sản phẩm thì chỉ tạo/cập nhật tài khoản admin, không đụng đến sản phẩm, bài viết hay đơn hàng.
 - Đổi mật khẩu tài khoản admin mẫu trước khi chia sẻ link demo công khai.

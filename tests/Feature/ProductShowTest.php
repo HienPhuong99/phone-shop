@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
+use App\Models\Review;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -252,5 +254,48 @@ class ProductShowTest extends TestCase
         $response->assertSee('application/ld+json', false);
         $response->assertSee('"@type":"Product"', false);
         $response->assertSee('"@type":"Offer"', false);
+    }
+
+    public function test_a_hidden_product_is_not_found_for_customers(): void
+    {
+        $product = $this->makeProduct(['status' => 'inactive']);
+
+        $this->get(route('products.show', $product))->assertNotFound();
+    }
+
+    public function test_an_admin_can_still_preview_a_hidden_product(): void
+    {
+        $product = $this->makeProduct(['status' => 'inactive']);
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $this->actingAs($admin)->get(route('products.show', $product))->assertOk();
+    }
+
+    public function test_the_page_lists_the_ten_newest_reviews_and_counts_stars_over_all_of_them(): void
+    {
+        $product = $this->makeProduct();
+        foreach (range(1, 12) as $i) {
+            $user = User::create(['name' => "Khach {$i}", 'email' => "khach{$i}@example.com", 'password' => 'password']);
+            $review = Review::create(['product_id' => $product->id, 'user_id' => $user->id, 'rating' => $i <= 9 ? 5 : 3, 'content' => "Nhan xet so {$i}"]);
+            $review->forceFill(['created_at' => now()->addMinutes($i)])->save();
+        }
+
+        $this->get(route('products.show', $product))
+            ->assertSee('Nhan xet so 12')
+            ->assertSee('Nhan xet so 3')
+            ->assertDontSee('Nhan xet so 2')
+            ->assertViewHas('ratingCounts', fn ($counts) => (int) $counts[5] === 9 && (int) $counts[3] === 3);
+    }
+
+    public function test_gallery_thumbnails_and_rating_stars_have_names_for_screen_readers(): void
+    {
+        $product = $this->makeProduct(['thumbnail' => '/images/a.webp']);
+        $product->images()->create(['url' => '/images/b.webp', 'sort_order' => 1]);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertSee('aria-label="Xem ảnh 1"', false)
+            ->assertSee('aria-label="Xem ảnh 2"', false)
+            ->assertSee(':aria-pressed="(selected?.color === color).toString()"', false);
     }
 }

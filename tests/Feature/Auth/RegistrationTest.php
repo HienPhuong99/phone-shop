@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,5 +28,24 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_the_phone_must_look_like_a_phone_number_and_can_be_changed_on_the_profile(): void
+    {
+        $this->post('/register', [
+            'name' => 'Khách', 'email' => 'sdt@example.com', 'phone' => 'abc xyz !!',
+            'password' => 'password', 'password_confirmation' => 'password',
+        ])->assertSessionHasErrors(['phone' => 'Số điện thoại không hợp lệ, ví dụ 0912 345 678.']);
+        $this->assertGuest();
+
+        $this->post('/register', [
+            'name' => 'Khách', 'email' => 'sdt@example.com', 'phone' => '0912 345 678',
+            'password' => 'password', 'password_confirmation' => 'password',
+        ]);
+        $user = User::firstWhere('email', 'sdt@example.com');
+
+        $this->actingAs($user)->get('/profile')->assertSee('value="0912 345 678"', false);
+        $this->actingAs($user)->patch('/profile', ['name' => 'Khách', 'email' => 'sdt@example.com', 'phone' => '+84987654321']);
+        $this->assertSame('+84987654321', $user->fresh()->phone);
     }
 }

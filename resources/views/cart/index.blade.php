@@ -21,13 +21,19 @@
                             </a>
                             <p class="text-sm text-ink-soft">{{ $item->variant->label }}</p>
                             <p class="text-sm text-brand font-semibold">{{ number_format($item->variant->price, 0, ',', '.') }}đ</p>
+                            {{-- Say so here, not only when checkout refuses the order. --}}
+                            @if ($item->variant->product->status !== 'active')
+                                <p class="mt-1 text-sm font-medium text-red-600">Sản phẩm đã ngừng bán — hãy xoá khỏi giỏ để đặt hàng.</p>
+                            @elseif ($item->quantity > $item->variant->stock_quantity)
+                                <p class="mt-1 text-sm font-medium text-red-600">{{ $item->variant->stock_quantity > 0 ? 'Chỉ còn '.$item->variant->stock_quantity.' sản phẩm — hãy giảm số lượng.' : 'Đã hết hàng — hãy xoá khỏi giỏ để đặt hàng.' }}</p>
+                            @endif
                         </div>
 
                         <div class="flex items-center justify-between gap-3 sm:justify-end sm:gap-4">
                             <form method="POST" action="{{ route('cart.update', $item) }}" class="flex items-center gap-2">
                                 @csrf
                                 @method('PATCH')
-                                <input type="number" inputmode="numeric" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ $item->variant->stock_quantity }}" class="w-16 rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                                <input type="number" inputmode="numeric" name="quantity" aria-label="Số lượng {{ $item->variant->product->name }}" value="{{ $item->quantity }}" min="1" max="{{ $item->variant->stock_quantity }}" class="w-16 rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
                                 <button type="submit" class="text-sm font-medium text-brand hover:text-brand-dark">Cập nhật</button>
                             </form>
 
@@ -36,7 +42,7 @@
                             <form method="POST" action="{{ route('cart.destroy', $item) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-sm text-red-500 hover:text-red-700 hover:underline">Xoá</button>
+                                <button type="submit" aria-label="Xoá {{ $item->variant->product->name }} khỏi giỏ" class="text-sm text-red-600 hover:text-red-700 hover:underline">Xoá</button>
                             </form>
                         </div>
                     </div>
@@ -73,7 +79,7 @@
                 @if ($discount > 0)
                     <div class="flex items-center justify-between text-sm">
                         <p class="text-ink-soft">Giảm giá</p>
-                        <p class="font-medium text-emerald-600">−{{ number_format($discount, 0, ',', '.') }}đ</p>
+                        <p class="font-medium text-emerald-700">−{{ number_format($discount, 0, ',', '.') }}đ</p>
                     </div>
                 @endif
                 <div class="flex items-center justify-between pt-2 border-t border-line">

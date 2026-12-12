@@ -1,8 +1,8 @@
 <x-admin-layout title="Khách hàng - Admin">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Khách hàng</h2>
 
-        <form method="GET" class="flex items-center gap-2">
+        <form method="GET" class="flex flex-wrap items-center gap-2">
             <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên, email hoặc số điện thoại" class="text-sm rounded-md border-gray-300 w-64">
             <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">Tìm</button>
         </form>

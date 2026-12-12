@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Address;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -77,6 +79,21 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    public function test_deleting_an_account_keeps_the_addresses_its_orders_shipped_to(): void
+    {
+        $user = User::factory()->create();
+        $shipped = Address::create(['user_id' => $user->id, 'recipient_name' => 'A', 'phone' => '0900000000', 'address_line' => '1 Lê Lợi', 'province' => 'Thành phố Hà Nội']);
+        $unused = Address::create(['user_id' => $user->id, 'recipient_name' => 'A', 'phone' => '0900000000', 'address_line' => '2 Lê Lợi', 'province' => 'Thành phố Hà Nội']);
+        $order = Order::create(['user_id' => $user->id, 'address_id' => $shipped->id, 'order_code' => 'DHADDR0001', 'total_amount' => 1, 'shipping_fee' => 0, 'status' => Order::STATUS_COMPLETED, 'payment_method' => 'cod']);
+
+        $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertSessionHasNoErrors();
+
+        $this->assertNull($user->fresh());
+        $this->assertSame($shipped->id, $order->fresh()->address_id);
+        $this->assertNull($shipped->fresh()->user_id);
+        $this->assertNull($unused->fresh());
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

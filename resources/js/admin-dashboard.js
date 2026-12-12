@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
+            // Ticks and tooltips as 600.000, like every other price in the app.
+            locale: 'vi-VN',
             plugins: { legend: { display: false } },
             scales: { y: { beginAtZero: true } },
         },

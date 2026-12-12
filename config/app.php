@@ -65,7 +65,10 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Giờ Việt Nam: admin nhập giờ hẹn đăng bài / thông báo theo giờ địa
+    // phương (ô datetime-local không gửi múi giờ), và khách đọc giờ đặt hàng
+    // theo giờ địa phương. Để UTC thì mọi lịch hẹn chạy trễ 7 tiếng.
+    'timezone' => env('APP_TIMEZONE', 'Asia/Ho_Chi_Minh'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +81,7 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'vi'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

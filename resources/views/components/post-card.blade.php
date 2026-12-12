@@ -21,7 +21,7 @@
 
         <p class="mt-2 text-sm text-ink-soft leading-relaxed line-clamp-3">{{ $post->excerpt }}</p>
 
-        <p class="mt-3 pt-3 border-t border-line text-xs text-ink-soft/80 flex items-center gap-2">
+        <p class="mt-3 pt-3 border-t border-line text-xs text-ink-soft flex items-center gap-2">
             <time datetime="{{ ($post->published_at ?? $post->created_at)->toDateString() }}">
                 {{ ($post->published_at ?? $post->created_at)->format('d/m/Y') }}
             </time>

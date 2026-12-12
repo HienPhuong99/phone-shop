@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\URL;
 
 #[Fillable(['user_id', 'order_code', 'address_id', 'total_amount', 'shipping_fee', 'coupon_code', 'discount_amount', 'status', 'payment_method'])]
 class Order extends Model
@@ -48,6 +50,48 @@ class Order extends Model
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class);
+    }
+
+    /**
+     * A guest's way back to this order without an account: signed, and
+     * lapsing after 30 days so a shared or forgotten link stops showing the
+     * buyer's name, phone and address. Order lookup (code + phone) still works.
+     */
+    public function guestUrl(): string
+    {
+        return URL::temporarySignedRoute('orders.guest-show', now()->addDays(30), ['order' => $this]);
+    }
+
+    /**
+     * Orders whose money the shop has: marked paid, delivered, or on the
+     * way after an online payment went through. A COD order on the way is
+     * not counted yet — its cash is still with the courier.
+     */
+    public function scopeRevenue(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereIn('status', [self::STATUS_PAID, self::STATUS_COMPLETED])
+            ->orWhere(fn (Builder $q) => $q
+                ->where('status', self::STATUS_SHIPPING)
+                ->whereHas('payment', fn (Builder $p) => $p->where('status', Payment::STATUS_SUCCESS))));
+    }
+
+    /**
+     * Give back what this order was holding — its items to stock and its
+     * coupon use to the coupon — for an order that is being cancelled.
+     * Call it inside the same transaction that sets the cancelled status.
+     */
+    public function releaseStockAndCoupon(): void
+    {
+        foreach ($this->items as $item) {
+            if ($item->variant_id) {
+                ProductVariant::whereKey($item->variant_id)->increment('stock_quantity', $item->quantity);
+            }
+        }
+
+        if ($this->coupon_code) {
+            Coupon::where('code', $this->coupon_code)->where('used_count', '>', 0)->decrement('used_count');
+        }
     }
 
     public function getStatusLabelAttribute(): string

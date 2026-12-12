@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdminListFilterRequest;
 use App\Models\Post;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +27,7 @@ class PostController extends Controller
         'ban-nhap' => 'Bản nháp',
     ];
 
-    public function index(Request $request): View
+    public function index(AdminListFilterRequest $request): View
     {
         $state = $request->string('trang-thai')->toString();
 
@@ -76,14 +77,17 @@ class PostController extends Controller
     public function update(Request $request, Post $post): RedirectResponse
     {
         $data = $this->validated($request, $post);
+        $replacedThumbnails = [];
 
         if ($request->hasFile('thumbnail')) {
             $image = $this->imageUploadService->store($request->file('thumbnail'), 'posts');
             $data['thumbnail'] = $image->url;
             $data['thumbnail_thumb'] = $image->thumbUrl;
+            $replacedThumbnails = [$post->thumbnail, $post->thumbnail_thumb];
         }
 
         $post->update($data);
+        $this->imageUploadService->delete(...$replacedThumbnails);
 
         return redirect()->route('admin.posts.edit', $post)->with('status', 'Đã cập nhật bài viết.');
     }
@@ -91,6 +95,7 @@ class PostController extends Controller
     public function destroy(Post $post): RedirectResponse
     {
         $post->delete();
+        $this->imageUploadService->delete($post->thumbnail, $post->thumbnail_thumb);
 
         return redirect()->route('admin.posts.index')->with('status', 'Đã xoá bài viết.');
     }
@@ -151,7 +156,11 @@ class PostController extends Controller
             return $post->slug;
         }
 
-        $slug = Str::slug($submitted ?: $title);
+        // Str::slug keeps only Latin letters and digits, so '???' or a title
+        // in emoji gives '' — and an empty slug breaks every link to the post.
+        // Cut short enough that the '-xxxx' suffix below still fits the column.
+        $slug = rtrim(substr(Str::slug($submitted ?: $title) ?: Str::slug($title), 0, 240), '-')
+            ?: 'bai-viet-'.Str::lower(Str::random(6));
 
         if ($post && $post->slug === $slug) {
             return $slug;

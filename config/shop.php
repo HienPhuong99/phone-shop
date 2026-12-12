@@ -37,4 +37,20 @@ return [
 
     'price_range' => env('SHOP_PRICE_RANGE', '5.000.000đ - 40.000.000đ'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Tài khoản quản trị đầu tiên
+    |--------------------------------------------------------------------------
+    |
+    | Used only by AdminUserSeeder, which creates this account once and never
+    | touches it again. Set ADMIN_PASSWORD on any server; without it a local
+    | install gets "password" and anything else gets a random one printed
+    | by db:seed.
+    |
+    */
+
+    'admin_email' => env('ADMIN_EMAIL', 'admin@phoneshop.test'),
+
+    'admin_password' => env('ADMIN_PASSWORD'),
+
 ];

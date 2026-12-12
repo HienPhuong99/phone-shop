@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdminListFilterRequest;
 use App\Models\Review;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
-    public function index(Request $request): View
+    public function index(AdminListFilterRequest $request): View
     {
         $rating = (int) $request->input('rating');
         $status = $request->input('status');

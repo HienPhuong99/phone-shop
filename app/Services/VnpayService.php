@@ -6,6 +6,8 @@ use App\Models\Order;
 
 class VnpayService
 {
+    private const TIMEZONE = 'Asia/Ho_Chi_Minh';
+
     /**
      * Build the full VNPay payment URL for the given order, signed with
      * HMAC-SHA512 over the sorted, url-encoded query string as required
@@ -25,8 +27,9 @@ class VnpayService
             'vnp_Locale' => config('vnpay.locale'),
             'vnp_ReturnUrl' => config('vnpay.return_url'),
             'vnp_IpAddr' => $ipAddress,
-            'vnp_CreateDate' => now()->format('YmdHis'),
-            'vnp_ExpireDate' => now()->addMinutes(15)->format('YmdHis'),
+            // VNPay reads both dates as GMT+7, whatever the app runs in.
+            'vnp_CreateDate' => now(self::TIMEZONE)->format('YmdHis'),
+            'vnp_ExpireDate' => now(self::TIMEZONE)->addMinutes(15)->format('YmdHis'),
         ];
 
         ksort($params);
@@ -47,7 +50,10 @@ class VnpayService
     {
         $receivedHash = $params['vnp_SecureHash'] ?? null;
 
-        if (! $receivedHash) {
+        // With no secret the HMAC key is '', which anyone can sign with.
+        // A callback for another merchant code was not meant for this shop.
+        if (! $receivedHash || ! $this->isEnabled()
+            || ($params['vnp_TmnCode'] ?? null) !== config('vnpay.tmn_code')) {
             return false;
         }
 
@@ -59,6 +65,14 @@ class VnpayService
         $expectedHash = hash_hmac('sha512', $hashData, (string) config('vnpay.hash_secret'));
 
         return hash_equals($expectedHash, $receivedHash);
+    }
+
+    /**
+     * VNPay is only offered once the merchant code and secret are set.
+     */
+    public function isEnabled(): bool
+    {
+        return filled(config('vnpay.tmn_code')) && filled(config('vnpay.hash_secret'));
     }
 
     private function buildQueryString(array $params): string

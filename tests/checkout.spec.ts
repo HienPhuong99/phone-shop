@@ -40,7 +40,7 @@ test.describe('Giỏ hàng & thanh toán', () => {
         await page.fill('#email', uniqueEmail);
         await page.fill('#password', 'password123');
         await page.fill('#password_confirmation', 'password123');
-        await page.getByRole('button', { name: 'Register' }).click();
+        await page.getByRole('button', { name: 'Đăng ký' }).click();
 
         await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
 

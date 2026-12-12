@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdminListFilterRequest;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function index(Request $request): View
+    public function index(AdminListFilterRequest $request): View
     {
         $orders = Order::query()
             ->with(['user'])
@@ -35,7 +37,30 @@ class OrderController extends Controller
             'status' => ['required', 'in:pending,paid,shipping,completed,cancelled'],
         ]);
 
-        $order->update($data);
+        $updated = DB::transaction(function () use ($order, $data) {
+            // Re-read under a lock so a double-submitted "cancel" (or a
+            // VNPay IPN landing at the same moment) restores stock once.
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            $wasCancelled = $order->status === Order::STATUS_CANCELLED;
+
+            // A cancelled order's stock is already back on the shelf, so
+            // reopening it would sell goods the shop may no longer have.
+            if ($wasCancelled && $data['status'] !== Order::STATUS_CANCELLED) {
+                return false;
+            }
+
+            $order->update($data);
+
+            if (! $wasCancelled && $data['status'] === Order::STATUS_CANCELLED) {
+                $order->releaseStockAndCoupon();
+            }
+
+            return true;
+        });
+
+        if (! $updated) {
+            return back()->with('error', 'Đơn đã huỷ không thể mở lại. Hãy tạo đơn mới nếu khách vẫn muốn mua.');
+        }
 
         return back()->with('status', 'Đã cập nhật trạng thái đơn hàng.');
     }

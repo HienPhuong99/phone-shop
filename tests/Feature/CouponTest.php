@@ -121,11 +121,14 @@ class CouponTest extends TestCase
         Coupon::create(['code' => 'GIAM10', 'type' => 'percent', 'value' => 10, 'active' => true]);
         $this->addToCart();
         $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'GIAM10']);
+        $this->actingAs($this->user)->get(route('cart.index'))->assertSee('đã áp dụng');
 
-        $this->actingAs($this->user)->delete(route('cart.coupon.remove'));
+        // Used to land on DELETE /gio-hang/{cartItem} and answer 404.
+        $this->actingAs($this->user)->delete(route('cart.coupon.remove'))
+            ->assertRedirect()
+            ->assertSessionMissing('coupon_code');
 
-        $response = $this->actingAs($this->user)->get(route('cart.index'));
-        $response->assertDontSee('GIAM10 đã áp dụng', false);
+        $this->actingAs($this->user)->get(route('cart.index'))->assertDontSee('đã áp dụng');
     }
 
     public function test_checkout_persists_the_discount_and_increments_the_coupon_usage(): void
@@ -149,5 +152,46 @@ class CouponTest extends TestCase
         // 10.000.000 - 1.000.000 discount + 20.000 Hà Nội shipping.
         $this->assertEquals(9020000, $order->total_amount);
         $this->assertSame(1, $coupon->fresh()->used_count);
+    }
+
+    public function test_a_coupon_used_up_after_the_checkout_page_loaded_stops_the_order_instead_of_charging_full_price(): void
+    {
+        $coupon = Coupon::create(['code' => 'MOTLAN', 'type' => 'fixed', 'value' => 100000, 'max_uses' => 1, 'active' => true]);
+        $this->addToCart();
+        $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'MOTLAN']);
+        $this->actingAs($this->user)->get('/thanh-toan')->assertSee('MOTLAN');
+
+        // Someone else takes the last use.
+        $coupon->update(['used_count' => 1]);
+
+        $this->actingAs($this->user)->from('/thanh-toan')->post('/thanh-toan', [
+            'recipient_name' => 'Buyer',
+            'phone' => '0900000000',
+            'address_line' => '123 Test Street',
+            'province' => 'Thành phố Hà Nội',
+            'payment_method' => 'cod',
+        ])->assertRedirect('/thanh-toan')->assertSessionHasErrors('coupon');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertNull(session('coupon_code'));
+    }
+
+    public function test_the_checkout_page_says_when_an_applied_coupon_no_longer_works(): void
+    {
+        $coupon = Coupon::create(['code' => 'HETHAN', 'type' => 'fixed', 'value' => 100000, 'active' => true]);
+        $this->addToCart();
+        $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'HETHAN']);
+        $coupon->update(['active' => false]);
+
+        $this->actingAs($this->user)->get('/thanh-toan')
+            ->assertSee('Mã giảm giá HETHAN không còn dùng được cho đơn này nên đã được bỏ.');
+        $this->assertNull(session('coupon_code'));
+    }
+
+    public function test_a_percent_discount_is_whole_dong(): void
+    {
+        $coupon = new Coupon(['code' => 'PCT15', 'type' => 'percent', 'value' => 15]);
+
+        $this->assertSame(185185.0, $coupon->discountFor(1234570));
     }
 }

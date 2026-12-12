@@ -7,7 +7,7 @@
     <div>
         <x-input-label for="code" value="Mã giảm giá" />
         <x-text-input id="code" name="code" class="block mt-1 w-full font-mono uppercase" :value="old('code', $coupon->code ?? '')" required />
-        <p class="text-xs text-gray-500 mt-1">Chỉ chữ, số và dấu gạch dưới/ngang. Sẽ tự động viết hoa.</p>
+        <p class="text-xs text-gray-600 mt-1">Chỉ chữ, số và dấu gạch dưới/ngang. Sẽ tự động viết hoa.</p>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
@@ -20,14 +20,14 @@
         </div>
         <div>
             <x-input-label for="value" value="Giá trị" />
-            <x-text-input id="value" name="value" type="number" step="0.01" class="block mt-1 w-full" :value="old('value', $coupon->value ?? '')" required />
+            <x-text-input id="value" name="value" type="number" step="0.01" class="block mt-1 w-full" :value="old('value', isset($coupon->value) ? $coupon->value + 0 : '')" required />
         </div>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
         <div>
             <x-input-label for="min_order_amount" value="Đơn tối thiểu (không bắt buộc)" />
-            <x-text-input id="min_order_amount" name="min_order_amount" type="number" step="1000" class="block mt-1 w-full" :value="old('min_order_amount', $coupon->min_order_amount ?? '')" />
+            <x-text-input id="min_order_amount" name="min_order_amount" type="number" step="1000" class="block mt-1 w-full" :value="old('min_order_amount', isset($coupon->min_order_amount) ? $coupon->min_order_amount + 0 : '')" />
         </div>
         <div>
             <x-input-label for="max_uses" value="Số lượt dùng tối đa (không bắt buộc)" />

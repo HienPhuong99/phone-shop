@@ -11,12 +11,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'is_admin'])]
+// is_admin is deliberately not fillable: no request data can ever grant admin.
+// Set it with forceFill() (see AdminUserSeeder).
+#[Fillable(['name', 'email', 'phone', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * A Vietnamese phone number: 0 or +84, then 9–10 digits, spaces, dots
+     * or dashes allowed between them ("0912 345 678").
+     */
+    public const PHONE_RULE = ['nullable', 'string', 'max:20', 'regex:/^(\+84|0)([ .-]?[0-9]){9,10}$/'];
 
     /**
      * Get the attributes that should be cast.

@@ -35,6 +35,7 @@ class ProductImageController extends Controller
         abort_unless($image->product_id === $product->id, 404);
 
         $image->delete();
+        $this->imageUploadService->delete($image->url, $image->thumb_url);
 
         return back()->with('status', 'Đã xoá ảnh.');
     }

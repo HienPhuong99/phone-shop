@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductFilterRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
@@ -13,7 +14,7 @@ class ProductController extends Controller
 {
     public function __construct(private SpecificationGrouper $specGrouper) {}
 
-    public function index(Request $request): View
+    public function index(ProductFilterRequest $request): View
     {
         $products = Product::query()
             ->active()
@@ -34,8 +35,16 @@ class ProductController extends Controller
 
     public function show(Request $request, Product $product): View
     {
-        $product->load(['series', 'category', 'variants', 'images', 'reviews' => fn ($q) => $q->with('user')->latest()]);
+        // A hidden product is a 404 for everyone except an admin, who
+        // needs to preview it before switching it back on — same rule as
+        // an unpublished post.
+        abort_unless($product->status === 'active' || $request->user()?->is_admin, 404);
+
+        // Only the ten reviews the page lists; the star bars come from one
+        // grouped count, so a much-reviewed product costs no more to show.
+        $product->load(['series', 'category', 'variants', 'images', 'reviews' => fn ($q) => $q->with('user')->latest()->limit(10)]);
         $product->loadCount('reviews')->loadAvg('reviews', 'rating');
+        $ratingCounts = $product->reviews()->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating');
 
         $relatedProducts = Product::query()
             ->active()
@@ -63,7 +72,7 @@ class ProductController extends Controller
         $specGroups = $this->specGrouper->group($product->specifications);
 
         return view('products.show', compact(
-            'product', 'relatedProducts', 'comparisonProduct', 'canReview', 'hasReviewed', 'isWishlisted', 'specGroups'
+            'product', 'relatedProducts', 'comparisonProduct', 'canReview', 'hasReviewed', 'isWishlisted', 'specGroups', 'ratingCounts'
         ));
     }
 }

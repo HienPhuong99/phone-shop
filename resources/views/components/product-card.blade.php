@@ -2,9 +2,9 @@
 
 @php
     $stockToneClasses = match ($product->stock_status) {
-        'out_of_stock' => 'text-red-500',
-        'low_stock' => 'text-amber-600',
-        default => 'text-emerald-600',
+        'out_of_stock' => 'text-red-600',
+        'low_stock' => 'text-amber-700',
+        default => 'text-emerald-700',
     };
 @endphp
 
@@ -12,7 +12,7 @@
     <a href="{{ route('products.show', $product->slug) }}" class="block">
         <div class="relative aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
             @if ($product->discount_percent)
-                <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-[#FF6B4A] text-white text-[11px] font-bold">Giảm {{ $product->discount_percent }}%</span>
+                <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-[#C2410C] text-white text-[11px] font-bold">Giảm {{ $product->discount_percent }}%</span>
             @endif
 
             @if ($product->thumbnail)
@@ -38,7 +38,7 @@
             <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
                 <p class="text-brand font-bold">{{ number_format($product->base_price, 0, ',', '.') }}đ</p>
                 @if ($product->discount_percent)
-                    <p class="text-xs text-ink-soft/70 line-through">{{ number_format($product->compare_at_price, 0, ',', '.') }}đ</p>
+                    <p class="text-xs text-ink-soft line-through">{{ number_format($product->compare_at_price, 0, ',', '.') }}đ</p>
                 @endif
             </div>
 
@@ -64,6 +64,7 @@
             name: {{ Illuminate\Support\Js::from($product->name) }},
             thumbnail: {{ Illuminate\Support\Js::from($product->thumbnail_thumb ?? $product->thumbnail) }},
         })"
+        :aria-pressed="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}).toString()"
         :class="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}) ? 'border-brand bg-brand/5 text-brand' : 'border-line bg-white text-ink-soft'"
         class="absolute bottom-4 right-4 flex items-center gap-1.5 text-[11px] font-semibold border rounded-lg px-2 py-1 transition"
     >

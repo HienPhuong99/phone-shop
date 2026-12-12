@@ -9,6 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -22,7 +24,7 @@ class CategoryController extends Controller
 
     public function create(): View
     {
-        $categories = Category::orderBy('name')->get();
+        $categories = Category::whereNull('parent_id')->orderBy('name')->get();
 
         return view('admin.categories.create', compact('categories'));
     }
@@ -40,7 +42,7 @@ class CategoryController extends Controller
 
     public function edit(Category $category): View
     {
-        $categories = Category::where('id', '!=', $category->id)->orderBy('name')->get();
+        $categories = Category::whereNull('parent_id')->where('id', '!=', $category->id)->orderBy('name')->get();
 
         return view('admin.categories.edit', compact('category', 'categories'));
     }
@@ -50,6 +52,11 @@ class CategoryController extends Controller
         $data = $this->validated($request, $category);
 
         $category->update($data);
+
+        // Products carry this name in their search text, rebuilt on save.
+        if ($category->wasChanged('name')) {
+            $category->products()->each(fn ($product) => $product->save());
+        }
 
         Cache::forget(Category::NAV_CACHE_KEY);
 
@@ -73,10 +80,26 @@ class CategoryController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
+            // One level only: the storefront folds a subcategory into its
+            // parent, and a deeper tree (or a loop) would drop out of sight.
+            'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('parent_id'), Rule::notIn([$category?->id])],
         ]);
 
+        if (! empty($data['parent_id']) && $category?->children()->exists()) {
+            throw ValidationException::withMessages(['parent_id' => 'Danh mục này đang có danh mục con nên không thể nằm trong danh mục khác.']);
+        }
+
         $data['slug'] = Str::slug($data['name']);
+
+        if ($data['slug'] === '') {
+            throw ValidationException::withMessages(['name' => 'Tên cần có ít nhất một chữ cái hoặc chữ số.']);
+        }
+
+        // The slug is the unique key, so two names that slug alike ("iPhone" / "iphone")
+        // are refused here instead of surfacing as a database error.
+        if (Category::where('slug', $data['slug'])->whereKeyNot($category?->getKey())->exists()) {
+            throw ValidationException::withMessages(['name' => 'Đã có danh mục khác trùng tên này.']);
+        }
 
         return $data;
     }

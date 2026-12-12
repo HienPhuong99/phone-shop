@@ -1,16 +1,16 @@
 <x-admin-layout title="Đánh giá - Admin">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Đánh giá</h2>
 
-        <form method="GET" class="flex items-center gap-2">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên sản phẩm" class="text-sm rounded-md border-gray-300">
-            <select name="rating" class="text-sm rounded-md border-gray-300">
+        <form method="GET" class="flex flex-wrap items-center gap-2">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên sản phẩm" aria-label="Tìm theo tên sản phẩm" class="text-sm rounded-md border-gray-300">
+            <select name="rating" aria-label="Lọc theo số sao" class="text-sm rounded-md border-gray-300">
                 <option value="">Tất cả</option>
                 @foreach ([5, 4, 3, 2, 1] as $star)
                     <option value="{{ $star }}" {{ (string) request('rating') === (string) $star ? 'selected' : '' }}>{{ $star }} sao</option>
                 @endforeach
             </select>
-            <select name="status" class="text-sm rounded-md border-gray-300">
+            <select name="status" aria-label="Lọc theo trạng thái" class="text-sm rounded-md border-gray-300">
                 <option value="">Tất cả</option>
                 <option value="visible" {{ request('status') === 'visible' ? 'selected' : '' }}>Đang hiện</option>
                 <option value="hidden" {{ request('status') === 'hidden' ? 'selected' : '' }}>Đã ẩn</option>
@@ -60,7 +60,7 @@
                                 <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Xoá đánh giá này?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-500 hover:underline">Xoá</button>
+                                    <button type="submit" class="text-red-600 hover:underline">Xoá</button>
                                 </form>
                             </div>
                         </td>

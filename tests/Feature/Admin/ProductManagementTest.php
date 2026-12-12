@@ -32,7 +32,7 @@ class ProductManagementTest extends TestCase
 
         Storage::fake('public');
 
-        $this->admin = User::create([
+        $this->admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@test.com',
             'password' => 'password',
@@ -310,5 +310,108 @@ class ProductManagementTest extends TestCase
 
         $response->assertRedirect();
         $this->assertNotNull($this->category->fresh());
+    }
+
+    public function test_deleting_an_image_or_its_product_removes_the_files_from_disk(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $upload = fn () => $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
+            'image' => UploadedFile::fake()->image('gallery.jpg'),
+        ]);
+        $filesOf = fn ($image) => ['products/'.basename($image->url), 'products/'.basename($image->thumb_url)];
+
+        $upload();
+        $image = $product->images()->first();
+        Storage::disk('public')->assertExists($filesOf($image));
+
+        $this->actingAs($this->admin)->delete(route('admin.products.images.destroy', [$product, $image]));
+        Storage::disk('public')->assertMissing($filesOf($image));
+
+        $upload();
+        $image = $product->images()->first();
+        // A seeded photo hosted elsewhere is not ours to delete and must not trip the cleanup.
+        $product->images()->create(['url' => 'https://cdn.example.com/a.jpg', 'thumb_url' => 'https://cdn.example.com/a.jpg', 'sort_order' => 9]);
+
+        $this->actingAs($this->admin)->delete(route('admin.products.destroy', $product))->assertRedirect();
+        Storage::disk('public')->assertMissing($filesOf($image));
+    }
+
+    public function test_a_name_that_slugs_like_an_existing_one_is_refused_not_a_server_error(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.brands.store'), ['name' => 'APPLE'])
+            ->assertSessionHasErrors('name');
+
+        $other = Category::create(['name' => 'Máy tính bảng', 'slug' => 'may-tinh-bang']);
+        $this->actingAs($this->admin)
+            ->put(route('admin.categories.update', $other), ['name' => 'Điện Thoại'])
+            ->assertSessionHasErrors('name');
+
+        // Saving a record under its own name is not a clash.
+        $this->actingAs($this->admin)
+            ->put(route('admin.categories.update', $this->category), ['name' => 'Điện thoại'])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_a_replaced_or_deleted_thumbnail_is_removed_from_disk(): void
+    {
+        $fields = fn (array $extra = []) => array_merge([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'base_price' => 20000000, 'status' => 'active',
+        ], $extra);
+        $filesOf = fn (Product $p) => ['products/'.basename($p->thumbnail), 'products/'.basename($p->thumbnail_thumb)];
+
+        $this->actingAs($this->admin)->post('/admin/products', $fields(['thumbnail' => UploadedFile::fake()->image('a.jpg')]));
+        $product = Product::first();
+        $first = $filesOf($product);
+
+        $this->actingAs($this->admin)->put(route('admin.products.update', $product), $fields(['thumbnail' => UploadedFile::fake()->image('b.jpg')]));
+        Storage::disk('public')->assertMissing($first);
+        $second = $filesOf($product->fresh());
+        Storage::disk('public')->assertExists($second);
+
+        $this->actingAs($this->admin)->delete(route('admin.products.destroy', $product));
+        Storage::disk('public')->assertMissing($second);
+    }
+
+    public function test_prices_and_stock_beyond_what_the_columns_hold_are_refused(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/products', [
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => str_repeat('iPhone ', 40), 'base_price' => 329900000000, 'status' => 'active',
+        ])->assertSessionHasErrors('base_price');
+
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $this->actingAs($this->admin)->post("/admin/products/{$product->slug}/variants", [
+            'color' => 'Đen', 'storage' => '128GB', 'price' => 329900000000, 'sku' => 'SKU-BIG', 'stock_quantity' => 99999999999,
+        ])->assertSessionHasErrors(['price', 'stock_quantity']);
+
+        $this->actingAs($this->admin)->post('/admin/products', [
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => str_repeat('iPhone ', 36), 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $this->assertLessThanOrEqual(255, strlen(Product::latest('id')->first()->slug));
+    }
+
+    public function test_errors_name_fields_in_vietnamese_and_prices_show_without_decimals(): void
+    {
+        $this->actingAs($this->admin)->from('/admin/products/create')->post('/admin/products', ['name' => 'X', 'base_price' => 1, 'status' => 'active'])
+            ->assertSessionHasErrors(['category_id' => 'Trường danh mục không được bỏ trống.']);
+
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 23800000, 'status' => 'active',
+        ]);
+        $product->variants()->create(['color' => 'Đen', 'storage' => '128GB', 'price' => 23800000, 'sku' => 'SKU-DEC', 'stock_quantity' => 1]);
+
+        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))
+            ->assertSee('value="23800000"', false)
+            ->assertDontSee('23800000.00');
     }
 }

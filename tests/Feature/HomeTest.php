@@ -86,4 +86,21 @@ class HomeTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('iPhone Ngừng Bán');
     }
+
+    public function test_browsing_the_storefront_does_not_create_a_cart(): void
+    {
+        $this->get(route('home'))->assertOk();
+        $this->get(route('products.index'))->assertOk();
+
+        $this->assertDatabaseCount('carts', 0);
+    }
+
+    public function test_pages_carry_browser_security_headers(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
 }

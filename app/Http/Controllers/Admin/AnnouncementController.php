@@ -54,10 +54,14 @@ class AnnouncementController extends Controller
             'title' => ['required', 'string', 'max:120'],
             'message' => ['required', 'string', 'max:500'],
             'cta_label' => ['nullable', 'string', 'max:40', 'required_with:cta_url'],
-            'cta_url' => ['nullable', 'string', 'max:255', 'required_with:cta_label'],
+            // A site path or an http(s) URL only — the popup shows on every
+            // page, so a javascript: link here would run on all of them.
+            'cta_url' => ['nullable', 'string', 'max:255', 'required_with:cta_label', 'regex:~^(/(?!/)|https?://)~i'],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'active' => ['sometimes', 'boolean'],
+        ], [
+            'cta_url.regex' => 'Link phải là đường dẫn trong web (bắt đầu bằng /) hoặc địa chỉ http(s)://.',
         ]);
 
         $data['active'] = $request->boolean('active');

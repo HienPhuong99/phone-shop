@@ -10,6 +10,22 @@
                 dismissedId = localStorage.getItem(this.key);
             } catch (e) {}
             this.show = dismissedId !== String({{ $announcement->id }});
+            if (this.show) {
+                this.$nextTick(() => this.$refs.close.focus());
+            }
+        },
+        // aria-modal promises the page behind is out of reach: keep Tab inside.
+        trap(event) {
+            const items = [...this.$el.querySelectorAll('button, a[href]')];
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (! this.$el.contains(document.activeElement) || (! event.shiftKey && document.activeElement === last)) {
+                event.preventDefault();
+                first.focus();
+            } else if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            }
         },
         dismiss() {
             this.show = false;
@@ -22,6 +38,7 @@
     x-cloak
     x-transition.opacity
     @keydown.escape.window="dismiss()"
+    @keydown.tab.window="show && trap($event)"
     class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm [padding-top:calc(env(safe-area-inset-top)+1rem)] [padding-bottom:calc(env(safe-area-inset-bottom)+1rem)]"
     @click="dismiss()"
     role="dialog"
@@ -37,6 +54,7 @@
     >
         <button
             type="button"
+            x-ref="close"
             @click="dismiss()"
             aria-label="Đóng thông báo"
             class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full flex items-center justify-center text-ink-soft hover:bg-paper hover:text-ink transition"

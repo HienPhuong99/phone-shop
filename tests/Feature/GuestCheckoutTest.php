@@ -50,6 +50,106 @@ class GuestCheckoutTest extends TestCase
         $this->withSession(['cart_session_id' => $sessionId]);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    private function shippingDetails(): array
+    {
+        return [
+            'recipient_name' => 'Khách Vãng Lai',
+            'phone' => '0911222333',
+            'address_line' => '45 Nguyễn Trãi',
+            'province' => 'Thành phố Hồ Chí Minh',
+            'payment_method' => 'cod',
+        ];
+    }
+
+    public function test_looking_at_the_cart_or_checkout_stores_no_cart_until_something_is_added(): void
+    {
+        $this->get(route('cart.index'))->assertOk();
+        $this->followingRedirects()->get(route('checkout.index'))
+            ->assertSee('Hãy thêm sản phẩm vào giỏ trước khi thanh toán.')
+            ->assertSeeTextInOrder(['Giỏ hàng của bạn đang trống.']);
+        $this->post(route('cart.coupon.apply'), ['code' => 'KHONGCO']);
+        $this->assertDatabaseCount('carts', 0);
+
+        $this->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 1])->assertSessionHas('status');
+        $this->get(route('cart.index'))->assertSee($this->variant->product->name);
+        $this->assertDatabaseCount('carts', 1);
+        $this->assertDatabaseCount('cart_items', 1);
+    }
+
+    public function test_a_hidden_product_cannot_be_added_to_the_cart(): void
+    {
+        $this->variant->product->update(['status' => 'inactive']);
+
+        $this->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 1])
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('cart_items', 0);
+    }
+
+    public function test_cart_warns_about_items_that_can_no_longer_be_bought(): void
+    {
+        $this->guestAddToCart(2);
+
+        $this->variant->update(['stock_quantity' => 1]);
+        $this->get(route('cart.index'))->assertOk()->assertSee('Chỉ còn 1 sản phẩm');
+
+        $this->variant->update(['stock_quantity' => 0]);
+        $this->get(route('cart.index'))->assertSee('Đã hết hàng');
+
+        $this->variant->product->update(['status' => 'inactive']);
+        $this->get(route('cart.index'))->assertSee('Sản phẩm đã ngừng bán');
+    }
+
+    public function test_checkout_refuses_a_product_hidden_after_it_went_into_the_cart(): void
+    {
+        $this->guestAddToCart();
+        $this->variant->product->update(['status' => 'inactive']);
+
+        $this->from('/thanh-toan')
+            ->post('/thanh-toan', ['payment_method' => 'vnpay'] + $this->shippingDetails())
+            ->assertSessionHasErrors('quantity');
+
+        $this->assertDatabaseCount('orders', 0);
+        // The failed order must not leave its new address behind.
+        $this->assertDatabaseCount('addresses', 0);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+
+        // Back on the form, the customer's choices are still there.
+        $this->variant->product->update(['status' => 'active']);
+        $this->get('/thanh-toan')
+            ->assertOk()
+            ->assertSee("paymentMethod: 'vnpay'", false)
+            ->assertSee("newProvince: 'Thành phố Hồ Chí Minh'", false);
+    }
+
+    public function test_vnpay_is_neither_offered_nor_accepted_until_it_is_configured(): void
+    {
+        config(['vnpay.hash_secret' => null]);
+        $this->guestAddToCart();
+
+        $this->get('/thanh-toan')->assertOk()->assertDontSee('Thanh toán qua VNPay');
+        $this->from('/thanh-toan')
+            ->post('/thanh-toan', ['payment_method' => 'vnpay'] + $this->shippingDetails())
+            ->assertSessionHasErrors('payment_method');
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_typing_in_the_search_box_does_not_use_up_the_checkout_limit(): void
+    {
+        $this->guestAddToCart();
+
+        // Each keystroke asks for suggestions; that budget is separate from checkout's.
+        for ($i = 0; $i < 15; $i++) {
+            $this->get(route('search.suggest', ['q' => 'iph']))->assertOk();
+        }
+
+        $this->post('/thanh-toan', $this->shippingDetails())->assertRedirect();
+        $this->assertSame(1, Order::count());
+    }
+
     public function test_guest_can_complete_a_cod_order_without_an_account(): void
     {
         $this->guestAddToCart();
@@ -103,10 +203,11 @@ class GuestCheckoutTest extends TestCase
 
         $order = Order::first();
 
-        // A guessed URL without the signature query param is rejected.
+        // A guessed URL without the signature query param shows nothing; it
+        // goes to the lookup form, which asks for the phone number.
         $response = $this->get(route('orders.guest-show', ['order' => $order->id]));
 
-        $response->assertForbidden();
+        $response->assertRedirect(route('orders.lookup'));
     }
 
     public function test_guest_order_confirmation_shows_the_order_with_a_valid_signature(): void
@@ -128,6 +229,12 @@ class GuestCheckoutTest extends TestCase
 
         $response->assertOk();
         $response->assertSee($order->order_code);
+
+        // The link checkout hands out lapses after 30 days.
+        $guestUrl = $order->guestUrl();
+        $this->get($guestUrl)->assertOk();
+        $this->travel(31)->days();
+        $this->get($guestUrl)->assertRedirect(route('orders.lookup'));
     }
 
     public function test_a_logged_in_user_still_gets_the_normal_order_confirmation(): void
@@ -148,5 +255,44 @@ class GuestCheckoutTest extends TestCase
 
         $this->assertSame($user->id, $order->user_id);
         $response->assertRedirect(route('orders.show', $order));
+    }
+
+    public function test_old_guest_carts_are_pruned_but_customer_carts_are_kept(): void
+    {
+        $user = User::factory()->create();
+        $old = Cart::create(['session_id' => 'old-guest']);
+        $old->items()->create(['variant_id' => $this->variant->id, 'quantity' => 1]);
+        $recent = Cart::create(['session_id' => 'recent-guest']);
+        $customer = Cart::create(['user_id' => $user->id]);
+        Cart::whereKey([$old->id, $customer->id])->update(['updated_at' => now()->subDays(8)]);
+
+        $this->artisan('model:prune')->assertSuccessful();
+
+        $this->assertModelMissing($old);
+        $this->assertDatabaseCount('cart_items', 0);
+        $this->assertModelExists($recent);
+        $this->assertModelExists($customer);
+    }
+
+    public function test_the_guest_order_page_is_kept_out_of_search_engines(): void
+    {
+        $this->guestAddToCart();
+        $this->post('/thanh-toan', $this->shippingDetails());
+
+        $this->get(Order::first()->guestUrl())->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+    }
+
+    public function test_missing_shipping_fields_are_named_in_plain_vietnamese(): void
+    {
+        $this->guestAddToCart();
+
+        $response = $this->from('/thanh-toan')->post('/thanh-toan', ['payment_method' => 'cod']);
+
+        $response->assertSessionHasErrors([
+            'recipient_name' => 'Vui lòng nhập họ tên người nhận.',
+            'phone' => 'Vui lòng nhập số điện thoại.',
+            'address_line' => 'Vui lòng nhập địa chỉ giao hàng.',
+        ]);
+        $this->assertStringNotContainsString('address id', implode(' ', session('errors')->all()));
     }
 }

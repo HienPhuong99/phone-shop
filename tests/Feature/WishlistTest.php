@@ -88,4 +88,14 @@ class WishlistTest extends TestCase
         $response->assertSee('iPhone Test');
         $response->assertDontSee('iPhone Của Người Khác');
     }
+
+    public function test_a_hidden_product_drops_out_of_the_wishlist(): void
+    {
+        $this->user->wishlists()->create(['product_id' => $this->product->id]);
+        $this->product->update(['status' => 'inactive']);
+
+        $this->actingAs($this->user)->get(route('wishlist.index'))
+            ->assertOk()
+            ->assertDontSee('iPhone Test');
+    }
 }

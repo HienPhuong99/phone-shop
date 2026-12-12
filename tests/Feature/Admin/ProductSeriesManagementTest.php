@@ -22,7 +22,7 @@ class ProductSeriesManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::create([
+        $this->admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@test.com',
             'password' => 'password',
@@ -143,5 +143,59 @@ class ProductSeriesManagementTest extends TestCase
         $response->assertRedirect();
         $response->assertSessionHas('error', 'Không thể xoá dòng sản phẩm vì vẫn còn sản phẩm thuộc dòng này.');
         $this->assertDatabaseHas('product_series', ['id' => $series->id]);
+    }
+
+    public function test_a_name_with_no_letters_or_digits_is_refused(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.brands.store'), ['name' => '???'])->assertSessionHasErrors('name');
+        $this->actingAs($this->admin)->post(route('admin.categories.store'), ['name' => '📱'])->assertSessionHasErrors('name');
+        $this->actingAs($this->admin)->post(route('admin.product-series.store'), ['name' => '—'])->assertSessionHasErrors('name');
+    }
+
+    public function test_renaming_a_category_or_series_updates_product_search(): void
+    {
+        $category = Category::create(['name' => 'Điện thoại', 'slug' => 'dien-thoai']);
+        $series = ProductSeries::create(['name' => 'iPhone 15 Series', 'slug' => 'iphone-15-series']);
+        Product::create([
+            'category_id' => $category->id, 'brand_id' => Brand::create(['name' => 'Apple', 'slug' => 'apple'])->id,
+            'series_id' => $series->id, 'name' => 'Máy A', 'slug' => 'may-a', 'base_price' => 1, 'status' => 'active',
+        ]);
+
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $category), ['name' => 'Smartphone']);
+        $this->actingAs($this->admin)->put(route('admin.product-series.update', $series), ['name' => 'Dòng Mới']);
+
+        $this->assertSame(1, Product::search('smartphone')->count());
+        $this->assertSame(1, Product::search('dong moi')->count());
+        $this->assertSame(0, Product::search('dien thoai')->count());
+    }
+
+    public function test_products_in_a_subcategory_show_under_the_parent_category(): void
+    {
+        $parent = Category::create(['name' => 'Máy cũ', 'slug' => 'may-cu']);
+        $child = Category::create(['name' => 'iPhone cũ', 'slug' => 'iphone-cu', 'parent_id' => $parent->id]);
+        Product::create([
+            'category_id' => $child->id, 'brand_id' => Brand::create(['name' => 'Apple', 'slug' => 'apple'])->id,
+            'series_id' => ProductSeries::create(['name' => 'iPhone 13 Series', 'slug' => 'iphone-13-series'])->id,
+            'name' => 'iPhone 13 Cũ', 'slug' => 'iphone-13-cu', 'base_price' => 1, 'status' => 'active',
+        ]);
+
+        $this->get('/san-pham')->assertSee('value="may-cu"', false);
+        $this->get('/san-pham?category=may-cu')->assertSee('iPhone 13 Cũ');
+    }
+
+    public function test_a_category_cannot_be_its_own_parent_or_nest_two_levels_deep(): void
+    {
+        $top = Category::create(['name' => 'Máy cũ', 'slug' => 'may-cu']);
+        $child = Category::create(['name' => 'iPhone cũ', 'slug' => 'iphone-cu', 'parent_id' => $top->id]);
+
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $top), ['name' => 'Máy cũ', 'parent_id' => $top->id])
+            ->assertSessionHasErrors('parent_id');
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $top), ['name' => 'Máy cũ', 'parent_id' => $child->id])
+            ->assertSessionHasErrors('parent_id');
+        $this->actingAs($this->admin)->post(route('admin.categories.store'), ['name' => 'Cấp ba', 'parent_id' => $child->id])
+            ->assertSessionHasErrors('parent_id');
+        $other = Category::create(['name' => 'Phụ kiện', 'slug' => 'phu-kien']);
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $top), ['name' => 'Máy cũ', 'parent_id' => $other->id])
+            ->assertSessionHasErrors('parent_id');
     }
 }

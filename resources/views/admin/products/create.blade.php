@@ -47,7 +47,7 @@
             <div>
                 <x-input-label for="compare_at_price" value="Giá trước khi giảm (không bắt buộc)" />
                 <x-text-input id="compare_at_price" name="compare_at_price" type="number" step="1000" class="block mt-1 w-full" :value="old('compare_at_price')" />
-                <p class="text-xs text-gray-500 mt-1">Để trống nếu không chạy khuyến mãi. Chỉ hiện badge giảm giá khi lớn hơn Giá gốc.</p>
+                <p class="text-xs text-gray-600 mt-1">Để trống nếu không chạy khuyến mãi. Chỉ hiện badge giảm giá khi lớn hơn Giá gốc.</p>
             </div>
         </div>
 
@@ -66,7 +66,7 @@
 
         <div>
             <x-input-label for="specifications" value="Thông số kỹ thuật" />
-            <p class="text-xs text-gray-500 mt-1">Mỗi dòng một thông số, theo định dạng "Tên: Giá trị" (ví dụ: Màn hình: 6.1 inch OLED).</p>
+            <p class="text-xs text-gray-600 mt-1">Mỗi dòng một thông số, theo định dạng "Tên: Giá trị" (ví dụ: Màn hình: 6.1 inch OLED).</p>
             <textarea id="specifications" name="specifications" rows="6" class="block mt-1 w-full rounded-md border-gray-300 font-mono text-sm">{{ old('specifications') }}</textarea>
         </div>
 
@@ -84,7 +84,7 @@
             <div class="mt-3">
                 <x-input-label for="featured_tagline" value="Slogan / giới thiệu ngắn (hiển thị trên trang chủ)" />
                 <x-text-input id="featured_tagline" name="featured_tagline" class="block mt-1 w-full" :value="old('featured_tagline')" maxlength="160" />
-                <p class="text-xs text-gray-500 mt-1">Ví dụ: "Camera vượt trội, hiệu năng đỉnh cao." Tối đa 160 ký tự.</p>
+                <p class="text-xs text-gray-600 mt-1">Ví dụ: "Camera vượt trội, hiệu năng đỉnh cao." Tối đa 160 ký tự.</p>
             </div>
         </div>
 

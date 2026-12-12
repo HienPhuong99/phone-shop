@@ -173,4 +173,12 @@ class CompareTest extends TestCase
         $response->assertOk();
         $response->assertSee('Chọn ít nhất 2 sản phẩm'); // only 1 active product resolved
     }
+
+    public function test_the_floating_compare_bar_is_not_shown_on_the_compare_page_itself(): void
+    {
+        $product = $this->makeProduct();
+
+        $this->get(route('compare.show', ['slugs' => $product->slug]))->assertDontSee('$store.compare.slugsQuery', false);
+        $this->get(route('products.index'))->assertSee('$store.compare.slugsQuery', false);
+    }
 }
