@@ -265,4 +265,23 @@ class VnpayIpnTest extends TestCase
         $this->assertSame(5, $this->variant->fresh()->stock_quantity);
         $this->assertSame([1], Cart::firstWhere('user_id', $buyer->id)->items()->pluck('quantity')->all());
     }
+
+    public function test_the_cart_is_restored_even_when_the_failure_ipn_closed_the_order_first(): void
+    {
+        $buyer = $this->order->user;
+        $params = $this->signedIpnParams(['vnp_ResponseCode' => '51', 'vnp_TransactionStatus' => '02']);
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
+        $this->assertSame(Order::STATUS_CANCELLED, $this->order->fresh()->status);
+
+        $this->actingAs($buyer)->get('/vnpay/return?'.http_build_query($params))
+            ->assertSee('sản phẩm đã quay lại giỏ hàng');
+        $this->assertSame([1], Cart::firstWhere('user_id', $buyer->id)->items()->pluck('quantity')->all());
+
+        // The customer removes it, then reloads the result page: it stays removed.
+        Cart::firstWhere('user_id', $buyer->id)->items()->delete();
+        $this->actingAs($buyer)->get('/vnpay/return?'.http_build_query($params))->assertDontSee('sản phẩm đã quay lại giỏ hàng');
+        $this->assertSame(0, Cart::firstWhere('user_id', $buyer->id)->items()->count());
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+    }
 }

@@ -54,11 +54,23 @@ class VnpayController extends Controller
         // under the same order code. Close the order now (as a failed IPN
         // would) instead of holding its stock for the 30-minute expiry, and
         // put the phones back in the cart so the customer can order again.
+        // VNPay's failure IPN often arrives first and has already closed the
+        // order, so restore for an order closed by a failed payment too, once
+        // per browser (a reload must not refill what was removed since).
         $restored = false;
 
-        if ($isValid && ! $success && $order && $this->cancelUnpaid($order)) {
-            $this->cartService->restoreFromOrder($request, $order);
-            $restored = true;
+        if ($isValid && ! $success && $order) {
+            $closedNow = $this->cancelUnpaid($order);
+            $order->refresh();
+            $closedByFailure = $order->status === Order::STATUS_CANCELLED
+                && $order->payment?->status === Payment::STATUS_FAILED;
+            $onceKey = 'vnpay_cart_restored.'.$order->order_code;
+
+            if (($closedNow || $closedByFailure) && ! $request->session()->has($onceKey)) {
+                $this->cartService->restoreFromOrder($request, $order);
+                $request->session()->put($onceKey, true);
+                $restored = true;
+            }
         }
 
         // A guest order has no account to view "my orders" on — sign a
