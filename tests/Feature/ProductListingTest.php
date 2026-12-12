@@ -11,6 +11,7 @@ use App\Models\ProductSeries;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class ProductListingTest extends TestCase
@@ -305,5 +306,23 @@ class ProductListingTest extends TestCase
         $this->get(route('products.index'))
             ->assertSee('id="filter-toggle" class="peer sr-only lg:hidden"', false)
             ->assertDontSee('id="filter-toggle" class="peer hidden"', false);
+    }
+
+    public function test_server_errors_and_maintenance_use_the_shop_error_page(): void
+    {
+        config(['app.debug' => false]);
+        Route::get('/_test-loi', fn () => throw new \RuntimeException('boom'));
+        Route::get('/_test-bao-tri', fn () => abort(503));
+
+        $this->get('/_test-loi')
+            ->assertStatus(500)
+            ->assertSee('<html lang="vi">', false)
+            ->assertSee('Cửa hàng đang gặp sự cố')
+            ->assertSee('href="'.url('/san-pham').'"', false);
+
+        $this->get('/_test-bao-tri')
+            ->assertStatus(503)
+            ->assertSee('<html lang="vi">', false)
+            ->assertSee('Cửa hàng đang bảo trì');
     }
 }
