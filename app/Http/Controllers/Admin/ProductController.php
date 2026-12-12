@@ -138,7 +138,7 @@ class ProductController extends Controller
             'base_price' => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999', 'gt:base_price'],
             'status' => ['required', 'in:active,inactive'],
-            'thumbnail' => ['nullable', 'image', 'max:4096'],
+            'thumbnail' => ['nullable', ...ImageUploadService::RULE],
             'is_featured' => ['sometimes', 'boolean'],
             'featured_tagline' => ['nullable', 'string', 'max:160'],
         ]);

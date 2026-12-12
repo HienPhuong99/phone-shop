@@ -414,4 +414,47 @@ class ProductManagementTest extends TestCase
             ->assertSee('value="23800000"', false)
             ->assertDontSee('23800000.00');
     }
+
+    public function test_a_phone_photo_taken_upright_is_stored_upright(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+
+        // A 40x20 JPEG with EXIF Orientation 6: the phone was held upright, so it shows as 20x40.
+        $gd = imagecreatetruecolor(40, 20);
+        ob_start();
+        imagejpeg($gd);
+        $jpeg = ob_get_clean();
+        $tiff = "MM\x00\x2A\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00\x06\x00\x00\x00\x00\x00\x00";
+        $app1 = "\xFF\xE1".pack('n', 2 + 6 + strlen($tiff))."Exif\x00\x00".$tiff;
+        $path = tempnam(sys_get_temp_dir(), 'exif');
+        file_put_contents($path, substr($jpeg, 0, 2).$app1.substr($jpeg, 2));
+
+        $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
+            'image' => new UploadedFile($path, 'portrait.jpg', 'image/jpeg', null, true),
+        ])->assertSessionHasNoErrors();
+
+        [$width, $height] = getimagesizefromstring(Storage::disk('public')->get('products/'.basename($product->images()->first()->url)));
+        $this->assertSame([20, 40], [$width, $height]);
+    }
+
+    public function test_iphone_heic_photos_and_huge_images_are_refused_with_a_clear_message(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+
+        $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
+            'image' => UploadedFile::fake()->create('IMG_0001.heic', 100, 'image/heic'),
+        ])->assertSessionHasErrors(['image' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.']);
+
+        $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
+            'image' => UploadedFile::fake()->image('huge.png', 7000, 10),
+        ])->assertSessionHasErrors(['image' => 'Ảnh quá lớn: mỗi cạnh tối đa 6000 điểm ảnh.']);
+
+        $this->assertSame(0, $product->images()->count());
+    }
 }

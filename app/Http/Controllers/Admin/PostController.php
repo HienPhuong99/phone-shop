@@ -121,7 +121,7 @@ class PostController extends Controller
             'faqs.*.answer' => ['nullable', 'string', 'max:600', 'required_with:faqs.*.question'],
             'status' => ['required', 'in:draft,published'],
             'published_at' => ['nullable', 'date'],
-            'thumbnail' => ['nullable', 'image', 'max:4096'],
+            'thumbnail' => ['nullable', ...ImageUploadService::RULE],
         ]);
 
         unset($data['thumbnail']);

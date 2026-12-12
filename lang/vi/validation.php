@@ -159,6 +159,8 @@ return [
     'url' => 'Trường :attribute không giống với định dạng một URL.',
     'uuid' => 'Trường :attribute phải là một chuỗi UUID hợp lệ.',
     'custom' => [
+        'image' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn: mỗi cạnh tối đa 6000 điểm ảnh.'],
+        'thumbnail' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn: mỗi cạnh tối đa 6000 điểm ảnh.'],
         'phone' => [
             'regex' => 'Số điện thoại không hợp lệ, ví dụ 0912 345 678.',
         ],

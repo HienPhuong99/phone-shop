@@ -16,7 +16,7 @@ class ProductImageController extends Controller
     public function store(Request $request, Product $product): RedirectResponse
     {
         $request->validate([
-            'image' => ['required', 'image', 'max:4096'],
+            'image' => ['required', ...ImageUploadService::RULE],
         ]);
 
         $image = $this->imageUploadService->store($request->file('image'), 'products');

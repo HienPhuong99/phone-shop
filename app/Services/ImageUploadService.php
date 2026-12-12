@@ -15,6 +15,16 @@ class ImageUploadService
 
     private const WEBP_QUALITY = 80;
 
+    /**
+     * Validation for every image upload. Only formats GD re-encodes (which also
+     * drops EXIF, GPS included): Laravel's 'image' alone lets HEIC/AVIF/BMP
+     * through, stored as-is and broken in most browsers. The pixel cap keeps a
+     * small but huge-dimension file from exhausting memory while decoding.
+     *
+     * @var list<string>
+     */
+    public const RULE = ['image', 'mimes:jpg,jpeg,png,webp,gif', 'dimensions:max_width=6000,max_height=6000', 'max:4096'];
+
     /** @var list<string> */
     private const OPTIMIZABLE_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
@@ -35,6 +45,10 @@ class ImageUploadService
         }
 
         $source = $this->readSource($file);
+
+        if ($file->getMimeType() === 'image/jpeg') {
+            $source = $this->applyOrientation($source, $this->jpegOrientation($file->getRealPath()));
+        }
         $sourceWidth = imagesx($source);
         $sourceHeight = imagesy($source);
 
@@ -90,6 +104,62 @@ class ImageUploadService
             'image/gif' => imagecreatefromgif($file->getRealPath()),
             default => imagecreatefromjpeg($file->getRealPath()),
         };
+    }
+
+    /**
+     * Phones save photos sideways plus an EXIF tag saying how to turn them;
+     * re-encoding drops the tag, so the turn has to be applied here.
+     */
+    private function applyOrientation(GdImage $image, int $orientation): GdImage
+    {
+        if (in_array($orientation, [2, 5, 7], true)) {
+            imageflip($image, $orientation === 5 ? IMG_FLIP_VERTICAL : IMG_FLIP_HORIZONTAL);
+        }
+
+        if ($orientation === 4) {
+            imageflip($image, IMG_FLIP_VERTICAL);
+        }
+
+        $angle = match ($orientation) {
+            3 => 180,
+            5, 6, 7 => -90,
+            8 => 90,
+            default => 0,
+        };
+
+        return $angle === 0 ? $image : imagerotate($image, $angle, 0);
+    }
+
+    /**
+     * The EXIF Orientation tag (1 = upright). Reads it directly when the exif
+     * extension is missing, as it is on some PHP builds.
+     */
+    private function jpegOrientation(string $path): int
+    {
+        if (function_exists('exif_read_data')) {
+            return (int) (@exif_read_data($path)['Orientation'] ?? 1);
+        }
+
+        $head = (string) file_get_contents($path, false, null, 0, 65536);
+        $start = strpos($head, "Exif\0\0");
+
+        if ($start === false) {
+            return 1;
+        }
+
+        $tiff = substr($head, $start + 6);
+        $little = str_starts_with($tiff, 'II');
+        $u16 = fn (int $at) => strlen($tiff) >= $at + 2 ? unpack($little ? 'v' : 'n', $tiff, $at)[1] : 0;
+        $u32 = fn (int $at) => strlen($tiff) >= $at + 4 ? unpack($little ? 'V' : 'N', $tiff, $at)[1] : 0;
+        $ifd = $u32(4);
+
+        for ($i = 0, $count = $u16($ifd); $i < $count; $i++) {
+            if ($u16($ifd + 2 + $i * 12) === 0x0112) {
+                return $u16($ifd + 2 + $i * 12 + 8);
+            }
+        }
+
+        return 1;
     }
 
     /**
