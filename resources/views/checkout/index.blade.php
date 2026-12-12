@@ -41,6 +41,7 @@
 
         <form method="POST" action="{{ route('checkout.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-8" x-data="{ sending: false }" @submit="if (sending) { $event.preventDefault() } else { sending = true }">
             @csrf
+            <input type="hidden" name="cart_fingerprint" value="{{ $cartFingerprint }}">
 
             <div class="lg:col-span-2 space-y-6">
                 <section class="border border-line rounded-2xl bg-white shadow-sm p-5">

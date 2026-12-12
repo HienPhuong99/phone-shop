@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Address;
 use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -14,6 +15,7 @@ use App\Services\ShippingService;
 use App\Services\VnpayService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -57,8 +59,9 @@ class CheckoutController extends Controller
         $shippingFees = collect($provinces)->mapWithKeys(fn ($p) => [$p => $this->shipping->feeFor($p)]);
 
         $vnpayEnabled = $this->vnpay->isEnabled();
+        $cartFingerprint = $this->fingerprint($cart->items, fn ($item) => $item->variant->price);
 
-        return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'shippingFees', 'vnpayEnabled'));
+        return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'shippingFees', 'vnpayEnabled', 'cartFingerprint'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -70,6 +73,7 @@ class CheckoutController extends Controller
             'address_line' => ['required_without:address_id', 'nullable', 'string', 'max:255'],
             'province' => ['required_without:address_id', 'nullable', Rule::in(ShippingService::PROVINCES)],
             'payment_method' => ['required', Rule::in($this->vnpay->isEnabled() ? ['cod', 'vnpay'] : ['cod'])],
+            'cart_fingerprint' => ['nullable', 'string', 'max:64'],
         ], [
             // The default reads "... khi một trong address id không có giá trị".
             'recipient_name.required_without' => 'Vui lòng nhập họ tên người nhận.',
@@ -128,6 +132,17 @@ class CheckoutController extends Controller
                     ->lockForUpdate()
                     ->get()
                     ->keyBy('id');
+
+                // A price changed or a line vanished (variant deleted, cart_item
+                // cascaded away) since the page showed the total: the customer
+                // must see the new one first, as with a coupon that stopped
+                // working. Pages rendered before this field existed send none.
+                if (filled($data['cart_fingerprint'] ?? null)
+                    && ! hash_equals($data['cart_fingerprint'], $this->fingerprint($items, fn ($item) => $variants->get($item->variant_id)?->price))) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'Giá hoặc giỏ hàng vừa thay đổi. Vui lòng xem lại tổng tiền rồi đặt hàng.',
+                    ]);
+                }
 
                 foreach ($items as $item) {
                     $variant = $variants->get($item->variant_id);
@@ -239,6 +254,19 @@ class CheckoutController extends Controller
         $signedUrl = $order->guestUrl();
 
         return redirect($signedUrl)->with('order_placed', true);
+    }
+
+    /**
+     * What the customer was shown: each line's variant, quantity and price.
+     *
+     * @param  Collection<int, CartItem>  $items
+     */
+    private function fingerprint(Collection $items, callable $priceOf): string
+    {
+        return hash('sha256', $items
+            ->map(fn ($item) => $item->variant_id.':'.$item->quantity.':'.number_format((float) $priceOf($item), 2, '.', ''))
+            ->sort()
+            ->implode('|'));
     }
 
     private function generateOrderCode(): string

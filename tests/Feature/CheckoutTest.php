@@ -220,4 +220,45 @@ class CheckoutTest extends TestCase
         $this->assertSame([$first->id], Cart::where('user_id', $this->user->id)->pluck('id')->all());
         $this->assertSame([3], $first->items()->pluck('quantity')->all());
     }
+
+    private function fingerprintFromCheckoutPage(): string
+    {
+        preg_match('/name="cart_fingerprint" value="([^"]+)"/', $this->actingAs($this->user)->get('/thanh-toan')->getContent(), $m);
+
+        return $m[1];
+    }
+
+    public function test_a_price_raised_after_the_checkout_page_loaded_stops_the_order(): void
+    {
+        $this->addToCart(1);
+        $fingerprint = $this->fingerprintFromCheckoutPage();
+
+        $this->variant->update(['price' => 25000000]);
+
+        $this->actingAs($this->user)->from('/thanh-toan')->post('/thanh-toan', [
+            'recipient_name' => 'Buyer', 'phone' => '0900000000', 'address_line' => '123 Test Street',
+            'province' => 'Thành phố Hà Nội', 'payment_method' => 'cod', 'cart_fingerprint' => $fingerprint,
+        ])->assertRedirect('/thanh-toan')->assertSessionHasErrors('cart');
+
+        $this->assertSame(0, Order::count());
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+    }
+
+    public function test_a_line_removed_after_the_checkout_page_loaded_stops_the_order(): void
+    {
+        $cart = $this->addToCart(1);
+        $other = $this->variant->replicate()->fill(['color' => 'Trắng', 'sku' => 'SKU-TEST-0002']);
+        $other->save();
+        $cart->items()->create(['variant_id' => $other->id, 'quantity' => 1]);
+        $fingerprint = $this->fingerprintFromCheckoutPage();
+
+        $other->delete(); // the admin deletes it; its cart line cascades away
+
+        $this->actingAs($this->user)->from('/thanh-toan')->post('/thanh-toan', [
+            'recipient_name' => 'Buyer', 'phone' => '0900000000', 'address_line' => '123 Test Street',
+            'province' => 'Thành phố Hà Nội', 'payment_method' => 'cod', 'cart_fingerprint' => $fingerprint,
+        ])->assertSessionHasErrors('cart');
+
+        $this->assertSame(0, Order::count());
+    }
 }
