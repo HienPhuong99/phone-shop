@@ -171,7 +171,7 @@ class CheckoutTest extends TestCase
             'payment_method' => 'cod',
         ]);
 
-        $response->assertRedirect(route('orders.index'));
+        $response->assertRedirect(route('cart.index')); // no earlier order of this customer to point to
         $this->assertSame(0, Order::count());
         $this->assertSame(5, $this->variant->fresh()->stock_quantity);
         $this->assertSame(0, $this->user->addresses()->count());
@@ -274,5 +274,28 @@ class CheckoutTest extends TestCase
 
         $this->assertSame([5], Cart::firstWhere('user_id', $this->user->id)->items()->pluck('quantity')->all());
         $this->assertNull(Cart::find($guest->id));
+    }
+
+    public function test_the_second_of_a_double_submit_lands_on_the_order_the_first_one_placed(): void
+    {
+        $data = [
+            'recipient_name' => 'Buyer', 'phone' => '0900000000', 'address_line' => '123 Test Street',
+            'province' => 'Thành phố Hà Nội', 'payment_method' => 'cod',
+        ];
+
+        $this->addToCart(1);
+        $this->actingAs($this->user)->post('/thanh-toan', $data);
+        $first = Order::sole();
+
+        // The second submit arrives after the first emptied the cart.
+        $this->actingAs($this->user)->post('/thanh-toan', $data)
+            ->assertRedirect(route('orders.show', $first));
+        $this->assertSame(1, Order::count());
+
+        // A VNPay order still unpaid: the second submit goes on to paying it.
+        $first->update(['payment_method' => 'vnpay']);
+        $this->actingAs($this->user)->post('/thanh-toan', array_merge($data, ['payment_method' => 'vnpay']))
+            ->assertRedirectContains('vnp_TxnRef='.$first->order_code);
+        $this->assertSame(1, Order::count());
     }
 }

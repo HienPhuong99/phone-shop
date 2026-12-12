@@ -90,7 +90,8 @@ class CheckoutController extends Controller
         $cart->load('items.variant');
 
         if ($cart->items->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
+            return $this->alreadyOrdered($request)
+                ?? redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
 
         if (! empty($data['address_id'])) {
@@ -229,10 +230,8 @@ class CheckoutController extends Controller
         }
 
         if (! $order) {
-            // The same cart was ordered a moment ago by an earlier submit.
-            return $user
-                ? redirect()->route('orders.index')->with('status', 'Đơn hàng của bạn đã được đặt, không tạo thêm đơn trùng.')
-                : redirect()->route('cart.index')->with('status', 'Đơn hàng của bạn đã được đặt. Hãy dùng link trong trang xác nhận hoặc tra cứu đơn để xem lại.');
+            return $this->alreadyOrdered($request)
+                ?? redirect()->route('cart.index')->with('status', 'Đơn hàng của bạn đã được đặt. Hãy dùng link trong trang xác nhận hoặc tra cứu đơn để xem lại.');
         }
 
         $this->cartService->removeCoupon($request);
@@ -258,6 +257,28 @@ class CheckoutController extends Controller
         $signedUrl = $order->guestUrl();
 
         return redirect($signedUrl)->with('order_placed', true);
+    }
+
+    /**
+     * A second submit of a cart an earlier submit just turned into an order
+     * (double click, browser retry): the browser shows this last response, so
+     * send the customer on to that order, or to paying it if it is a VNPay
+     * order still unpaid. A guest's earlier order cannot be told apart.
+     */
+    private function alreadyOrdered(Request $request): ?RedirectResponse
+    {
+        $earlier = $request->user()?->orders()->where('created_at', '>=', now()->subMinutes(2))->latest('id')->first();
+
+        if (! $earlier) {
+            return null;
+        }
+
+        if ($earlier->payment_method === 'vnpay' && $earlier->status === Order::STATUS_PENDING
+            && $earlier->payment?->status !== Payment::STATUS_SUCCESS) {
+            return redirect()->away($this->vnpay->buildPaymentUrl($earlier, $request->ip()));
+        }
+
+        return redirect()->route('orders.show', $earlier)->with('order_placed', true);
     }
 
     /**
