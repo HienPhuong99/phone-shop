@@ -66,6 +66,7 @@ Trong service web → tab **Settings → Networking → Generate Domain**. Railw
 - Truy cập domain, xác nhận trang chủ load được sản phẩm (nghĩa là đã kết nối MySQL và migrate/seed thành công).
 - Thử đăng ký tài khoản, thêm giỏ hàng, đặt hàng COD.
 - Đăng nhập `admin@phoneshop.test` bằng mật khẩu đã đặt ở `ADMIN_PASSWORD` để vào `/admin`. Nếu chưa đặt, `db:seed` in ra một mật khẩu ngẫu nhiên đúng một lần.
+- IP khách: app lấy IP thật từ header `X-Real-IP` mà edge của Railway ghi (middleware `UseRailwayClientIp`), để giới hạn đăng nhập/thanh toán tính riêng từng khách. Kiểm tra: đăng nhập sai 5 lần từ điện thoại dùng 4G, rồi đăng nhập từ máy khác (Wi-Fi khác) vẫn phải vào được.
 
 ## 7. (Khuyến nghị) Thêm Redis cho cache/session/queue
 

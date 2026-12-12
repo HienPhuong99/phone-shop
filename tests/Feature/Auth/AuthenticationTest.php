@@ -60,4 +60,27 @@ class AuthenticationTest extends TestCase
 
         $this->get('/login')->assertOk();
     }
+
+    public function test_behind_railway_each_visitor_is_throttled_by_their_own_ip(): void
+    {
+        $user = User::factory()->create();
+        // What Railway's edge sends: the client first, then its own hop.
+        $viaEdge = fn (string $client) => $this
+            ->withServerVariables(['REMOTE_ADDR' => '100.64.0.2'])
+            ->withHeaders([
+                'X-Railway-Edge' => 'sin1',
+                'X-Real-IP' => $client,
+                'X-Forwarded-For' => "{$client}, 152.233.68.98",
+            ]);
+
+        // An attacker burns the login attempts for the victim's email...
+        for ($i = 0; $i < 5; $i++) {
+            $viaEdge('203.0.113.66')->post('/login', ['email' => $user->email, 'password' => 'wrong-password']);
+        }
+
+        // ...which must not lock out the victim behind the same edge hop.
+        $viaEdge('198.51.100.80')->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticatedAs($user);
+    }
 }
