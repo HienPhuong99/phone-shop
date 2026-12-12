@@ -44,6 +44,14 @@ class ImageUploadService
             return new ImageVariant($url, $url);
         }
 
+        // A 6000x6000 photo needs ~150 MB decoded; PHP's default is 128 MB.
+        // Only ever raise the limit, never lower one set higher (or -1).
+        $limit = ini_get('memory_limit');
+
+        if ($limit !== '-1' && ini_parse_quantity($limit) < 512 * 1024 * 1024) {
+            ini_set('memory_limit', '512M');
+        }
+
         $source = $this->readSource($file);
 
         if ($file->getMimeType() === 'image/jpeg') {
