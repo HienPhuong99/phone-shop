@@ -21,7 +21,7 @@ class AuthenticatedSessionController extends Controller
         // login. Only a path on this site is taken, never another host.
         $back = $request->query('redirect');
 
-        if (is_string($back) && str_starts_with($back, '/') && ! str_starts_with($back, '//') && ! str_contains($back, '\\')) {
+        if (is_string($back) && preg_match('#^/(?![/\\\\])[^\x00-\x20\x7F\\\\]*\z#', $back)) {
             $request->session()->put('url.intended', url($back));
         }
 

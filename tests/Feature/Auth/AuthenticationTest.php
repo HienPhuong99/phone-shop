@@ -100,7 +100,7 @@ class AuthenticationTest extends TestCase
             ->assertRedirect(url('/thanh-toan'));
         $this->post('/logout');
 
-        foreach (['//evil.test/x', 'https://evil.test/x', '/\\evil.test'] as $outside) {
+        foreach (['//evil.test/x', 'https://evil.test/x', '/\\evil.test', "/gio-hang\nx", "/a\r\nSet-Cookie: x=1"] as $outside) {
             $this->get('/login?redirect='.urlencode($outside))->assertOk();
             $this->post('/login', ['email' => $user->email, 'password' => 'password'])
                 ->assertRedirect(route('dashboard', absolute: false));
