@@ -60,7 +60,7 @@
             <div class="p-4 text-sm">
                 <p class="font-medium text-gray-900">{{ $review->product->name }} &middot; {{ $review->rating }}/5
                     @if ($review->is_hidden)
-                        <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-500">Đã ẩn</span>
+                        <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600">Đã ẩn</span>
                     @endif
                 </p>
                 @if ($review->content)

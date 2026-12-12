@@ -21,9 +21,10 @@
             class="bg-white border border-line rounded-2xl shadow-sm p-6"
         >
             <div>
-                <label class="text-sm font-semibold text-ink mb-2 block">Giá sản phẩm</label>
+                <label for="installment-price" class="text-sm font-semibold text-ink mb-2 block">Giá sản phẩm</label>
                 <div class="relative">
                     <input
+                        id="installment-price"
                         type="number"
                         inputmode="numeric"
                         x-model.number="price"

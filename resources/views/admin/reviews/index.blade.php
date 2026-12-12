@@ -46,7 +46,7 @@
                         <td class="px-4 py-3 whitespace-pre-line">{{ $review->content ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $review->created_at->format('d/m/Y H:i') }}</td>
                         <td class="px-4 py-3">
-                            <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $review->is_hidden ? 'bg-gray-100 text-gray-500' : 'bg-emerald-100 text-emerald-700' }}">
+                            <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $review->is_hidden ? 'bg-gray-100 text-gray-600' : 'bg-emerald-100 text-emerald-700' }}">
                                 {{ $review->is_hidden ? 'Đã ẩn' : 'Đang hiện' }}
                             </span>
                         </td>

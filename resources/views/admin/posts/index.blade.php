@@ -31,7 +31,7 @@
                 $statusColor = match ($post->status_label) {
                     'Đang hiện' => 'bg-emerald-100 text-emerald-700',
                     'Lên lịch' => 'bg-amber-100 text-amber-700',
-                    default => 'bg-gray-100 text-gray-500',
+                    default => 'bg-gray-100 text-gray-600',
                 };
             @endphp
             <div class="flex items-center justify-between p-4 gap-4">

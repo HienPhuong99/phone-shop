@@ -113,4 +113,13 @@ class AccountPagesTest extends TestCase
 
         $this->post(route('password.email'), ['email' => 'nguoi7@test.com'])->assertStatus(429);
     }
+
+    public function test_calculator_fields_are_labelled(): void
+    {
+        $this->get(route('pages.trade-in'))
+            ->assertSee('<label for="tradein-product"', false)->assertSee('id="tradein-product"', false)
+            ->assertSee('name="tradein-condition"', false);
+        $this->get(route('pages.installment'))
+            ->assertSee('<label for="installment-price"', false)->assertSee('id="installment-price"', false);
+    }
 }

@@ -83,4 +83,11 @@ class AuthenticationTest extends TestCase
             ->assertRedirect(route('dashboard', absolute: false));
         $this->assertAuthenticatedAs($user);
     }
+
+    public function test_each_sign_in_page_has_its_own_title(): void
+    {
+        $this->get('/login')->assertSee('<title>Đăng nhập — ', false);
+        $this->get('/register')->assertSee('<title>Đăng ký — ', false);
+        $this->get('/forgot-password')->assertSee('<title>Quên mật khẩu — ', false);
+    }
 }

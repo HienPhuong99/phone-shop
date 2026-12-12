@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Đặt lại mật khẩu">
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 

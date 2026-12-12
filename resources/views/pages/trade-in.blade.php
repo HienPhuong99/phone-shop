@@ -35,8 +35,8 @@
             class="bg-white border border-line rounded-2xl shadow-sm p-6"
         >
             <div>
-                <label class="text-sm font-semibold text-ink mb-2 block">Máy bạn đang dùng</label>
-                <select x-model.number="productId" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                <label for="tradein-product" class="text-sm font-semibold text-ink mb-2 block">Máy bạn đang dùng</label>
+                <select id="tradein-product" x-model.number="productId" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
                     <template x-for="p in products" :key="p.id">
                         <option :value="p.id" x-text="p.name"></option>
                     </template>
@@ -44,18 +44,17 @@
             </div>
 
             <div class="mt-5">
-                <label class="text-sm font-semibold text-ink mb-2 block">Tình trạng máy</label>
-                <div class="space-y-2">
+                <p id="tradein-condition-label" class="text-sm font-semibold text-ink mb-2 block">Tình trạng máy</p>
+                <div class="space-y-2" role="radiogroup" aria-labelledby="tradein-condition-label">
                     <template x-for="key in ['like_new', 'good', 'fair']" :key="key">
                         <label
-                            @click="condition = key"
                             :class="condition === key ? 'border-brand ring-1 ring-brand bg-brand/5' : 'border-line'"
                             class="flex items-start gap-3 p-3 rounded-xl border-[1.5px] cursor-pointer transition"
                         >
-                            <input type="radio" :checked="condition === key" class="mt-1 text-brand focus:ring-brand" readonly>
+                            <input type="radio" name="tradein-condition" :value="key" x-model="condition" class="mt-1 text-brand focus:ring-brand">
                             <span>
                                 <span class="block text-sm font-semibold text-ink" x-text="conditions[key].label"></span>
-                                <span class="block text-xs text-ink-soft" x-text="conditions[key].desc"></span>
+                                <span class="block text-xs text-slate-600" x-text="conditions[key].desc"></span>
                             </span>
                         </label>
                     </template>

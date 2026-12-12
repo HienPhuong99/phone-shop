@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, follow">
 
-        <title>{{ config('app.name', 'phuonghihi') }}</title>
+        <title>{{ $title ? $title.' — ' : '' }}{{ config('app.name', 'phuonghihi') }}</title>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
