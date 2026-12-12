@@ -53,11 +53,19 @@ class CartService
 
         $userCart = Cart::createOrFirst(['user_id' => $user->id]);
 
-        foreach ($guestCart->items as $guestItem) {
+        $trimmed = false;
+
+        foreach ($guestCart->items()->with('variant')->get() as $guestItem) {
             $existing = $userCart->items()->where('variant_id', $guestItem->variant_id)->first();
 
             if ($existing) {
-                $existing->increment('quantity', $guestItem->quantity);
+                // The same phone in both carts: add up, but not past the stock
+                // (nor below what the account's cart already held).
+                $sum = $existing->quantity + $guestItem->quantity;
+                $quantity = min($sum, max($existing->quantity, (int) $guestItem->variant?->stock_quantity));
+                $trimmed = $trimmed || $quantity < $sum;
+
+                $existing->update(['quantity' => $quantity]);
                 $guestItem->delete();
             } else {
                 $guestItem->update(['cart_id' => $userCart->id]);
@@ -66,6 +74,10 @@ class CartService
 
         $guestCart->delete();
         $request->session()->forget(self::SESSION_KEY);
+
+        if ($trimmed) {
+            $request->session()->flash('status', 'Giỏ hàng đã được gộp; một số sản phẩm được giảm số lượng cho khớp hàng còn trong kho.');
+        }
     }
 
     /**

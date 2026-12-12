@@ -261,4 +261,18 @@ class CheckoutTest extends TestCase
 
         $this->assertSame(0, Order::count());
     }
+
+    public function test_merging_the_guest_cart_at_login_does_not_go_past_the_stock(): void
+    {
+        $this->addToCart(3); // the account's saved cart; stock is 5
+        $guest = Cart::create(['session_id' => 'guest-session-1']);
+        $guest->items()->create(['variant_id' => $this->variant->id, 'quantity' => 4]);
+
+        $this->withSession(['cart_session_id' => 'guest-session-1'])
+            ->post('/login', ['email' => $this->user->email, 'password' => 'password'])
+            ->assertSessionHas('status', 'Giỏ hàng đã được gộp; một số sản phẩm được giảm số lượng cho khớp hàng còn trong kho.');
+
+        $this->assertSame([5], Cart::firstWhere('user_id', $this->user->id)->items()->pluck('quantity')->all());
+        $this->assertNull(Cart::find($guest->id));
+    }
 }
