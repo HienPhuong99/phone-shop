@@ -95,7 +95,7 @@ Route::get('/dashboard', function (Request $request) {
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:6,1,profile')->name('profile.update');
+    Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:6,1,password')->name('profile.update');
     // Asks for the password: shares the 'password' counter with confirm-password
     // and password change, so guesses cannot be spread across the three.
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:6,1,password')->name('profile.destroy');

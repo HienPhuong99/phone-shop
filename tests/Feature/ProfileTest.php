@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\User;
+use App\Notifications\EmailChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -32,6 +34,7 @@ class ProfileTest extends TestCase
             ->patch('/profile', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'current_password' => 'password',
             ]);
 
         $response
@@ -124,5 +127,23 @@ class ProfileTest extends TestCase
 
         $this->actingAs($user)->patch('/profile', ['name' => 'Tên Mới', 'email' => $user->email, 'phone' => 'abc'])
             ->assertSessionHasErrors('phone');
+    }
+
+    public function test_moving_the_sign_in_email_needs_the_password_and_tells_the_old_address(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'chu@example.com']);
+
+        $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'email' => 'ke-gian@example.com'])
+            ->assertSessionHasErrors(['current_password' => 'Nhập mật khẩu hiện tại để đổi email.']);
+        $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'email' => 'ke-gian@example.com', 'current_password' => 'sai-mat-khau'])
+            ->assertSessionHasErrors(['current_password' => 'Mật khẩu hiện tại không đúng.']);
+        $this->assertSame('chu@example.com', $user->fresh()->email);
+        Notification::assertNothingSent();
+
+        $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'email' => 'moi@example.com', 'current_password' => 'password'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('moi@example.com', $user->fresh()->email);
+        Notification::assertSentOnDemand(EmailChanged::class, fn ($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'chu@example.com');
     }
 }

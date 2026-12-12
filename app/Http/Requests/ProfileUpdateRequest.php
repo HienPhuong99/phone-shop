@@ -29,6 +29,24 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            // Moving the sign-in email is how a stolen session becomes a stolen
+            // account (new email -> forgot password), so it needs the password.
+            'current_password' => [
+                Rule::requiredIf(fn () => mb_strtolower((string) $this->input('email')) !== mb_strtolower($this->user()->email)),
+                'nullable',
+                'current_password',
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'current_password.required' => 'Nhập mật khẩu hiện tại để đổi email.',
+            'current_password.current_password' => 'Mật khẩu hiện tại không đúng.',
         ];
     }
 }
