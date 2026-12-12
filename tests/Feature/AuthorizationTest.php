@@ -110,4 +110,16 @@ class AuthorizationTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('DHOWNER01');
     }
+
+    public function test_a_customer_cannot_tell_which_admin_records_exist(): void
+    {
+        $customer = User::factory()->create();
+        $order = Order::create([
+            'order_code' => 'DHENUM00001', 'total_amount' => 1000, 'status' => Order::STATUS_PENDING, 'payment_method' => 'cod',
+        ]);
+
+        $this->actingAs($customer)->get(route('admin.orders.show', $order))->assertForbidden();
+        $this->actingAs($customer)->get('/admin/orders/999999')->assertForbidden();
+        $this->actingAs($customer)->get('/admin/products/khong-co-that/edit')->assertForbidden();
+    }
 }
