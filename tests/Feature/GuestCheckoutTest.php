@@ -295,4 +295,16 @@ class GuestCheckoutTest extends TestCase
         ]);
         $this->assertStringNotContainsString('address id', implode(' ', session('errors')->all()));
     }
+
+    public function test_checkout_rejects_a_phone_that_is_not_a_phone_and_stores_one_spelling(): void
+    {
+        $this->guestAddToCart();
+
+        $this->from('/thanh-toan')->post('/thanh-toan', array_merge($this->shippingDetails(), ['phone' => 'abc']))
+            ->assertSessionHasErrors(['phone' => 'Số điện thoại không hợp lệ, ví dụ 0912 345 678.']);
+        $this->assertSame(0, Order::count());
+
+        $this->post('/thanh-toan', array_merge($this->shippingDetails(), ['phone' => '+84 912.345.678']));
+        $this->assertSame('0912345678', Order::sole()->address->phone);
+    }
 }

@@ -113,4 +113,16 @@ class ProfileTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_a_phone_saved_before_the_format_check_does_not_block_saving_the_profile(): void
+    {
+        $user = User::factory()->create(['phone' => '091-234']);
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Tên Mới', 'email' => $user->email, 'phone' => '091-234'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Tên Mới', $user->fresh()->name);
+
+        $this->actingAs($user)->patch('/profile', ['name' => 'Tên Mới', 'email' => $user->email, 'phone' => 'abc'])
+            ->assertSessionHasErrors('phone');
+    }
 }

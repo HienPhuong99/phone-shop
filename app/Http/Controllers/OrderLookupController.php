@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OrderLookupController extends Controller
@@ -26,7 +28,12 @@ class OrderLookupController extends Controller
         ]);
 
         $order = Order::where('order_code', $data['order_code'])
-            ->whereHas('address', fn ($q) => $q->where('phone', $data['phone']))
+            // Older orders kept the number as typed ('0912 345 678'): compare
+            // both sides without separators, in either 0… or +84… form.
+            ->whereHas('address', fn ($q) => $q->whereIn(
+                DB::raw("replace(replace(replace(replace(phone, ' ', ''), '.', ''), '-', ''), '+', '')"),
+                $this->phoneSpellings($data['phone']),
+            ))
             ->with(['items', 'address', 'payment'])
             ->first();
 
@@ -52,5 +59,17 @@ class OrderLookupController extends Controller
         $order->load(['items', 'address', 'payment']);
 
         return view('orders.show', ['order' => $order, 'isGuestView' => true]);
+    }
+
+    /**
+     * The number as stored, separators removed: '0912345678' or '84912345678'.
+     *
+     * @return list<string>
+     */
+    private function phoneSpellings(string $phone): array
+    {
+        $local = User::normalizePhone($phone);
+
+        return str_starts_with($local, '0') ? [$local, '84'.substr($local, 1)] : [$local];
     }
 }

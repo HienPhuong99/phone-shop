@@ -112,4 +112,20 @@ class OrderLookupTest extends TestCase
             ->assertSee('value="DH260916ABCDE"', false)
             ->assertSee('value="0912 345 678"', false);
     }
+
+    public function test_the_phone_matches_however_it_is_typed_even_for_older_orders(): void
+    {
+        // Saved as typed before numbers were stored in one spelling.
+        Address::query()->update(['phone' => '0911 222 333']);
+
+        foreach (['0911222333', '0911.222.333', '+84911222333', '84 911 222 333'] as $typed) {
+            $this->post(route('orders.lookup.show'), ['order_code' => 'DH999999TEST', 'phone' => $typed])
+                ->assertOk()
+                ->assertSee('DH999999TEST')
+                ->assertDontSee('Không tìm thấy đơn hàng');
+        }
+
+        $this->post(route('orders.lookup.show'), ['order_code' => 'DH999999TEST', 'phone' => '0911222334'])
+            ->assertSee('Không tìm thấy đơn hàng');
+    }
 }

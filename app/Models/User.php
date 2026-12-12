@@ -24,7 +24,22 @@ class User extends Authenticatable
      * A Vietnamese phone number: 0 or +84, then 9–10 digits, spaces, dots
      * or dashes allowed between them ("0912 345 678").
      */
-    public const PHONE_RULE = ['nullable', 'string', 'max:20', 'regex:/^(\+84|0)([ .-]?[0-9]){9,10}$/'];
+    public const PHONE_RULE = ['nullable', 'string', 'max:20', 'regex:/^(\+?84|0)([ .-]?[0-9]){9,10}$/'];
+
+    /**
+     * One spelling per number: '0912 345 678', '0912.345.678', '+84912345678'
+     * and '84912345678' all become '0912345678'.
+     */
+    public static function normalizePhone(?string $phone): ?string
+    {
+        if ($phone === null) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D/', '', $phone);
+
+        return str_starts_with($digits, '84') && strlen($digits) >= 11 ? '0'.substr($digits, 2) : $digits;
+    }
 
     /**
      * Get the attributes that should be cast.

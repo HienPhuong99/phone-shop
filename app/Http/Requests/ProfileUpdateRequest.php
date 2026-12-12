@@ -18,7 +18,9 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'phone' => User::PHONE_RULE,
+            // A number saved before the format check existed must not block
+            // saving a new name or email; it is checked once it is edited.
+            'phone' => $this->input('phone') === $this->user()->phone ? ['nullable', 'string', 'max:20'] : User::PHONE_RULE,
             'email' => [
                 'required',
                 'string',

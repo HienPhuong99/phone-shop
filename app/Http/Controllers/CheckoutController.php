@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\ProductVariant;
+use App\Models\User;
 use App\Services\CartService;
 use App\Services\ShippingService;
 use App\Services\VnpayService;
@@ -69,7 +70,7 @@ class CheckoutController extends Controller
         $data = $request->validate([
             'address_id' => ['nullable', 'integer', 'exists:addresses,id'],
             'recipient_name' => ['required_without:address_id', 'nullable', 'string', 'max:255'],
-            'phone' => ['required_without:address_id', 'nullable', 'string', 'max:20'],
+            'phone' => ['required_without:address_id', ...User::PHONE_RULE],
             'address_line' => ['required_without:address_id', 'nullable', 'string', 'max:255'],
             'province' => ['required_without:address_id', 'nullable', Rule::in(ShippingService::PROVINCES)],
             'payment_method' => ['required', Rule::in($this->vnpay->isEnabled() ? ['cod', 'vnpay'] : ['cod'])],
@@ -80,6 +81,7 @@ class CheckoutController extends Controller
             'phone.required_without' => 'Vui lòng nhập số điện thoại.',
             'address_line.required_without' => 'Vui lòng nhập địa chỉ giao hàng.',
             'province.required_without' => 'Vui lòng chọn tỉnh/thành.',
+            'phone.regex' => 'Số điện thoại không hợp lệ, ví dụ 0912 345 678.',
         ]);
 
         $user = $request->user();
@@ -102,7 +104,9 @@ class CheckoutController extends Controller
             $address = new Address([
                 'user_id' => $user?->id,
                 'recipient_name' => $data['recipient_name'],
-                'phone' => $data['phone'],
+                // Stored in one spelling so the guest's order lookup finds it
+                // however they type the number then.
+                'phone' => User::normalizePhone($data['phone']),
                 'address_line' => $data['address_line'],
                 'province' => $data['province'],
                 'is_default' => $user ? $user->addresses()->doesntExist() : false,
