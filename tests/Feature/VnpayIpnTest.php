@@ -284,4 +284,18 @@ class VnpayIpnTest extends TestCase
         $this->assertSame(0, Cart::firstWhere('user_id', $buyer->id)->items()->count());
         $this->assertSame(5, $this->variant->fresh()->stock_quantity);
     }
+
+    public function test_a_late_success_for_an_order_the_admin_already_marked_paid_keeps_its_transaction_id(): void
+    {
+        $this->order->update(['status' => Order::STATUS_SHIPPING]); // moved on by hand before the IPN came
+        $params = $this->signedIpnParams();
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
+
+        $payment = $this->order->payment()->first();
+        $this->assertSame(Payment::STATUS_SUCCESS, $payment->status);
+        $this->assertSame('14000001', $payment->transaction_id);
+        $this->assertSame(Order::STATUS_SHIPPING, $this->order->fresh()->status);
+        $this->assertSame(4, $this->variant->fresh()->stock_quantity);
+    }
 }

@@ -155,11 +155,11 @@ class VnpayController extends Controller
 
             if ($order->status !== Order::STATUS_PENDING
                 || ($existingPayment && $existingPayment->status !== Payment::STATUS_PENDING)) {
-                // Money taken for an order that was already cancelled (by the
-                // admin or the expiry job) must still be recorded, or nobody
-                // knows to refund it. The order and its released stock stay.
-                if ($isSuccess && $order->status === Order::STATUS_CANCELLED
-                    && $existingPayment?->status !== Payment::STATUS_SUCCESS) {
+                // Money taken for an order that was already moved on (cancelled
+                // by the admin or the expiry job, or marked paid by hand) must
+                // still be recorded with its transaction id; a cancelled one
+                // also needs a refund. The order and its stock stay as they are.
+                if ($isSuccess && $existingPayment?->status !== Payment::STATUS_SUCCESS) {
                     Payment::updateOrCreate(
                         ['order_id' => $order->id],
                         [
@@ -171,7 +171,7 @@ class VnpayController extends Controller
                         ]
                     );
 
-                    return 'refund';
+                    return $order->status === Order::STATUS_CANCELLED ? 'refund' : 'recorded';
                 }
 
                 return false;
