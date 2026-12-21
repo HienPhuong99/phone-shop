@@ -126,6 +126,7 @@
                                 <span class="block text-xs font-medium text-gray-600">Tồn kho</span>
                                 <input type="number" name="stock_quantity" value="{{ $variant->stock_quantity }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">
                             </label>
+                            <input type="hidden" name="stock_seen" value="{{ $variant->stock_quantity }}">
                             <label class="block col-span-2">
                                 <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
                                 <input type="number" name="price" value="{{ $variant->price + 0 }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">

@@ -117,6 +117,34 @@ class ProductManagementTest extends TestCase
         Storage::disk('public')->assertExists('products/'.basename($product->images()->first()->url));
     }
 
+    public function test_saving_a_variant_keeps_units_sold_while_the_form_was_open(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'series_id' => $this->series->id,
+            'name' => 'iPhone Stock',
+            'slug' => 'iphone-stock',
+            'base_price' => 20000000,
+            'status' => 'active',
+        ]);
+        $variant = $product->variants()->create([
+            'color' => 'Đen', 'storage' => '128GB', 'price' => 20000000, 'sku' => 'SKU-STOCK', 'stock_quantity' => 5,
+        ]);
+
+        // The admin opened the form at 5; two units sold before they saved.
+        $variant->decrement('stock_quantity', 2);
+        $form = ['color' => 'Đen', 'storage' => '128GB', 'price' => 19000000, 'sku' => 'SKU-STOCK', 'stock_seen' => 5];
+
+        $this->actingAs($this->admin)->patch("/admin/products/{$product->slug}/variants/{$variant->id}", $form + ['stock_quantity' => 5])->assertRedirect();
+        $this->assertSame(3, $variant->fresh()->stock_quantity);
+        $this->assertEquals(19000000, $variant->fresh()->price);
+
+        // Adding 4 to what they saw adds 4 to what is there now.
+        $this->actingAs($this->admin)->patch("/admin/products/{$product->slug}/variants/{$variant->id}", $form + ['stock_quantity' => 9])->assertRedirect();
+        $this->assertSame(7, $variant->fresh()->stock_quantity);
+    }
+
     public function test_admin_can_toggle_product_status_to_hide_and_show_it(): void
     {
         $product = Product::create([
