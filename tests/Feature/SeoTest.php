@@ -167,11 +167,21 @@ class SeoTest extends TestCase
     public function test_share_image_and_schema_image_are_absolute_urls(): void
     {
         $product = $this->product('iPhone Ảnh', 'iphone-anh');
+        $product->update(['thumbnail' => '/images/products/iphone-15.jpg']);
+
+        $this->get(route('products.show', $product))
+            ->assertSee('<meta property="og:image" content="'.url('/images/products/iphone-15.jpg').'">', false)
+            ->assertSee('"image":'.json_encode([url('/images/products/iphone-15.jpg')]), false);
+    }
+
+    public function test_an_svg_photo_is_not_offered_as_the_share_image(): void
+    {
+        // Facebook and Zalo show no SVG preview: the shop's PNG stands in.
+        $product = $this->product('iPhone Vẽ', 'iphone-ve');
         $product->update(['thumbnail' => '/images/products/iphone-15.svg']);
 
         $this->get(route('products.show', $product))
-            ->assertSee('<meta property="og:image" content="'.url('/images/products/iphone-15.svg').'">', false)
-            ->assertSee('"image":'.json_encode([url('/images/products/iphone-15.svg')]), false);
+            ->assertSee('<meta property="og:image" content="'.asset('images/og-default.png').'">', false);
     }
 
     public function test_the_shop_phone_comes_from_config_everywhere(): void

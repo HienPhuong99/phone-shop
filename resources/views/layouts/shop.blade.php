@@ -26,18 +26,16 @@
         @if ($description)
             <meta property="og:description" content="{{ $description }}">
         @endif
-        @if ($ogImage)
-            <meta property="og:image" content="{{ $ogImage }}">
-        @endif
+        {{-- A page with no photo of its own still gets a picture when shared (Zalo, Facebook): they take no SVG. --}}
+        @php($ogImage = $ogImage && ! str_ends_with(strtolower($ogImage), '.svg') ? $ogImage : asset('images/og-default.png'))
+        <meta property="og:image" content="{{ $ogImage }}">
 
-        <meta name="twitter:card" content="{{ $ogImage ? 'summary_large_image' : 'summary' }}">
+        <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $title ?? config('app.name', 'phuonghihi') }}">
         @if ($description)
             <meta name="twitter:description" content="{{ $description }}">
         @endif
-        @if ($ogImage)
-            <meta name="twitter:image" content="{{ $ogImage }}">
-        @endif
+        <meta name="twitter:image" content="{{ $ogImage }}">
 
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
 

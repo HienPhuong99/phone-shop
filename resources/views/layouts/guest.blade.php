@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, follow">
 
-        <title>{{ $title ? $title.' — ' : '' }}{{ config('app.name', 'phuonghihi') }}</title>
+        <title>{{ $title ? $title.' - ' : '' }}{{ config('app.name', 'phuonghihi') }}</title>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
@@ -19,6 +19,9 @@
             </a>
 
             <div class="w-full sm:max-w-md mt-6 px-6 py-6 bg-white border border-line shadow-sm rounded-2xl">
+                @if ($title)
+                    <h1 class="text-xl font-bold text-ink mb-4">{{ $title }}</h1>
+                @endif
                 {{ $slot }}
             </div>
 

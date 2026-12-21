@@ -92,6 +92,12 @@ class HomeTest extends TestCase
         $response->assertDontSee('iPhone Ngừng Bán');
     }
 
+    public function test_a_page_without_a_photo_still_has_a_png_share_image(): void
+    {
+        $this->get(route('home'))->assertSee('<meta property="og:image" content="'.asset('images/og-default.png').'">', false);
+        $this->assertFileExists(public_path('images/og-default.png'));
+    }
+
     public function test_browsing_the_storefront_does_not_create_a_cart(): void
     {
         $this->get(route('home'))->assertOk();

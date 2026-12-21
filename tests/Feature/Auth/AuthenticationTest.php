@@ -87,9 +87,9 @@ class AuthenticationTest extends TestCase
 
     public function test_each_sign_in_page_has_its_own_title(): void
     {
-        $this->get('/login')->assertSee('<title>Đăng nhập — ', false);
-        $this->get('/register')->assertSee('<title>Đăng ký — ', false);
-        $this->get('/forgot-password')->assertSee('<title>Quên mật khẩu — ', false);
+        $this->get('/login')->assertSee('<title>Đăng nhập - ', false);
+        $this->get('/register')->assertSee('<title>Đăng ký - ', false);
+        $this->get('/forgot-password')->assertSee('<title>Quên mật khẩu - ', false);
     }
 
     public function test_logging_in_from_checkout_comes_back_to_checkout_but_never_to_another_site(): void
