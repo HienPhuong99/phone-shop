@@ -25,6 +25,21 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_a_customer_cannot_make_themselves_an_admin_through_the_profile_form(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch('/profile', [
+            'name' => 'Khach',
+            'email' => $user->email,
+            'is_admin' => 1,
+            'email_verified_at' => now()->toDateTimeString(),
+        ]);
+
+        $this->assertFalse((bool) $user->fresh()->is_admin);
+        $this->actingAs($user->fresh())->get('/admin')->assertForbidden();
+    }
+
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();
