@@ -56,6 +56,18 @@ class AuthorizationTest extends TestCase
         ]);
     }
 
+    public function test_user_cannot_check_out_to_another_users_saved_address(): void
+    {
+        $address = $this->owner->addresses()->create([
+            'recipient_name' => 'Owner', 'phone' => '0900000000', 'address_line' => 'X', 'province' => 'Thành phố Hà Nội',
+        ]);
+        Cart::create(['user_id' => $this->attacker->id])->items()->create(['variant_id' => $this->variant->id, 'quantity' => 1]);
+
+        $this->actingAs($this->attacker)->post('/thanh-toan', ['address_id' => $address->id, 'payment_method' => 'cod'])
+            ->assertNotFound();
+        $this->assertSame(0, Order::count());
+    }
+
     public function test_user_cannot_update_another_users_cart_item(): void
     {
         $ownerCart = Cart::create(['user_id' => $this->owner->id]);
