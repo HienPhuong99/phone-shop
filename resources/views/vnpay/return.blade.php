@@ -1,34 +1,48 @@
-<x-shop-layout title="Kết quả thanh toán - phuonghihi">
-    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-        @if (! $isValid)
-            <div class="bg-red-50 border border-red-200 text-red-800 rounded-md px-6 py-8">
-                <h1 class="text-xl font-semibold mb-2">Không thể xác thực giao dịch</h1>
-                <p class="text-sm">Chữ ký không hợp lệ. Vui lòng liên hệ hỗ trợ nếu tiền đã bị trừ.</p>
-            </div>
-        @elseif ($success)
-            <div class="bg-green-50 border border-green-200 text-green-800 rounded-md px-6 py-8">
-                <h1 class="text-xl font-semibold mb-2">Thanh toán thành công!</h1>
-                <p class="text-sm">Đơn hàng của bạn đang được xử lý và xác nhận.</p>
-            </div>
-        @else
-            <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-md px-6 py-8">
-                <h1 class="text-xl font-semibold mb-2">Thanh toán chưa hoàn tất</h1>
-                <p class="text-sm">Giao dịch bị huỷ hoặc thất bại, bạn chưa bị trừ tiền.</p>
-                @if ($restored)
-                    <p class="text-sm mt-2">Đơn #{{ $order->order_code }} đã được huỷ và sản phẩm đã quay lại giỏ hàng. Bạn có thể đặt lại và chọn cách thanh toán khác.</p>
-                    <a href="{{ route('cart.index') }}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold hover:bg-brand-dark transition">Về giỏ hàng để đặt lại</a>
+@php
+    [$tone, $heading, $icon] = match (true) {
+        ! $isValid => ['bg-red-50 text-red-700', 'Chưa xác nhận được kết quả thanh toán', '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>'],
+        $success => ['bg-emerald-50 text-emerald-700', 'Thanh toán thành công', '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.8"/>'],
+        default => ['bg-amber-50 text-amber-700', 'Thanh toán chưa hoàn tất', '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'],
+    };
+    $primary = 'inline-flex items-center justify-center min-h-[44px] px-6 rounded-2xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold shadow-sm transition';
+    $secondary = 'inline-flex items-center justify-center min-h-[44px] px-6 rounded-2xl border border-line text-ink hover:border-brand hover:text-brand text-sm font-semibold transition';
+@endphp
+
+<x-shop-layout title="Kết quả thanh toán - phuonghihi" :noindex="true">
+    <div class="max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="bg-white border border-line rounded-2xl shadow-sm px-6 py-8 sm:px-10 text-center">
+            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full {{ $tone }}">
+                <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icon !!}</svg>
+            </span>
+            <h1 class="mt-4 text-xl sm:text-2xl font-bold text-ink">{{ $heading }}</h1>
+
+            <div class="mt-2 space-y-2 text-ink-soft">
+                @if (! $isValid)
+                    <p>Đường dẫn trả về từ VNPay không hợp lệ. Nếu tiền đã bị trừ, vui lòng gọi hotline để được kiểm tra.</p>
+                @elseif ($success)
+                    <p>Đơn hàng của bạn đã được ghi nhận và đang được xử lý.</p>
+                @else
+                    <p>Giao dịch bị huỷ hoặc không thành công, bạn chưa bị trừ tiền.</p>
+                    @if ($restored)
+                        <p>Đơn #{{ $order->order_code }} đã được huỷ và sản phẩm đã quay lại giỏ hàng. Bạn có thể đặt lại và chọn cách thanh toán khác.</p>
+                    @endif
                 @endif
             </div>
-        @endif
 
-        @if ($order)
-            <a href="{{ $orderUrl }}" class="inline-block mt-6 text-brand hover:underline">
-                Xem chi tiết đơn hàng #{{ $order->order_code }}
-            </a>
-        @else
-            <a href="{{ route('orders.index') }}" class="inline-block mt-6 text-brand hover:underline">
-                Xem đơn hàng của tôi
-            </a>
-        @endif
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                @if ($restored)
+                    <a href="{{ route('cart.index') }}" class="{{ $primary }}">Về giỏ hàng để đặt lại</a>
+                @endif
+
+                @if ($order)
+                    <a href="{{ $orderUrl }}" class="{{ $restored ? $secondary : $primary }}">Xem đơn hàng #{{ $order->order_code }}</a>
+                @elseif (auth()->check())
+                    <a href="{{ route('orders.index') }}" class="{{ $primary }}">Xem đơn hàng của tôi</a>
+                @else
+                    {{-- A guest has no "my orders" page: that link would only ask them to log in. --}}
+                    <a href="{{ route('orders.lookup') }}" class="{{ $primary }}">Tra cứu đơn hàng</a>
+                @endif
+            </div>
+        </div>
     </div>
 </x-shop-layout>

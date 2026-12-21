@@ -207,7 +207,10 @@ class VnpayIpnTest extends TestCase
         $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '97']);
         $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
 
-        $this->get('/vnpay/return?'.http_build_query($params))->assertOk()->assertDontSee($this->order->order_code);
+        $this->get('/vnpay/return?'.http_build_query($params))->assertOk()->assertDontSee($this->order->order_code)
+            // A guest has no "my orders": point them at the order lookup, not a login page.
+            ->assertSee(route('orders.lookup'), false)
+            ->assertSee('<meta name="robots" content="noindex, follow">', false);
     }
 
     public function test_a_callback_for_another_merchant_code_is_refused(): void
