@@ -46,7 +46,7 @@
 @endphp
 
 <x-shop-layout
-    :title="$post->seo_title.' - phuonghihi'"
+    :title="mb_strlen($post->seo_title) <= 48 ? $post->seo_title.' - phuonghihi' : $post->seo_title"
     :description="$post->seo_description"
     :canonical="$canonical"
     :og-image="$post->thumbnail ? url($post->thumbnail) : null"
