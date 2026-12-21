@@ -46,6 +46,11 @@
                     <div>
                         <x-input-label for="base_price" value="Giá gốc" />
                         <x-text-input id="base_price" name="base_price" type="number" step="1000" class="block mt-1 w-full" :value="old('base_price', $product->base_price + 0)" required />
+                        @php($cheapest = $product->variants->min('price'))
+                        @if ($cheapest !== null && (float) $cheapest !== (float) $product->base_price)
+                            {{-- Lists, the price filter and sorting use this price; the product page charges the version's. --}}
+                            <p class="mt-1 text-xs text-amber-800">Khác giá phiên bản rẻ nhất ({{ number_format($cheapest, 0, ',', '.') }}đ). Danh sách và bộ lọc giá đang hiện giá gốc này.</p>
+                        @endif
                     </div>
                     <div>
                         <x-input-label for="compare_at_price" value="Giá trước khi giảm (không bắt buộc)" />

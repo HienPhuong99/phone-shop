@@ -443,6 +443,20 @@ class ProductManagementTest extends TestCase
             ->assertDontSee('23800000.00');
     }
 
+    public function test_the_edit_page_warns_when_the_list_price_no_longer_matches_the_versions(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $variant = $product->variants()->create(['color' => 'Đen', 'storage' => '128GB', 'price' => 20000000, 'sku' => 'SKU-W', 'stock_quantity' => 1]);
+
+        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))->assertDontSee('Khác giá phiên bản rẻ nhất');
+
+        $variant->update(['price' => 21500000]);
+        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))->assertSee('Khác giá phiên bản rẻ nhất (21.500.000đ)');
+    }
+
     public function test_a_phone_photo_taken_upright_is_stored_upright(): void
     {
         $product = Product::create([
