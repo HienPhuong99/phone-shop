@@ -253,6 +253,8 @@ class CheckoutController extends Controller
             return redirect()->away($this->vnpay->buildPaymentUrl($order, $request->ip()));
         }
 
+        $order->sendConfirmation();
+
         if ($user) {
             return redirect()->route('orders.show', $order)->with('order_placed', true);
         }

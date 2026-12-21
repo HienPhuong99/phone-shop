@@ -10,11 +10,14 @@ use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Notifications\OrderPlaced;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -123,6 +126,35 @@ class CheckoutTest extends TestCase
         // Snapshots must be captured, not live references.
         $this->assertSame('iPhone Test', $order->items()->first()->product_name_snapshot);
         $this->assertSame('Đen - 128GB', $order->items()->first()->variant_label_snapshot);
+    }
+
+    public function test_a_cash_on_delivery_order_is_confirmed_by_email(): void
+    {
+        Notification::fake();
+        $this->addToCart();
+
+        $this->actingAs($this->user)->post('/thanh-toan', [
+            'recipient_name' => 'Buyer', 'phone' => '0900000000', 'address_line' => '123 Test Street',
+            'province' => 'Thành phố Hà Nội', 'payment_method' => 'cod',
+        ]);
+
+        $order = Order::firstOrFail();
+        Notification::assertSentTo($this->user, OrderPlaced::class, function (OrderPlaced $mail) use ($order) {
+            $text = implode(' ', $mail->toMail($this->user)->introLines);
+
+            return $mail->order->is($order) && str_contains($text, 'iPhone Test') && str_contains($text, $order->order_code);
+        });
+    }
+
+    public function test_a_mail_server_failure_does_not_fail_the_order(): void
+    {
+        Mail::shouldReceive('mailer')->andThrow(new \RuntimeException('SMTP down'));
+        $this->addToCart();
+
+        $this->actingAs($this->user)->post('/thanh-toan', [
+            'recipient_name' => 'Buyer', 'phone' => '0900000000', 'address_line' => '123 Test Street',
+            'province' => 'Thành phố Hà Nội', 'payment_method' => 'cod',
+        ])->assertRedirect(route('orders.show', Order::firstOrFail()));
     }
 
     public function test_checkout_fails_when_stock_is_insufficient_and_does_not_touch_stock_or_create_order(): void

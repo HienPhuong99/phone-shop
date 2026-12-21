@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\OrderPlaced;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -107,5 +108,23 @@ class Order extends Model
             self::STATUS_CANCELLED => 'Đã huỷ',
             default => ucfirst($this->status),
         };
+    }
+
+    /**
+     * Email the customer their order. Mail trouble must never undo or fail an
+     * order that is already placed, so it is logged instead of thrown. Guests
+     * leave no email at checkout, so only account holders get one.
+     */
+    public function sendConfirmation(): void
+    {
+        if (! $this->user) {
+            return;
+        }
+
+        try {
+            $this->user->notify(new OrderPlaced($this));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }

@@ -209,6 +209,10 @@ class VnpayController extends Controller
             return response()->json(['RspCode' => '02', 'Message' => 'Order already confirmed']);
         }
 
+        if ($processed === true && $isSuccess) {
+            $order->sendConfirmation();
+        }
+
         return response()->json(['RspCode' => '00', 'Message' => 'Confirm Success']);
     }
 }

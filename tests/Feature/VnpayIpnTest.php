@@ -12,8 +12,10 @@ use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Notifications\OrderPlaced;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class VnpayIpnTest extends TestCase
@@ -147,6 +149,26 @@ class VnpayIpnTest extends TestCase
 
         // Stock must only ever be touched once, not once per duplicate IPN call.
         $this->assertSame(4, $this->variant->fresh()->stock_quantity);
+    }
+
+    public function test_the_customer_is_emailed_once_when_vnpay_confirms_the_money(): void
+    {
+        Notification::fake();
+        $params = $this->signedIpnParams();
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '02']);
+
+        Notification::assertSentTimes(OrderPlaced::class, 1);
+    }
+
+    public function test_no_confirmation_email_for_a_failed_payment(): void
+    {
+        Notification::fake();
+
+        $this->get('/vnpay/ipn?'.http_build_query($this->signedIpnParams(['vnp_ResponseCode' => '24'])));
+
+        Notification::assertNothingSent();
     }
 
     public function test_failed_payment_restores_stock_and_cancels_order(): void
