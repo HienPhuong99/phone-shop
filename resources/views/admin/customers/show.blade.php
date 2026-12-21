@@ -29,7 +29,7 @@
     </div>
 
     <h3 class="font-semibold text-gray-900 mb-2">Đơn hàng gần đây</h3>
-    <div class="bg-white border border-gray-200 rounded-lg overflow-x-auto mb-6">
+    <div tabindex="0" role="region" aria-label="Đơn hàng của khách" class="bg-white border border-gray-200 rounded-lg overflow-x-auto mb-6">
         <table class="w-full text-sm text-left">
             <thead class="bg-gray-50 text-gray-500">
                 <tr>

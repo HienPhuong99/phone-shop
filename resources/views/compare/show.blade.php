@@ -37,7 +37,7 @@
                 </div>
             @endif
 
-            <div class="rounded-2xl border border-line overflow-hidden bg-white shadow-sm overflow-x-auto">
+            <div tabindex="0" role="region" aria-label="Bảng so sánh" class="rounded-2xl border border-line overflow-hidden bg-white shadow-sm overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="bg-paper/60">

@@ -681,7 +681,7 @@
         @if ($comparisonProduct && $comparisonSpecLabels->isNotEmpty())
             <div id="so-sanh" class="mt-12 max-w-3xl scroll-mt-16">
                 <h2 class="font-bold text-lg text-ink mb-3">So sánh nhanh trong tầm giá</h2>
-                <div class="rounded-2xl border border-line overflow-hidden bg-white shadow-sm overflow-x-auto">
+                <div tabindex="0" role="region" aria-label="Thông số kỹ thuật" class="rounded-2xl border border-line overflow-hidden bg-white shadow-sm overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="bg-paper/60">
