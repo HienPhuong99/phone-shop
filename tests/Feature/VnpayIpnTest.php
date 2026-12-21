@@ -210,6 +210,8 @@ class VnpayIpnTest extends TestCase
         $this->get('/vnpay/return?'.http_build_query($params))->assertOk()->assertDontSee($this->order->order_code)
             // A guest has no "my orders": point them at the order lookup, not a login page.
             ->assertSee(route('orders.lookup'), false)
+            // Someone who may have been charged is told which number to call.
+            ->assertSee('href="tel:', false)
             ->assertSee('<meta name="robots" content="noindex, follow">', false);
     }
 

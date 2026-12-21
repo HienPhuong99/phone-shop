@@ -18,7 +18,7 @@
 
             <div class="mt-2 space-y-2 text-ink-soft">
                 @if (! $isValid)
-                    <p>Đường dẫn trả về từ VNPay không hợp lệ. Nếu tiền đã bị trừ, vui lòng gọi hotline để được kiểm tra.</p>
+                    <p>Đường dẫn trả về từ VNPay không hợp lệ. Nếu tiền đã bị trừ, vui lòng gọi hotline <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('shop.phone')) }}" class="font-semibold text-brand hover:underline whitespace-nowrap">{{ config('shop.phone') }}</a> để được kiểm tra.</p>
                 @elseif ($success)
                     <p>Đơn hàng của bạn đã được ghi nhận và đang được xử lý.</p>
                 @else

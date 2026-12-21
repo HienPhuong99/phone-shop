@@ -26,7 +26,7 @@ class EmailChanged extends Notification
         return (new MailMessage)
             ->subject('Email đăng nhập của bạn vừa được đổi')
             ->line('Email đăng nhập tài khoản của bạn tại '.config('app.name')." vừa được đổi sang {$this->newEmail}.")
-            ->line('Nếu không phải bạn làm, hãy liên hệ cửa hàng ngay để khoá tài khoản.')
+            ->line('Nếu không phải bạn làm, hãy gọi cửa hàng ngay qua số '.config('shop.phone').' để khoá tài khoản.')
             ->action('Liên hệ cửa hàng', route('pages.contact'));
     }
 }
