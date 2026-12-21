@@ -142,9 +142,7 @@ class Product extends Model
         $words = array_filter(explode(' ', Str::lower(Str::ascii(trim($term)))));
 
         foreach ($words as $word) {
-            // "%" and "_" are typed text, not wildcards ("!" escapes the same way in MySQL and SQLite).
-            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word);
-            $query->whereRaw("search_text LIKE ? ESCAPE '!'", ['%'.$escaped.'%']);
+            $query->whereContains('search_text', $word);
         }
 
         return $query;

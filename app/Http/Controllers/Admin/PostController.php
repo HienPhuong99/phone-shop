@@ -32,7 +32,7 @@ class PostController extends Controller
         $state = $request->string('trang-thai')->toString();
 
         $posts = Post::query()
-            ->when($request->filled('search'), fn ($q) => $q->where('title', 'like', '%'.$request->string('search').'%'))
+            ->when($request->filled('search'), fn ($q) => $q->whereContains('title', (string) $request->string('search')))
             ->when($state === 'dang-hien', fn ($q) => $q->published())
             ->when($state === 'len-lich', fn ($q) => $q->scheduled())
             ->when($state === 'ban-nhap', fn ($q) => $q->where('status', 'draft'))

@@ -15,8 +15,8 @@ class CustomerController extends Controller
         $customers = User::query()
             ->where('is_admin', false)
             ->when($request->filled('q'), function ($query) use ($request) {
-                $term = '%'.$request->string('q').'%';
-                $query->where(fn ($w) => $w->where('name', 'like', $term)->orWhere('email', 'like', $term)->orWhere('phone', 'like', $term));
+                $term = (string) $request->string('q');
+                $query->where(fn ($w) => $w->whereContains('name', $term)->whereContains('email', $term, 'or')->whereContains('phone', $term, 'or'));
             })
             ->withCount('orders')
             ->withSum(['orders as total_spent' => fn ($q) => $q->where('status', '!=', Order::STATUS_CANCELLED)], 'total_amount')

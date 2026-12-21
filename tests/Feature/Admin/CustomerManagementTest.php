@@ -93,6 +93,11 @@ class CustomerManagementTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.customers.index', ['q' => 'Tran Thi']))
             ->assertSee('Tran Thi B')
             ->assertDontSee('Nguyen Van A');
+
+        // "%" is searched as text, not "everyone".
+        $this->actingAs($this->admin)->get(route('admin.customers.index', ['q' => '%']))
+            ->assertDontSee('Tran Thi B')
+            ->assertDontSee('Nguyen Van A');
     }
 
     public function test_show_displays_orders_and_reviews(): void

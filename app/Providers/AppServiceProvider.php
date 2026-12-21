@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Announcement;
 use App\Services\CartService;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Search boxes: "%" and "_" are typed text, not LIKE wildcards
+        // ("!" escapes the same way in MySQL and SQLite).
+        Builder::macro('whereContains', function (string $column, string $text, string $boolean = 'and') {
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $text);
+
+            return $this->whereRaw("{$column} LIKE ? ESCAPE '!'", ['%'.$escaped.'%'], $boolean);
+        });
+
         // The reset link carries a token that logs into the account, so its
         // host comes from APP_URL — never from the request's Host or
         // X-Forwarded-Host, which a client can set (all proxies are trusted).

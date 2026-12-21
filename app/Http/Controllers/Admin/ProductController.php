@@ -23,7 +23,7 @@ class ProductController extends Controller
     {
         $products = Product::query()
             ->with(['brand', 'category', 'series'])
-            ->when($request->filled('search'), fn ($q) => $q->where('name', 'like', '%'.$request->string('search').'%'))
+            ->when($request->filled('search'), fn ($q) => $q->whereContains('name', (string) $request->string('search')))
             ->latest()
             ->paginate(15)
             ->withQueryString();

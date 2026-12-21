@@ -19,7 +19,7 @@ class ReviewController extends Controller
             ->with(['product', 'user'])
             ->when($rating >= 1 && $rating <= 5, fn ($q) => $q->where('rating', $rating))
             ->when(in_array($status, ['hidden', 'visible'], true), fn ($q) => $q->where('is_hidden', $status === 'hidden'))
-            ->when($request->filled('q'), fn ($q) => $q->whereHas('product', fn ($p) => $p->where('name', 'like', '%'.$request->string('q').'%')))
+            ->when($request->filled('q'), fn ($q) => $q->whereHas('product', fn ($p) => $p->whereContains('name', (string) $request->string('q'))))
             ->latest()
             ->paginate(20)
             ->withQueryString();
