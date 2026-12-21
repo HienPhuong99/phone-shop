@@ -2,8 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Models\Announcement;
+use App\Models\Brand;
+use App\Models\CartItem;
+use App\Models\Category;
+use App\Models\Coupon;
+use App\Models\Order;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductSeries;
+use App\Models\Review;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -26,26 +35,36 @@ class BadInputNeverCrashesTest extends TestCase
         $this->withoutMiddleware(ValidateCsrfToken::class);
         $admin = User::factory()->create(['is_admin' => true, 'email_verified_at' => now()]);
         $payloads = [[], ['name' => ['x' => 1], 'title' => ['a'], 'quantity' => 'abc', 'price' => 'x', 'code' => ['z'], 'status' => ['q'], 'rating' => 'abc', 'variant_id' => 'x', 'product_id' => ['1'], 'items' => 'x', 'email' => ['a'], 'password' => ['a'], 'current_password' => ['a'], 'password_confirmation' => ['a'], 'token' => ['a'], 'q' => ['a'], 'ids' => 'x', 'phone' => ['1'], 'province' => ['x'], 'payment_method' => ['x'], 'body' => ['x'], 'images' => 'x', 'specifications' => ['a' => 'b'], 'sort_order' => 'x', 'is_active' => ['x'], 'discount_value' => 'x', 'starts_at' => 'notadate', 'ends_at' => ['x'], 'order' => 'x', 'image_ids' => 'x', 'positions' => ['a' => 'b']], ['name' => str_repeat('x', 300000), 'quantity' => '-99999999999999999999', 'price' => '1e309', 'rating' => '999', 'email' => 'a@b', 'password' => 'x']];
+        $sub = $this->realRouteKeys($admin);
         $bad = [];
+        $calls = [];
         foreach (Route::getRoutes() as $route) {
             foreach (array_diff($route->methods(), ['GET', 'HEAD']) as $method) {
-                $uri = preg_replace('/\{[^}]+\}/', '1', $route->uri());
-                foreach ([null, $admin] as $who) {
-                    foreach ($payloads as $i => $data) {
-                        $this->app['auth']->forgetGuards();
-                        $req = $who ? $this->actingAs($who) : $this;
-                        try {
-                            $res = $req->json($method, '/'.ltrim($uri, '/'), $data);
-                            $s = $res->status();
-                        } catch (\Throwable $e) {
-                            $s = 'EX '.class_basename($e).': '.substr($e->getMessage(), 0, 100);
-                        }
-                        if (! is_int($s) || $s >= 500) {
-                            $bad[] = "$method $uri ".($who ? 'admin' : 'guest')." p$i => $s";
-                        }
+                $calls[] = [$method, $route];
+            }
+        }
+        // Deletes last: an early DELETE would leave every later route on that record a 404.
+        usort($calls, fn ($a, $b) => ($a[0] === 'DELETE') <=> ($b[0] === 'DELETE'));
+        foreach ($calls as [$method, $route]) {
+
+            // Real records, so the request reaches validation rather than a 404.
+            $uri = preg_replace_callback('/\{([^}?]+)\??\}/', fn ($m) => (string) ($sub[$m[1]] ?? '1'), $route->uri());
+            foreach ([null, $admin] as $who) {
+                foreach ($payloads as $i => $data) {
+                    $this->app['auth']->forgetGuards();
+                    $req = $who ? $this->actingAs($who) : $this;
+                    try {
+                        $res = $req->json($method, '/'.ltrim($uri, '/'), $data);
+                        $s = $res->status();
+                    } catch (\Throwable $e) {
+                        $s = 'EX '.class_basename($e).': '.substr($e->getMessage(), 0, 100);
+                    }
+                    if (! is_int($s) || $s >= 500) {
+                        $bad[] = "$method $uri ".($who ? 'admin' : 'guest')." p$i => $s";
                     }
                 }
             }
+
         }
         $this->assertSame([], $bad);
     }
@@ -90,5 +109,35 @@ class BadInputNeverCrashesTest extends TestCase
             }
         }
         $this->assertSame([], $bad);
+    }
+
+    /**
+     * One real record for every route parameter, owned by $admin where it matters.
+     *
+     * @return array<string, string|int>
+     */
+    private function realRouteKeys(User $admin): array
+    {
+        $product = Product::active()->whereHas('variants', fn ($q) => $q->where('stock', '>', 0))->firstOrFail();
+        $variant = $product->variants()->where('stock', '>', 0)->firstOrFail();
+        $image = ProductImage::create(['product_id' => $product->id, 'url' => '/images/x.webp', 'thumb_url' => '/images/x-thumb.webp', 'sort_order' => 1]);
+        $order = Order::create(['user_id' => $admin->id, 'order_code' => 'DHFUZZ1', 'total_amount' => 100000, 'payment_method' => 'cod', 'status' => 'pending']);
+        $this->actingAs($admin)->post(route('cart.store'), ['variant_id' => $variant->id, 'quantity' => 1]);
+        $this->app['auth']->forgetGuards();
+
+        return [
+            'announcement' => Announcement::create(['title' => 'A', 'message' => 'M'])->id,
+            'brand' => Brand::firstOrFail()->id,
+            'category' => Category::firstOrFail()->id,
+            'coupon' => Coupon::create(['code' => 'FUZZ', 'type' => 'percent', 'value' => 10])->id,
+            'order' => $order->id,
+            'post' => Post::firstOrFail()->slug,
+            'product_series' => ProductSeries::firstOrFail()->id,
+            'product' => $product->slug,
+            'image' => $image->id,
+            'variant' => $variant->id,
+            'review' => Review::create(['product_id' => $product->id, 'user_id' => $admin->id, 'rating' => 5, 'content' => 'Danh gia de thu du lieu sai'])->id,
+            'cartItem' => CartItem::latest('id')->firstOrFail()->id,
+        ];
     }
 }
