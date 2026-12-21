@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Post;
+use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -41,6 +43,48 @@ class BadInputNeverCrashesTest extends TestCase
                         if (! is_int($s) || $s >= 500) {
                             $bad[] = "$method $uri ".($who ? 'admin' : 'guest')." p$i => $s";
                         }
+                    }
+                }
+            }
+        }
+        $this->assertSame([], $bad);
+    }
+
+    /**
+     * Every page, fed every filter/query key the controllers read, as an array,
+     * a huge number, quote/LIKE/null-byte junk and empty: never a 500.
+     */
+    public function test_no_page_answers_a_malformed_query_string_with_a_server_error(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::factory()->create(['is_admin' => true, 'email_verified_at' => now()]);
+        $keys = ['active', 'code', 'email', 'is_featured', 'phone', 'q', 'quantity', 'rating', 'redirect', 'search', 'slugs', 'sort', 'status', 'type', 'variant_id', 'brand', 'category', 'color', 'compare', 'max_price', 'min_price', 'page', 'price', 'series', 'storage', 'to', 'topic', 'vnp_Amount', 'vnp_ResponseCode', 'vnp_TxnRef', 'vnp_SecureHash'];
+        $sets = [
+            array_fill_keys($keys, ['x' => ['y']]),
+            array_fill_keys($keys, '-99999999999999999999999'),
+            array_fill_keys($keys, "'\"<>%_\\\0".str_repeat('é', 3000)),
+            array_fill_keys($keys, ''),
+        ];
+        $product = Product::first();
+        $post = Post::first();
+        $sub = ['product' => $product?->slug, 'slug' => $product?->slug, 'post' => $post?->slug ?? 'x'];
+        $bad = [];
+        foreach (Route::getRoutes() as $route) {
+            if (! in_array('GET', $route->methods())) {
+                continue;
+            }
+            $uri = preg_replace_callback('/\{([^}?]+)\??\}/', fn ($m) => $sub[$m[1]] ?? '1', $route->uri());
+            foreach ([null, $admin] as $who) {
+                foreach ($sets as $i => $q) {
+                    $this->app['auth']->forgetGuards();
+                    $req = $who ? $this->actingAs($who) : $this;
+                    try {
+                        $s = $req->get('/'.ltrim($uri, '/').'?'.http_build_query($q))->status();
+                    } catch (\Throwable $e) {
+                        $s = 'EX '.$e->getMessage();
+                    }
+                    if (! is_int($s) || $s >= 500) {
+                        $bad[] = "$uri ".($who ? 'admin' : 'guest')." set$i => ".substr((string) $s, 0, 120);
                     }
                 }
             }
