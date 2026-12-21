@@ -74,6 +74,17 @@ class CouponTest extends TestCase
         $response->assertDontSee('KHONGTONTAI');
     }
 
+    public function test_an_empty_coupon_code_says_why_on_the_cart_page(): void
+    {
+        $this->addToCart();
+
+        $this->actingAs($this->user)->from(route('cart.index'))
+            ->post(route('cart.coupon.apply'), ['code' => ''])
+            ->assertRedirect(route('cart.index'));
+
+        $this->actingAs($this->user)->get(route('cart.index'))->assertSee('role="alert"', false);
+    }
+
     public function test_an_expired_coupon_is_rejected(): void
     {
         Coupon::create([

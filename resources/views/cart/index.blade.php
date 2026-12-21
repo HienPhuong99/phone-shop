@@ -65,9 +65,12 @@
                 @else
                     <form method="POST" action="{{ route('cart.coupon.apply') }}" class="flex items-center gap-2">
                         @csrf
-                        <input type="text" name="code" aria-label="Mã giảm giá" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã giảm giá" class="flex-1 min-w-0 rounded-xl border-line text-sm focus:border-brand focus:ring-brand uppercase placeholder:normal-case">
+                        <input type="text" name="code" required maxlength="50" aria-label="Mã giảm giá" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã giảm giá" class="flex-1 min-w-0 rounded-xl border-line text-sm focus:border-brand focus:ring-brand uppercase placeholder:normal-case">
                         <button type="submit" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-xl border-[1.5px] border-brand text-brand text-sm font-semibold hover:bg-brand hover:text-white transition">Áp dụng</button>
                     </form>
+                    @error('code')
+                        <p role="alert" class="mt-2 text-sm font-medium text-red-600">{{ $message }}</p>
+                    @enderror
                 @endif
             </div>
 
