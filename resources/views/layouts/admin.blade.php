@@ -97,6 +97,17 @@
                 show();
                 input.after(hint);
             });
+
+            // A post or product written for over two hours would hit an expired
+            // session on save and lose the text. While someone keeps typing,
+            // touch the session every 10 minutes; a tab left alone still times out.
+            let typedAt = 0;
+            document.addEventListener('input', () => { typedAt = Date.now(); });
+            setInterval(() => {
+                if (Date.now() - typedAt < 10 * 60 * 1000) {
+                    fetch(@js(route('admin.keep-alive')), { credentials: 'same-origin' });
+                }
+            }, 10 * 60 * 1000);
         </script>
     </body>
 </html>

@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    // Pinged by the admin layout while someone is typing, so a long edit does not outlive the session.
+    Route::get('keep-alive', fn () => response()->noContent())->name('keep-alive');
 
     Route::resource('products', ProductController::class)->except(['show']);
     Route::patch('products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])->name('products.toggle-status');

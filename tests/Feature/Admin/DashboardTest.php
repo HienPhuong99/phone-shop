@@ -40,6 +40,13 @@ class DashboardTest extends TestCase
         ]);
     }
 
+    public function test_the_keep_alive_ping_answers_only_admins_and_the_layout_uses_it(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.keep-alive'))->assertNoContent();
+        $this->actingAs($this->regularUser)->get(route('admin.keep-alive'))->assertRedirect();
+        $this->actingAs($this->admin)->get('/admin')->assertSee('admin\\/keep-alive', false);
+    }
+
     public function test_admin_can_view_dashboard_with_empty_widgets(): void
     {
         $response = $this->actingAs($this->admin)->get('/admin');
