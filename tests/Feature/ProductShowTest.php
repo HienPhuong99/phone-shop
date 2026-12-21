@@ -58,6 +58,18 @@ class ProductShowTest extends TestCase
         return $product;
     }
 
+    public function test_the_page_opens_on_an_option_that_is_in_stock(): void
+    {
+        $product = $this->makeProduct();
+        $product->variants()->first()->update(['stock_quantity' => 0]);
+        $inStock = ProductVariant::create([
+            'product_id' => $product->id, 'color' => 'Trắng', 'storage' => '256GB',
+            'price' => 17000000, 'sku' => 'SKU-'.uniqid(), 'stock_quantity' => 3,
+        ]);
+
+        $this->get(route('products.show', $product))->assertSee("selectedId: {$inStock->id},", false);
+    }
+
     public function test_breadcrumb_includes_a_link_to_the_products_series(): void
     {
         $product = $this->makeProduct(['name' => 'iPhone Breadcrumb', 'slug' => 'iphone-breadcrumb']);

@@ -16,7 +16,9 @@ class ProductSuggestionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $cheapestVariant = $this->variants->sortBy('price')->first();
+        // A sold-out option's price can't be bought: quote the cheapest one in stock.
+        $cheapestVariant = $this->variants->where('stock_quantity', '>', 0)->sortBy('price')->first()
+            ?? $this->variants->sortBy('price')->first();
 
         return [
             'name' => $this->name,

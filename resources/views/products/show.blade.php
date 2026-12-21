@@ -109,7 +109,7 @@
             compareAtPrice: {{ $product->compare_at_price ? (float) $product->compare_at_price : 'null' }},
             activeImage: 0,
             fading: false,
-            selectedId: {{ $product->variants->first()?->id ?? 'null' }},
+            selectedId: {{ ($product->variants->firstWhere('stock_quantity', '>', 0) ?? $product->variants->first())?->id ?? 'null' }},
             quantity: 1,
             pulse: false,
             init() {
