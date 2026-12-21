@@ -107,6 +107,13 @@ class ProductManagementTest extends TestCase
 
         $this->assertSame(1, $product->variants()->count());
 
+        // A slipped "0" must not put a phone on sale for free.
+        $this->actingAs($this->admin)->post("/admin/products/{$product->slug}/variants", [
+            'color' => 'Trắng', 'storage' => '128GB', 'price' => 0,
+            'sku' => 'SKU-TEST-0', 'stock_quantity' => 10,
+        ])->assertSessionHasErrors('price');
+        $this->assertSame(1, $product->variants()->count());
+
         $image = UploadedFile::fake()->image('gallery.jpg');
 
         $this->actingAs($this->admin)->post("/admin/products/{$product->slug}/images", [

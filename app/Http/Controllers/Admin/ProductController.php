@@ -135,7 +135,7 @@ class ProductController extends Controller
             'description' => ['nullable', 'string'],
             'specifications' => ['nullable', 'string'],
             // decimal(12,2): MySQL refuses anything bigger with a 500.
-            'base_price' => ['required', 'numeric', 'min:0', 'max:9999999999'],
+            'base_price' => ['required', 'numeric', 'min:1000', 'max:9999999999'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999', 'gt:base_price'],
             'status' => ['required', 'in:active,inactive'],
             'thumbnail' => ['nullable', ...ImageUploadService::RULE],

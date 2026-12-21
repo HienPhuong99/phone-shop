@@ -57,7 +57,7 @@ class ProductVariantController extends Controller
         return $request->validate([
             'color' => ['required', 'string', 'max:100'],
             'storage' => ['required', 'string', 'max:50'],
-            'price' => ['required', 'numeric', 'min:0', 'max:9999999999'],
+            'price' => ['required', 'numeric', 'min:1000', 'max:9999999999'],
             'sku' => ['required', 'string', 'max:100', 'unique:product_variants,sku,'.$variant?->id],
             'stock_quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
         ]);
