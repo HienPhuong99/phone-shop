@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Announcement;
+use App\Models\Cart;
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -23,14 +26,21 @@ class AlpineMarkupTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         $product = Product::active()->firstOrFail();
+        // Names with both quote kinds, as an admin may well type them.
+        $product->update(['name' => 'iPhone "Pro" Zebra\'s <b>']);
+        $other = Product::active()->whereKeyNot($product->id)->firstOrFail();
+        Announcement::create(['title' => 'Sale "Tết" it\'s on', 'message' => 'Giảm "20%" it\'s', 'active' => true]);
+        $post = Post::factory()->create(['title' => 'Bài "hay" it\'s']);
         $customer = User::factory()->create();
         $admin = User::factory()->create(['is_admin' => true]);
+        Cart::create(['user_id' => $customer->id])->items()->create(['variant_id' => $product->variants()->firstOrFail()->id, 'quantity' => 1]);
 
         $pages = [
-            [null, '/'], [null, '/san-pham'], [null, route('products.show', $product->slug)], [null, '/tim-kiem?q=iphone'],
-            [null, '/thu-cu-doi-moi'], [null, '/so-sanh'], [null, '/tin-tuc'], [null, '/login'], [null, '/register'],
-            [$customer, '/gio-hang'], [$customer, '/profile'], [$customer, '/don-hang'],
+            [null, '/'], [null, '/san-pham'], [null, route('products.show', $product->slug)], [null, '/tim-kiem?q=iphone'], [null, '/tim-kiem?q=zebra'],
+            [null, '/thu-cu-doi-moi'], [null, '/so-sanh?slugs='.$product->slug.','.$other->slug], [null, route('pages.installment')], [null, '/tin-tuc'], [null, '/login'], [null, '/register'],
+            [$customer, '/gio-hang'], [$customer, route('checkout.index')], [$customer, route('wishlist.index')], [$customer, '/profile'], [$customer, '/don-hang'],
             [$admin, '/admin'], [$admin, route('admin.products.edit', $product)], [$admin, '/admin/products/create'],
+            [$admin, route('admin.posts.create')], [$admin, route('admin.posts.edit', $post)], [$admin, route('admin.orders.index')],
         ];
 
         foreach ($pages as [$user, $url]) {
@@ -45,6 +55,16 @@ class AlpineMarkupTest extends TestCase
 
                 if (str_starts_with($data, '{')) {
                     $this->assertStringEndsWith('}', $data, "$url: x-data cut short: ".substr($data, -80));
+                }
+            }
+
+            // Any Alpine expression a quote cut short leaves its brackets open.
+            foreach ((new DOMXPath($dom))->query('//@*') as $attr) {
+                if (preg_match('/^(x-|@|:)/', $attr->nodeName)) {
+                    // Brackets inside quoted strings or escaped in a regex don't count.
+                    $v = preg_replace(['/\\\\./', "/'[^']*'|\"[^\"]*\"|`[^`]*`/"], '', $attr->nodeValue);
+                    $this->assertTrue(substr_count($v, '{') === substr_count($v, '}') && substr_count($v, '(') === substr_count($v, ')'),
+                        "$url: {$attr->nodeName} unbalanced: ".substr($v, 0, 120));
                 }
             }
         }
