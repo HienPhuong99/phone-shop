@@ -323,6 +323,18 @@ class ProductListingTest extends TestCase
         $this->get('/san-pham?storage=1TB&in_stock=1')->assertDontSee('iPhone Hồng 1TB')->assertSee('iPhone Không Có Hồng 1TB');
     }
 
+    public function test_a_sold_out_cheaper_version_is_not_the_price_on_the_card_or_the_one_the_page_opens_on(): void
+    {
+        $product = $this->makeProduct(['name' => 'iPhone Hết Bản Rẻ']);
+        $this->makeVariant($product, ['storage' => '256GB', 'price' => 22000000, 'stock_quantity' => 3]);
+        $soldOut = $this->makeVariant($product, ['storage' => '128GB', 'price' => 18000000, 'stock_quantity' => 0]);
+        $inStock = $this->makeVariant($product, ['storage' => '512GB', 'price' => 20000000, 'stock_quantity' => 3]);
+
+        $this->get('/san-pham')->assertSee('20.000.000đ')->assertDontSee('18.000.000đ');
+        $this->get(route('products.show', $product->slug))->assertSee('selectedId: '.$inStock->id.',', false);
+        $this->assertNotSame($soldOut->id, $inStock->id);
+    }
+
     public function test_a_price_range_typed_the_wrong_way_round_still_finds_phones(): void
     {
         $this->makeVariant($this->makeProduct(['name' => 'iPhone Tam Trung', 'base_price' => 15000000]));

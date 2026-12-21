@@ -207,19 +207,16 @@ class Product extends Model
     }
 
     /**
-     * The cheapest loaded version that fits the list's filters, for the card:
-     * filtering for 1TB should show, and open, the 1TB — not the 128GB. Null
-     * when nothing narrows the versions down.
+     * The version a card shows and the product page opens on: the cheapest
+     * one that can be bought, among those fitting the list's filters (all of
+     * them with none) — filtering for 1TB shows the 1TB, and a sold-out
+     * 128GB is not the price on offer.
      *
      * @param  array<string, mixed>  $filters
      */
     public function cheapestMatchingVariant(array $filters): ?ProductVariant
     {
         $f = self::versionFilters($filters);
-
-        if ($f === []) {
-            return null;
-        }
 
         return $this->variants
             ->filter(fn (ProductVariant $v) => (! isset($f['min_price']) || (float) $v->price >= (float) $f['min_price'])

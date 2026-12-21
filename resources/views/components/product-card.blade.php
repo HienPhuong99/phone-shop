@@ -1,6 +1,8 @@
 @props(['product'])
 
 @php
+    // The version on offer: the filtered one, else the cheapest still in stock.
+    $shown = $product->listed_variant ?? $product->cheapestMatchingVariant([]);
     $stockToneClasses = match ($product->stock_status) {
         'out_of_stock' => 'text-red-600',
         'low_stock' => 'text-amber-700',
@@ -37,8 +39,8 @@
 
             <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
                 {{-- On a filtered list, the price of the version that matched. --}}
-                <p class="text-brand font-bold">{{ number_format($product->listed_variant?->price ?? $product->base_price, 0, ',', '.') }}đ</p>
-                @if ($product->discount_percent && ! $product->listed_variant)
+                <p class="text-brand font-bold">{{ number_format($shown?->price ?? $product->base_price, 0, ',', '.') }}đ</p>
+                @if ($product->discount_percent && (! $shown || (float) $shown->price === (float) $product->base_price))
                     <p class="text-xs text-ink-soft line-through">{{ number_format($product->compare_at_price, 0, ',', '.') }}đ</p>
                 @endif
             </div>
