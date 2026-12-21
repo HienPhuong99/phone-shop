@@ -23,7 +23,7 @@
             </div>
 
             <p class="mt-5 text-xs font-bold tracking-wide uppercase text-ink-soft">{{ $product->series->name }}</p>
-            <h3 class="mt-1 text-lg font-bold text-ink group-hover:text-brand transition">{{ $product->name }}</h3>
+            <p class="mt-1 text-lg font-bold text-ink group-hover:text-brand transition">{{ $product->name }}</p>
 
             @if ($product->featured_tagline)
                 <p class="mt-2 text-sm text-ink-soft italic line-clamp-2 max-w-sm">&ldquo;{{ $product->featured_tagline }}&rdquo;</p>

@@ -86,7 +86,7 @@
                             <circle cx="12" cy="12" r="9" />
                         </svg>
                     </div>
-                    <h3 class="font-bold text-base text-ink">Sản phẩm chính hãng</h3>
+                    <h2 class="font-bold text-base text-ink">Sản phẩm chính hãng</h2>
                 </div>
                 <p class="text-sm text-ink-soft">100% điện thoại có nguồn gốc rõ ràng, kiểm định chất lượng kỹ lưỡng trước khi đến tay bạn.</p>
             </div>
@@ -98,7 +98,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l1.8 1.8L14.8 10" />
                         </svg>
                     </div>
-                    <h3 class="font-bold text-base text-ink">Bảo hành uy tín</h3>
+                    <h2 class="font-bold text-base text-ink">Bảo hành uy tín</h2>
                 </div>
                 <p class="text-sm text-ink-soft">Chính sách bảo hành minh bạch, hỗ trợ kỹ thuật tận tâm và đổi trả nhanh chóng.</p>
             </div>
@@ -109,7 +109,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 3L4 14h6l-1 7 9-11h-6z" />
                         </svg>
                     </div>
-                    <h3 class="font-bold text-base text-ink">Giao hàng nhanh chóng</h3>
+                    <h2 class="font-bold text-base text-ink">Giao hàng nhanh chóng</h2>
                 </div>
                 <p class="text-sm text-ink-soft">Đóng gói tiêu chuẩn an toàn, vận chuyển toàn quốc và cho phép đồng kiểm khi nhận hàng.</p>
             </div>

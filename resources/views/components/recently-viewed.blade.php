@@ -37,7 +37,8 @@
         <template x-for="item in items" :key="item.slug">
             <a :href="item.url" class="block bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
                 <div class="aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
-                    <img :src="item.thumbnail" :alt="item.name" loading="lazy" class="w-full h-full object-cover">
+                    <template x-if="item.thumbnail"><img :src="item.thumbnail" :alt="item.name" loading="lazy" class="w-full h-full object-cover"></template>
+                    <template x-if="! item.thumbnail"><img src="{{ asset('images/logo-icon.svg') }}" alt="" class="w-1/3 opacity-40"></template>
                 </div>
                 <div class="p-3">
                     <p class="text-[11px] font-bold tracking-wide uppercase text-ink-soft truncate" x-text="item.series"></p>

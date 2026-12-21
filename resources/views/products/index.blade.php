@@ -49,6 +49,7 @@
                         Không tìm thấy sản phẩm phù hợp.
                     </div>
                 @else
+                    <h2 class="sr-only">Danh sách sản phẩm</h2>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
                         @foreach ($products as $product)
                             <x-product-card :product="$product" />

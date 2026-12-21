@@ -26,6 +26,7 @@
     </label>
 
     <form method="GET" action="{{ $action }}" class="hidden peer-checked:block lg:!block p-5 space-y-6">
+        <h2 class="sr-only">Bộ lọc sản phẩm</h2>
         {{ $hiddenFields ?? '' }}
         <input type="hidden" name="sort" value="{{ request('sort') }}">
 

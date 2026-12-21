@@ -35,6 +35,7 @@
         @if ($posts->isEmpty())
             <p class="mt-8 text-sm text-ink-soft">Chưa có bài viết nào trong mục này.</p>
         @else
+            <h2 class="sr-only">Danh sách bài viết</h2>
             <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 @foreach ($posts as $post)
                     <x-post-card :post="$post" />
