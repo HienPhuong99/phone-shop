@@ -26,6 +26,8 @@ class OrderPlaced extends Notification
     {
         $order = $this->order->loadMissing('items', 'address');
         $money = fn ($amount) => number_format((float) $amount, 0, ',', '.').'đ';
+        // Mail lines are Markdown: a name typed as "[x](http://…)" would turn into a link.
+        $text = fn (?string $value) => addcslashes((string) $value, '\\`*_{}[]()#+-.!|~');
 
         $mail = (new MailMessage)
             ->subject("Xác nhận đơn hàng #{$order->order_code}")
@@ -35,7 +37,7 @@ class OrderPlaced extends Notification
                 : "Đơn #{$order->order_code} đã được ghi nhận. Bạn thanh toán khi nhận hàng.");
 
         foreach ($order->items as $item) {
-            $mail->line("- {$item->product_name_snapshot} ({$item->variant_label_snapshot}) × {$item->quantity}: ".$money($item->price_snapshot * $item->quantity));
+            $mail->line('- '.$text($item->product_name_snapshot).' ('.$text($item->variant_label_snapshot).") × {$item->quantity}: ".$money($item->price_snapshot * $item->quantity));
         }
 
         if ((float) $order->discount_amount > 0) {
@@ -45,7 +47,7 @@ class OrderPlaced extends Notification
         return $mail
             ->line('Phí vận chuyển: '.$money($order->shipping_fee))
             ->line('**Tổng cộng: '.$money($order->total_amount).'**')
-            ->line("Giao tới: {$order->address->recipient_name}, {$order->address->phone}, {$order->address->address_line}, {$order->address->province}")
+            ->line('Giao tới: '.$text("{$order->address->recipient_name}, {$order->address->phone}, {$order->address->address_line}, {$order->address->province}"))
             ->action('Xem đơn hàng', route('orders.show', $order))
             ->line('Cần hỗ trợ? Gọi cửa hàng qua số '.config('shop.phone').'.');
     }
