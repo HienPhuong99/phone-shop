@@ -24,11 +24,11 @@
                     @endif
                 </div>
                 <div class="flex items-center gap-3 text-sm">
-                    <a href="{{ route('admin.product-series.edit', $series) }}" class="text-brand hover:underline">Sửa</a>
+                    <a href="{{ route('admin.product-series.edit', $series) }}" class="inline-flex items-center min-h-[44px] px-1 text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.product-series.destroy', $series) }}" onsubmit="return confirm('Xoá dòng sản phẩm này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
+                        <button type="submit" class="inline-flex items-center min-h-[44px] px-1 text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

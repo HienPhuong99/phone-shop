@@ -12,11 +12,11 @@
                     <p class="text-sm text-gray-500">{{ $category->slug }} @if($category->parent) — thuộc {{ $category->parent->name }} @endif</p>
                 </div>
                 <div class="flex items-center gap-3 text-sm">
-                    <a href="{{ route('admin.categories.edit', $category) }}" class="text-brand hover:underline">Sửa</a>
+                    <a href="{{ route('admin.categories.edit', $category) }}" class="inline-flex items-center min-h-[44px] px-1 text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Xoá danh mục này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
+                        <button type="submit" class="inline-flex items-center min-h-[44px] px-1 text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

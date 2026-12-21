@@ -34,7 +34,7 @@
                     default => 'bg-gray-100 text-gray-600',
                 };
             @endphp
-            <div class="flex items-center justify-between p-4 gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4">
                 <div class="min-w-0">
                     <p class="font-medium text-gray-900 truncate">{{ $post->title }}</p>
                     <p class="text-sm text-gray-500 truncate">
@@ -50,12 +50,12 @@
                 </div>
                 <div class="flex items-center gap-3 text-sm shrink-0">
                     <span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $statusColor }}">{{ $post->status_label }}</span>
-                    <a href="{{ route('posts.show', $post->slug) }}" target="_blank" class="text-gray-500 hover:underline">Xem</a>
-                    <a href="{{ route('admin.posts.edit', $post) }}" class="text-brand hover:underline">Sửa</a>
+                    <a href="{{ route('posts.show', $post->slug) }}" target="_blank" class="inline-flex items-center min-h-[44px] px-1 text-gray-500 hover:underline">Xem</a>
+                    <a href="{{ route('admin.posts.edit', $post) }}" class="inline-flex items-center min-h-[44px] px-1 text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.posts.destroy', $post) }}" onsubmit="return confirm('Xoá bài viết này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
+                        <button type="submit" class="inline-flex items-center min-h-[44px] px-1 text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

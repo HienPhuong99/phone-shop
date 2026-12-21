@@ -75,6 +75,6 @@
             @endif
         </div>
 
-        <a href="{{ route('admin.orders.index') }}" class="inline-block mt-4 text-brand hover:underline text-sm">&larr; Quay lại danh sách</a>
+        <a href="{{ route('admin.orders.index') }}" class="inline-flex items-center min-h-[44px] mt-2 text-brand hover:underline text-sm">&larr; Quay lại danh sách</a>
     </div>
 </x-admin-layout>

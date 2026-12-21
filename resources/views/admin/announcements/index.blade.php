@@ -30,11 +30,11 @@
                     <span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $statusColor }}">
                         {{ $announcement->schedule_label }}
                     </span>
-                    <a href="{{ route('admin.announcements.edit', $announcement) }}" class="text-brand hover:underline">Sửa</a>
+                    <a href="{{ route('admin.announcements.edit', $announcement) }}" class="inline-flex items-center min-h-[44px] px-1 text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" onsubmit="return confirm('Xoá thông báo này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
+                        <button type="submit" class="inline-flex items-center min-h-[44px] px-1 text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

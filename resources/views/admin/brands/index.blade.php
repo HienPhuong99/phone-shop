@@ -12,11 +12,11 @@
                     <p class="text-sm text-gray-500">{{ $brand->slug }}</p>
                 </div>
                 <div class="flex items-center gap-3 text-sm">
-                    <a href="{{ route('admin.brands.edit', $brand) }}" class="text-brand hover:underline">Sửa</a>
+                    <a href="{{ route('admin.brands.edit', $brand) }}" class="inline-flex items-center min-h-[44px] px-1 text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.brands.destroy', $brand) }}" onsubmit="return confirm('Xoá thương hiệu này?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:underline">Xoá</button>
+                        <button type="submit" class="inline-flex items-center min-h-[44px] px-1 text-red-600 hover:underline">Xoá</button>
                     </form>
                 </div>
             </div>

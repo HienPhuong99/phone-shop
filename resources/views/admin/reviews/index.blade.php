@@ -60,7 +60,7 @@
                                 <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Xoá đánh giá này?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:underline">Xoá</button>
+                                    <button type="submit" class="inline-flex items-center min-h-[44px] px-1 text-red-600 hover:underline">Xoá</button>
                                 </form>
                             </div>
                         </td>

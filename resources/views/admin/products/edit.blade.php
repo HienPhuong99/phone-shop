@@ -141,8 +141,8 @@
                                 <input type="text" name="sku" value="{{ $variant->sku }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
                             </label>
                             <div class="col-span-2 flex items-center justify-between gap-2">
-                                <button type="submit" class="text-sm font-medium text-brand-dark hover:underline">Lưu</button>
-                                <button type="submit" form="delete-variant-{{ $variant->id }}" class="text-sm text-red-600 hover:underline">Xoá biến thể này</button>
+                                <button type="submit" class="inline-flex items-center min-h-[44px] px-1 text-sm font-medium text-brand-dark hover:underline">Lưu</button>
+                                <button type="submit" form="delete-variant-{{ $variant->id }}" class="inline-flex items-center min-h-[44px] px-1 text-sm text-red-600 hover:underline">Xoá biến thể này</button>
                             </div>
                         </form>
                     @endforeach
@@ -199,7 +199,7 @@
                 <form method="POST" action="{{ route('admin.products.images.store', $product) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
                     @csrf
                     <input type="file" name="image" accept="image/*" required aria-label="Chọn ảnh để thêm" class="text-sm max-w-full">
-                    <button type="submit" class="text-white bg-brand hover:bg-brand-dark px-3 py-1.5 rounded-md text-xs">Thêm ảnh</button>
+                    <button type="submit" class="min-h-[44px] text-white bg-brand hover:bg-brand-dark px-4 py-2 rounded-md text-sm font-medium">Thêm ảnh</button>
                 </form>
             </section>
         </div>
