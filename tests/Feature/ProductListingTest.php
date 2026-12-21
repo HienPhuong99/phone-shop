@@ -333,6 +333,11 @@ class ProductListingTest extends TestCase
         $this->get('/san-pham')->assertSee('20.000.000đ')->assertDontSee('18.000.000đ');
         $this->get(route('products.show', $product->slug))->assertSee('selectedId: '.$inStock->id.',', false);
         $this->assertNotSame($soldOut->id, $inStock->id);
+
+        // Sorted by that same price: 20tr sits above a 19tr phone only when cheapest-first is reversed.
+        $this->makeVariant($this->makeProduct(['name' => 'iPhone Mười Chín']), ['price' => 19000000]);
+        $this->get('/san-pham?sort=price_asc')->assertSeeInOrder(['iPhone Mười Chín', 'iPhone Hết Bản Rẻ']);
+        $this->get('/san-pham?sort=price_desc')->assertSeeInOrder(['iPhone Hết Bản Rẻ', 'iPhone Mười Chín']);
     }
 
     public function test_a_price_range_typed_the_wrong_way_round_still_finds_phones(): void

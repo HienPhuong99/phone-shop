@@ -25,6 +25,9 @@ class Product extends Model
      */
     private const LOW_STOCK_THRESHOLD = 5;
 
+    /** Cheapest in-stock version's price, else base_price (all sold out). */
+    private const OFFER_PRICE_SQL = 'COALESCE((SELECT MIN(price) FROM product_variants WHERE product_variants.product_id = products.id AND stock_quantity > 0), base_price)';
+
     /**
      * Mirrors the products table's own default(false) for is_featured
      * (migration 2026_09_16_075458). Without this, a freshly created()
@@ -261,8 +264,9 @@ class Product extends Model
     public function scopeSorted(Builder $query, ?string $sort): Builder
     {
         return match ($sort) {
-            'price_asc' => $query->orderBy('base_price'),
-            'price_desc' => $query->orderByDesc('base_price'),
+            // The price on the card: the cheapest version still in stock.
+            'price_asc' => $query->orderByRaw(self::OFFER_PRICE_SQL),
+            'price_desc' => $query->orderByRaw(self::OFFER_PRICE_SQL.' DESC'),
             // "* 1.0" forces floating-point division — on SQLite, dividing
             // two integer columns truncates to 0 for every product whose
             // discount is under 100%, which silently broke this sort.
