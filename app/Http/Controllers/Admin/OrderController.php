@@ -51,8 +51,9 @@ class OrderController extends Controller
 
             // A completed order is in the customer's hands: cancelling it would
             // put phones back in stock that the shop no longer has. A return
-            // is handled as a return, not as a cancellation.
-            if ($order->status === Order::STATUS_COMPLETED && $data['status'] === Order::STATUS_CANCELLED) {
+            // is handled as a return, not as a cancellation. Final like a
+            // cancel, or "back to pending, then cancel" gets round it.
+            if ($order->status === Order::STATUS_COMPLETED && $data['status'] !== Order::STATUS_COMPLETED) {
                 return 'completed';
             }
 
@@ -70,7 +71,7 @@ class OrderController extends Controller
         }
 
         if ($updated === 'completed') {
-            return back()->with('error', 'Đơn đã hoàn thành (khách đã nhận hàng) nên không thể huỷ.');
+            return back()->with('error', 'Đơn đã hoàn thành (khách đã nhận hàng) nên không đổi trạng thái được nữa. Đổi trả xử lý riêng.');
         }
 
         return back()->with('status', 'Đã cập nhật trạng thái đơn hàng.');

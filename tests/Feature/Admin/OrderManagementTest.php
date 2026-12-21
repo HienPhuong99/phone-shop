@@ -87,6 +87,18 @@ class OrderManagementTest extends TestCase
         $this->assertSame(3, $this->variant->fresh()->stock_quantity);
     }
 
+    public function test_a_completed_order_cannot_be_cancelled_by_first_moving_it_back(): void
+    {
+        $this->order->update(['status' => Order::STATUS_COMPLETED]);
+
+        foreach (['pending', 'cancelled'] as $status) {
+            $this->actingAs($this->admin)->patch(route('admin.orders.update', $this->order), ['status' => $status]);
+        }
+
+        $this->assertSame(Order::STATUS_COMPLETED, $this->order->fresh()->status);
+        $this->assertSame(3, $this->variant->fresh()->stock_quantity);
+    }
+
     public function test_a_cancelled_order_cannot_be_reopened(): void
     {
         $this->order->update(['status' => Order::STATUS_CANCELLED]);

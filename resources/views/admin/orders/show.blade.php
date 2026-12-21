@@ -8,12 +8,14 @@
                 </div>
 
                 <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="flex items-center gap-2"
-                      onsubmit="return this.status.value !== 'cancelled' || this.status.value === @js($order->status) || confirm(@js('Huỷ đơn '.$order->order_code.'? Hàng sẽ được trả lại kho và đơn đã huỷ không mở lại được.'))">
+                      onsubmit="return this.status.value === @js($order->status)
+                          || (this.status.value === 'cancelled' ? confirm(@js('Huỷ đơn '.$order->order_code.'? Hàng sẽ được trả lại kho và đơn đã huỷ không mở lại được.'))
+                          : this.status.value !== 'completed' || confirm(@js('Đánh dấu đơn '.$order->order_code.' hoàn thành? Đơn hoàn thành không đổi trạng thái được nữa.')))">
                     @csrf
                     @method('PATCH')
                     <select name="status" aria-label="Trạng thái đơn hàng" class="text-sm rounded-md border-gray-300">
                         @foreach (['pending' => 'Chờ xử lý', 'paid' => 'Đã thanh toán', 'shipping' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã huỷ'] as $value => $label)
-                            <option value="{{ $value }}" {{ $order->status === $value ? 'selected' : '' }} @disabled($order->status === 'completed' && $value === 'cancelled')>{{ $label }}</option>
+                            <option value="{{ $value }}" {{ $order->status === $value ? 'selected' : '' }} @disabled(in_array($order->status, ['completed', 'cancelled'], true) && $value !== $order->status)>{{ $label }}</option>
                         @endforeach
                     </select>
                     <button type="submit" class="text-sm bg-brand hover:bg-brand-dark text-white px-3 py-1.5 rounded-md">Cập nhật</button>
