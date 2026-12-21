@@ -29,7 +29,7 @@
                     <th class="px-4 py-3">Nội dung</th>
                     <th class="px-4 py-3">Ngày</th>
                     <th class="px-4 py-3">Trạng thái</th>
-                    <th class="px-4 py-3"></th>
+                    <th class="px-4 py-3"><span class="sr-only">Thao tác</span></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
