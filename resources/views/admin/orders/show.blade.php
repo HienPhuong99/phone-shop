@@ -23,16 +23,16 @@
             @if ($order->address)
                 <div class="mb-4 text-sm">
                     <p class="font-medium text-gray-900">Giao đến</p>
-                    <p class="text-gray-600">{{ $order->address->recipient_name }} — {{ $order->address->phone }}</p>
+                    <p class="text-gray-600">{{ $order->address->recipient_name }} — <a href="tel:{{ preg_replace('/[^0-9+]/', '', $order->address->phone) }}" class="font-medium text-brand hover:underline">{{ $order->address->phone }}</a></p>
                     <p class="text-gray-600">{{ $order->address->address_line }}{{ $order->address->province ? ', '.$order->address->province : '' }}</p>
                 </div>
             @endif
 
             <div class="divide-y divide-gray-100 border-t border-gray-100">
                 @foreach ($order->items as $item)
-                    <div class="flex justify-between py-3 text-sm">
+                    <div class="flex justify-between gap-3 py-3 text-sm">
                         <span class="text-gray-600">{{ $item->product_name_snapshot }} ({{ $item->variant_label_snapshot }}) x{{ $item->quantity }}</span>
-                        <span class="text-gray-900">{{ number_format($item->subtotal, 0, ',', '.') }}đ</span>
+                        <span class="shrink-0 text-gray-900">{{ number_format($item->subtotal, 0, ',', '.') }}đ</span>
                     </div>
                 @endforeach
             </div>
