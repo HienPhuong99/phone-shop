@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // The shop never hands out signed links to private files: no route for them.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
