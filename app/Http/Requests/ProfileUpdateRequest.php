@@ -32,8 +32,10 @@ class ProfileUpdateRequest extends FormRequest
             // Moving the sign-in email is how a stolen session becomes a stolen
             // account (new email -> forgot password), so it needs the password.
             'current_password' => [
+                'bail',
                 Rule::requiredIf(fn () => ! is_string($this->input('email')) || mb_strtolower($this->input('email')) !== mb_strtolower($this->user()->email)),
                 'nullable',
+                'string',
                 'current_password',
             ],
         ];
