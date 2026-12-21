@@ -63,13 +63,9 @@ class Product extends Model
         // during `db:seed` — DatabaseSeeder uses WithoutModelEvents, so
         // ProductSeeder sets search_text itself via buildSearchText().
         static::saving(function (self $product): void {
-            $seriesName = $product->series_id
-                ? ProductSeries::whereKey($product->series_id)->value('name')
-                : null;
+            $seriesName = ProductSeries::whereKey($product->series_id)->value('name');
 
-            $categoryName = $product->category_id
-                ? Category::whereKey($product->category_id)->value('name')
-                : null;
+            $categoryName = Category::whereKey($product->category_id)->value('name');
 
             $product->search_text = self::buildSearchText($product->name, $seriesName, $categoryName);
 

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -54,5 +55,16 @@ class EmailVerificationTest extends TestCase
         $this->actingAs($user)->get($verificationUrl);
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_an_already_verified_customer_is_sent_on_instead_of_mailed_again(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), ['id' => $user->id, 'hash' => sha1($user->email)]);
+
+        $this->actingAs($user)->get($url)->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+        $this->actingAs($user)->post(route('verification.send'))->assertRedirect(route('dashboard', absolute: false));
+        Notification::assertNothingSent();
     }
 }
