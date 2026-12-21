@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Product;
+use Database\Factories\ProductFactory;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
@@ -22,13 +23,22 @@ class PruneDemoProducts extends Command
      *
      * @var string
      */
-    protected $description = 'Delete leftover Product::factory() demo rows (random 4-digit slugs) that predate ProductSeeder, one-off cleanup for envs seeded before the real catalog existed';
+    protected $description = 'Delete leftover Product::factory() demo rows (a model name + 4 random digits) that predate ProductSeeder, one-off cleanup for envs seeded before the real catalog existed';
 
     public function handle(): int
     {
         $realSlugs = $this->realCatalogSlugs();
 
-        $stale = Product::query()->whereNotIn('slug', $realSlugs)->get(['id', 'name', 'slug']);
+        $modelSlugs = collect(array_keys(ProductFactory::CATALOG))->map(fn (string $model) => Str::slug($model))
+            ->merge($realSlugs)->unique()->all();
+
+        // Only the factory's shape — a known model name plus 4 random digits.
+        // "Not in the seeder" alone would also take every product the shop
+        // has added in the admin since (an "iPhone 17 Pro", say).
+        $stale = Product::query()->whereNotIn('slug', $realSlugs)->get(['id', 'name', 'slug'])
+            ->filter(fn (Product $product) => preg_match('/^(.+)-\d{4}$/', $product->slug, $m) === 1
+                && in_array($m[1], $modelSlugs, true))
+            ->values();
 
         if ($stale->isEmpty()) {
             $this->info('Khong co san pham demo nao can xoa.');
