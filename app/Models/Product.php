@@ -227,7 +227,8 @@ class Product extends Model
                 && (! isset($f['storage']) || in_array($v->storage, Arr::wrap($f['storage']), true))
                 && (! isset($f['color']) || in_array($v->color, Arr::wrap($f['color']), true))
                 && (! isset($f['in_stock']) || $v->stock_quantity > 0))
-            ->sortBy(fn (ProductVariant $v) => (float) $v->price)
+            // One that can be bought first, then the cheapest.
+            ->sortBy([fn (ProductVariant $a, ProductVariant $b) => ($b->stock_quantity > 0) <=> ($a->stock_quantity > 0), fn (ProductVariant $a, ProductVariant $b) => (float) $a->price <=> (float) $b->price])
             ->first();
     }
 
@@ -321,7 +322,8 @@ class Product extends Model
      */
     public function getTotalStockAttribute(): int
     {
-        return (int) $this->variants->sum('stock_quantity');
+        // On a filtered list the card speaks for the version it shows.
+        return (int) ($this->listed_variant?->stock_quantity ?? $this->variants->sum('stock_quantity'));
     }
 
     public function getStockStatusAttribute(): string
