@@ -179,7 +179,8 @@ Không có credential thật, luồng COD vẫn hoạt động đầy đủ; lu�
 
 1. **Volume cho ảnh:** ổ đĩa của dịch vụ bị xoá mỗi lần deploy, nên ảnh admin tải lên phải nằm trên Volume. Tạo Volume và gắn vào `/app/storage/app/public`; nếu không, mọi ảnh sản phẩm/bài viết sẽ mất sau lần deploy kế tiếp.
 2. **Biến môi trường:** `APP_URL` là địa chỉ thật (link đặt lại mật khẩu và link ảnh dùng nó), `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`; thông tin shop `SHOP_PHONE`, `SHOP_EMAIL`, `SHOP_STREET`, `SHOP_DISTRICT`, `SHOP_CITY`; VNPay `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` (khi chạy thật thì thêm `VNPAY_URL` của cổng thật, mặc định đang là sandbox); gửi thư `MAIL_MAILER` (ví dụ `smtp`) cùng `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` — để `log` thì khách không nhận được thư xác nhận đơn hay đặt lại mật khẩu.
-3. **IPN VNPay:** trỏ về `https://<tên-miền>/vnpay/ipn`.
+3. **Nhật ký:** để trống `LOG_CHANNEL`/`LOG_STACK` (hoặc `LOG_STACK=stderr`) thì lỗi và cảnh báo — như "đơn đã huỷ nhưng khách đã trả VNPay, cần hoàn tiền" — hiện ở tab Logs của Railway. Đặt `single` thì chúng nằm trong file bị xoá mỗi lần deploy.
+4. **IPN VNPay:** trỏ về `https://<tên-miền>/vnpay/ipn`.
 
 ## Chạy test
 

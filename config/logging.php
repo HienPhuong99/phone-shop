@@ -54,7 +54,9 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            // In production a file under storage/logs is unreadable from Railway's
+            // dashboard and lost on every deploy: write to stderr, which it shows.
+            'channels' => explode(',', (string) env('LOG_STACK', env('APP_ENV') === 'production' ? 'stderr' : 'single')),
             'ignore_exceptions' => false,
         ],
 
