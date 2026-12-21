@@ -235,7 +235,7 @@
                     maxlength="100"
                     class="flex-1 min-w-0 border-0 p-0 text-sm text-ink focus:ring-0"
                 >
-                <button type="button" x-show="q.length > 0" x-cloak @click="q = ''; results = []; total = 0" class="text-ink-soft text-lg leading-none px-1">&times;</button>
+                <button type="button" x-show="q.length > 0" x-cloak @click="q = ''; results = []; total = 0" aria-label="Xoá nội dung tìm" class="text-ink-soft text-lg leading-none px-1">&times;</button>
             </div>
         </div>
 

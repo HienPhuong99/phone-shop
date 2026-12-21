@@ -278,21 +278,21 @@
                 <!-- Ưu đãi kèm theo -->
                 <div class="mt-5 rounded-xl border border-line bg-paper/70 divide-y divide-line overflow-hidden">
                     <div class="flex items-center gap-2.5 px-3.5 py-2.5">
-                        <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center text-[11px] font-bold">✓</span>
+                        <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center"><x-spec-icon name="warranty" class="h-4 w-4" /></span>
                         <span class="text-xs text-ink">Bảo hành chính hãng 12 tháng, 1 đổi 1 trong 30 ngày đầu</span>
                     </div>
                     <a href="{{ route('pages.services') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-white transition">
-                        <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center text-[11px] font-bold">%</span>
+                        <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center"><x-spec-icon name="percent" class="h-4 w-4" /></span>
                         <span class="text-xs text-ink">
                             Trả góp 0% — từ <span class="font-semibold" x-text="new Intl.NumberFormat('vi-VN').format(monthlyInstallment) + 'đ'"></span>/tháng (12 tháng)
                         </span>
                     </a>
                     <div class="flex items-center gap-2.5 px-3.5 py-2.5">
-                        <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center text-[11px] font-bold">⇄</span>
+                        <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center"><x-spec-icon name="swap" class="h-4 w-4" /></span>
                         <span class="text-xs text-ink">Thu cũ lên đời, trừ thẳng vào hoá đơn</span>
                     </div>
                     <div class="flex items-center gap-2.5 px-3.5 py-2.5">
-                        <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center text-[11px] font-bold">⚡</span>
+                        <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center"><x-spec-icon name="truck" class="h-4 w-4" /></span>
                         <span class="text-xs text-ink">Giao hàng toàn quốc, nội thành 2-4 giờ</span>
                     </div>
                 </div>
