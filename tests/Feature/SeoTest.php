@@ -128,7 +128,13 @@ class SeoTest extends TestCase
         $this->get(route('sitemap'))
             ->assertSee(e($seriesUrl), false)
             ->assertSee(e(route('products.index', ['category' => 'dien-thoai'])), false)
-            ->assertSee(e($topicUrl), false);
+            ->assertDontSee(e($topicUrl), false);
+
+        Post::factory()->create(['topic' => 'so-sanh']);
+        Post::factory()->draft()->create(['topic' => 'huong-dan']);
+        $this->get(route('sitemap'))
+            ->assertSee(e($topicUrl), false)
+            ->assertDontSee(e(route('posts.index', ['chu-de' => 'huong-dan'])), false);
     }
 
     public function test_second_listing_page_keeps_its_own_canonical(): void

@@ -52,7 +52,8 @@ class SitemapController extends Controller
             $urls[] = ['loc' => route('products.index', ['category' => $category->slug]), 'changefreq' => 'daily'];
         }
 
-        foreach (array_keys(Post::TOPICS) as $topic) {
+        // Only topics with an article: an empty list is no page to rank.
+        foreach (Post::published()->distinct()->pluck('topic')->intersect(array_keys(Post::TOPICS)) as $topic) {
             $urls[] = ['loc' => route('posts.index', ['chu-de' => $topic]), 'changefreq' => 'weekly'];
         }
 
