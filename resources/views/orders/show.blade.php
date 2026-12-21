@@ -30,7 +30,13 @@
             <div class="divide-y divide-line border-t border-line">
                 @foreach ($order->items as $item)
                     <div class="flex justify-between gap-3 py-3 text-sm">
-                        <span class="text-ink-soft">{{ $item->product_name_snapshot }} ({{ $item->variant_label_snapshot }}) x{{ $item->quantity }}</span>
+                        <span class="text-ink-soft">
+                            {{ $item->product_name_snapshot }} ({{ $item->variant_label_snapshot }}) x{{ $item->quantity }}
+                            {{-- Delivered: the customer may now review what they bought. --}}
+                            @if (! $isGuestView && $order->status === \App\Models\Order::STATUS_COMPLETED && $item->product?->status === 'active')
+                                <a href="{{ route('products.show', $item->product) }}#danh-gia" class="inline-flex items-center min-h-[44px] sm:min-h-0 ml-1 font-medium text-brand hover:text-brand-dark">Đánh giá</a>
+                            @endif
+                        </span>
                         <span class="text-ink font-medium shrink-0 whitespace-nowrap">{{ number_format($item->subtotal, 0, ',', '.') }}đ</span>
                     </div>
                 @endforeach

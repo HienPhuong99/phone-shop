@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductSeries;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -27,6 +31,28 @@ class AccountPagesTest extends TestCase
             ->assertSee('DHMINE0001')
             ->assertDontSee('DHOTHER001')
             ->assertDontSee("You're logged in!");
+    }
+
+    public function test_a_delivered_order_links_each_phone_to_its_review_form(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::factory()->create([
+            'name' => 'iPhone Giao Rồi', 'status' => 'active',
+            'category_id' => Category::create(['name' => 'Điện thoại', 'slug' => 'dien-thoai'])->id,
+            'brand_id' => Brand::create(['name' => 'Apple', 'slug' => 'apple'])->id,
+            'series_id' => ProductSeries::create(['name' => 'iPhone 15 Series', 'slug' => 'iphone-15-series'])->id,
+        ]);
+        $order = Order::create(['user_id' => $customer->id, 'order_code' => 'DHGIAO0001', 'total_amount' => 1000000, 'shipping_fee' => 0, 'status' => Order::STATUS_SHIPPING, 'payment_method' => 'cod']);
+        $order->items()->create(['product_id' => $product->id, 'product_name_snapshot' => 'iPhone Giao Rồi', 'variant_label_snapshot' => 'Đen - 128GB', 'price_snapshot' => 1000000, 'quantity' => 1]);
+        $link = route('products.show', $product).'#danh-gia';
+
+        $this->actingAs($customer)->get(route('orders.show', $order))->assertDontSee($link, false);
+
+        $order->update(['status' => Order::STATUS_COMPLETED]);
+        $this->actingAs($customer)->get(route('orders.show', $order))->assertSee($link, false);
+
+        // The email says so: following it, the form is there.
+        $this->actingAs($customer)->get($link)->assertSee('id="danh-gia"', false);
     }
 
     public function test_a_customer_cannot_open_someone_elses_order(): void

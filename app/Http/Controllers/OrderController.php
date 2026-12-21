@@ -19,7 +19,7 @@ class OrderController extends Controller
     {
         abort_unless($order->user_id === $request->user()->id, 403);
 
-        $order->load(['items', 'address', 'payment']);
+        $order->load(['items.product', 'address', 'payment']);
 
         return view('orders.show', ['order' => $order, 'isGuestView' => false]);
     }
