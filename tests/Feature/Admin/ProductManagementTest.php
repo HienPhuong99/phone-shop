@@ -65,6 +65,16 @@ class ProductManagementTest extends TestCase
             ->assertOk()->assertSee('iPhone Hộp')->assertDontSee('Galaxy Khác');
     }
 
+    public function test_admin_adds_a_brand_once_and_can_remove_one_with_no_products(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.brands.store'), ['name' => 'Samsung'])->assertRedirect(route('admin.brands.index'));
+        $this->actingAs($this->admin)->post(route('admin.brands.store'), ['name' => 'SAMSUNG'])->assertSessionHasErrors('name');
+        $this->assertSame(1, Brand::where('slug', 'samsung')->count());
+
+        $this->actingAs($this->admin)->delete(route('admin.brands.destroy', Brand::firstWhere('slug', 'samsung')))->assertSessionHas('status', 'Đã xoá thương hiệu.');
+        $this->assertNull(Brand::firstWhere('slug', 'samsung'));
+    }
+
     public function test_non_admin_cannot_access_admin_panel(): void
     {
         $response = $this->actingAs($this->regularUser)->get('/admin');

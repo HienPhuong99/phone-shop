@@ -372,6 +372,11 @@ class CheckoutTest extends TestCase
         $this->actingAs($this->user)->patch(route('cart.update', $item), ['quantity' => 6])
             ->assertSessionHas('error', 'Chỉ còn 5 sản phẩm trong kho.');
         $this->assertSame(4, $item->fresh()->quantity);
+
+        // Sold out while it sat in the cart: say so, not "only 0 left".
+        $this->variant->update(['stock_quantity' => 0]);
+        $this->actingAs($this->user)->patch(route('cart.update', $item), ['quantity' => 1])
+            ->assertSessionHas('error', 'Phiên bản này đã hết hàng, vui lòng xoá khỏi giỏ.');
     }
 
     public function test_merging_the_guest_cart_at_login_does_not_go_past_the_stock(): void

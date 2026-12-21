@@ -137,6 +137,16 @@ class VnpayIpnTest extends TestCase
         $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
     }
 
+    public function test_a_correctly_signed_callback_for_the_wrong_amount_does_not_pay_the_order(): void
+    {
+        // A payment link for a cheaper basket, replayed against this order.
+        $params = $this->signedIpnParams(['vnp_Amount' => 100000]);
+
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '04']);
+        $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
+        $this->assertNotSame(Payment::STATUS_SUCCESS, $this->order->payment->fresh()->status);
+    }
+
     public function test_ipn_is_idempotent_and_does_not_reprocess_a_confirmed_order(): void
     {
         $params = $this->signedIpnParams();

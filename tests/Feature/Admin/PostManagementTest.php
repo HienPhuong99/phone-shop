@@ -5,7 +5,9 @@ namespace Tests\Feature\Admin;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PostManagementTest extends TestCase
@@ -43,6 +45,27 @@ class PostManagementTest extends TestCase
         $response->assertRedirect(route('admin.posts.edit', $post));
         $this->assertSame('published', $post->status);
         $this->assertNotNull($post->published_at);
+    }
+
+    public function test_a_post_photo_is_saved_and_replacing_it_removes_the_old_files(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin)->post('/admin/posts', $this->payload() + ['thumbnail' => UploadedFile::fake()->image('bia.jpg', 1200, 800)]);
+        $post = Post::firstWhere('slug', 'nen-mua-iphone-nao-2026');
+        $old = [$post->thumbnail, $post->thumbnail_thumb];
+        $this->assertNotNull($post->thumbnail_thumb);
+        foreach ($old as $url) {
+            Storage::disk('public')->assertExists(str_replace('/storage/', '', $url));
+        }
+
+        $this->actingAs($this->admin)->post(route('admin.posts.update', $post), $this->payload() + ['_method' => 'PUT', 'thumbnail' => UploadedFile::fake()->image('moi.jpg', 1200, 800)])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNotSame($old[0], $post->fresh()->thumbnail);
+        foreach ($old as $url) {
+            Storage::disk('public')->assertMissing(str_replace('/storage/', '', $url));
+        }
     }
 
     public function test_a_malformed_faq_row_is_refused_not_a_500(): void
