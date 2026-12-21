@@ -34,6 +34,8 @@
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
                                 <path d="M10 1.5l2.6 5.27 5.82.85-4.21 4.1 1 5.8L10 14.8l-5.21 2.74 1-5.8-4.21-4.1 5.82-.85L10 1.5z" />
                             </svg>
+                            {{-- A bare star means nothing on a phone, where the title never shows. --}}
+                            <span class="ml-1 text-sm {{ $product->is_featured ? 'text-amber-700' : 'text-gray-500' }}">Nổi bật</span>
                         </button>
                     </form>
                     <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Xoá vĩnh viễn sản phẩm này? Nếu chỉ muốn ngừng bán, hãy dùng nút Ẩn thay vì Xoá.')">
