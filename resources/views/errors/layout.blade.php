@@ -10,7 +10,7 @@
     <style>
         body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f8fafc; color: #0f172a; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
         main { max-width: 32rem; padding: 2rem 1.5rem; text-align: center; }
-        .logo { display: inline-flex; align-items: center; gap: .6rem; color: #0B4174; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+        .logo { display: inline-flex; align-items: center; gap: .6rem; color: #0B4174; font-weight: 800; letter-spacing: -.01em; font-size: 1.15rem; text-decoration: none; }
         .logo img { width: 2.25rem; height: 2.25rem; border-radius: 11px; }
         .code { margin: 2rem 0 .25rem; font-size: .875rem; font-weight: 600; color: #475569; letter-spacing: .05em; }
         h1 { margin: 0 0 .75rem; font-size: 1.5rem; }
@@ -23,7 +23,7 @@
 </head>
 <body>
     <main>
-        <a class="logo" href="{{ url('/') }}"><img src="{{ asset('images/logo-icon.svg') }}" alt="">{{ config('app.name') }}</a>
+        <a class="logo" href="{{ url('/') }}"><img src="{{ asset('images/logo-icon.svg') }}" alt=""><span>phuong<span style="color: #D9431F">hihi</span></span></a>
         <div class="code">Lỗi @yield('code')</div>
         <h1>@yield('title')</h1>
         <p>@yield('message')</p>
