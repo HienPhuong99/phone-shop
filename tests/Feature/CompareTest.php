@@ -192,4 +192,11 @@ class CompareTest extends TestCase
         $this->get(route('compare.show', ['slugs' => $product->slug]))->assertDontSee('$store.compare.slugsQuery', false);
         $this->get(route('products.index'))->assertSee('$store.compare.slugsQuery', false);
     }
+
+    public function test_a_pick_no_longer_on_sale_is_dropped_from_the_compare_bar(): void
+    {
+        $this->get('/so-sanh?slugs=khong-con-ban,cung-khong')
+            ->assertOk()
+            ->assertSee('$store.compare.forget(JSON.parse(\'[\u0022khong-con-ban\u0022,\u0022cung-khong\u0022]\'))', false);
+    }
 }

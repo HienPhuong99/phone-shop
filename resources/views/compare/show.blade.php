@@ -2,6 +2,8 @@
     <div
         class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
         x-data="{ hideMatches: false }"
+        {{-- A pick hidden or deleted since it was added stops taking a slot in the bar. --}}
+        x-init="$store.compare.forget({{ Illuminate\Support\Js::from(array_values(array_diff($slugs, $products->pluck('slug')->all()))) }})"
     >
         <nav aria-label="Đường dẫn" class="text-sm text-ink-soft mb-4">
             <a href="{{ route('home') }}" class="hover:text-brand transition">Trang chủ</a> /

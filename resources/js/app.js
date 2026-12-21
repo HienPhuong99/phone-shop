@@ -54,6 +54,12 @@ Alpine.store('compare', {
         this.persist();
     },
 
+    // Drops picks the shop no longer sells: asked for, not shown.
+    forget(slugs) {
+        this.items = this.items.filter((item) => !slugs.includes(item.slug));
+        this.persist();
+    },
+
     clear() {
         this.items = [];
         this.persist();

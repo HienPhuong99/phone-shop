@@ -58,6 +58,6 @@ class CompareController extends Controller
             ])
             ->all();
 
-        return view('compare.show', compact('products', 'specGroups'));
+        return view('compare.show', compact('products', 'specGroups', 'slugs'));
     }
 }
