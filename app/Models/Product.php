@@ -201,24 +201,24 @@ class Product extends Model
             [$filters['min_price'], $filters['max_price']] = [$filters['max_price'], $filters['min_price']];
         }
 
-        if (! empty($filters['min_price'])) {
-            $query->where('base_price', '>=', (float) $filters['min_price']);
-        }
+        // Storage, colour, stock and price all describe one version you can
+        // buy: a pink 1TB under 30 triệu, not a 1TB, a pink one and a cheap
+        // 128GB that happen to share a product page.
+        $versionFilters = array_filter([
+            'min_price' => $filters['min_price'] ?? null,
+            'max_price' => $filters['max_price'] ?? null,
+            'storage' => $filters['storage'] ?? null,
+            'color' => $filters['color'] ?? null,
+            'in_stock' => $filters['in_stock'] ?? null,
+        ]);
 
-        if (! empty($filters['max_price'])) {
-            $query->where('base_price', '<=', (float) $filters['max_price']);
-        }
-
-        if (! empty($filters['storage'])) {
-            $query->whereHas('variants', fn (Builder $q) => $q->whereIn('storage', Arr::wrap($filters['storage'])));
-        }
-
-        if (! empty($filters['color'])) {
-            $query->whereHas('variants', fn (Builder $q) => $q->whereIn('color', Arr::wrap($filters['color'])));
-        }
-
-        if (! empty($filters['in_stock'])) {
-            $query->whereHas('variants', fn (Builder $q) => $q->where('stock_quantity', '>', 0));
+        if ($versionFilters !== []) {
+            $query->whereHas('variants', fn (Builder $v) => $v
+                ->when($versionFilters['min_price'] ?? null, fn ($v, $min) => $v->where('price', '>=', (float) $min))
+                ->when($versionFilters['max_price'] ?? null, fn ($v, $max) => $v->where('price', '<=', (float) $max))
+                ->when($versionFilters['storage'] ?? null, fn ($v, $storage) => $v->whereIn('storage', Arr::wrap($storage)))
+                ->when($versionFilters['color'] ?? null, fn ($v, $color) => $v->whereIn('color', Arr::wrap($color)))
+                ->when($versionFilters['in_stock'] ?? null, fn ($v) => $v->where('stock_quantity', '>', 0)));
         }
 
         return $query;

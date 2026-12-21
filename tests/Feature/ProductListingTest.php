@@ -286,10 +286,29 @@ class ProductListingTest extends TestCase
         $this->getJson('/tim-kiem/goi-y?q[]=ab')->assertOk()->assertJson(['total' => 0]);
     }
 
+    public function test_storage_colour_stock_and_price_must_all_fit_one_version(): void
+    {
+        // Has a 1TB (black, 40tr) and a pink one (128GB, 20tr) — but no pink 1TB.
+        $mixed = $this->makeProduct(['name' => 'iPhone Không Có Hồng 1TB']);
+        $this->makeVariant($mixed, ['storage' => '1TB', 'color' => 'Đen', 'price' => 40000000]);
+        $this->makeVariant($mixed, ['storage' => '128GB', 'color' => 'Hồng', 'price' => 20000000]);
+
+        $fits = $this->makeProduct(['name' => 'iPhone Hồng 1TB']);
+        $this->makeVariant($fits, ['storage' => '1TB', 'color' => 'Hồng', 'price' => 28000000]);
+
+        $this->get('/san-pham?storage=1TB&color=H%E1%BB%93ng')->assertSee('iPhone Hồng 1TB')->assertDontSee('iPhone Không Có Hồng 1TB');
+        // The 1TB costs 40tr: its cheap 128GB sibling does not pull it under 30tr.
+        $this->get('/san-pham?storage=1TB&max_price=30000000')->assertSee('iPhone Hồng 1TB')->assertDontSee('iPhone Không Có Hồng 1TB');
+
+        // The only 1TB left in stock is sold out.
+        $fits->variants()->update(['stock_quantity' => 0]);
+        $this->get('/san-pham?storage=1TB&in_stock=1')->assertDontSee('iPhone Hồng 1TB')->assertSee('iPhone Không Có Hồng 1TB');
+    }
+
     public function test_a_price_range_typed_the_wrong_way_round_still_finds_phones(): void
     {
-        $this->makeProduct(['name' => 'iPhone Tam Trung', 'base_price' => 15000000]);
-        $this->makeProduct(['name' => 'iPhone Cao Cap', 'base_price' => 40000000]);
+        $this->makeVariant($this->makeProduct(['name' => 'iPhone Tam Trung', 'base_price' => 15000000]));
+        $this->makeVariant($this->makeProduct(['name' => 'iPhone Cao Cap', 'base_price' => 40000000]));
 
         $this->get('/san-pham?min_price=20000000&max_price=10000000')
             ->assertSee('iPhone Tam Trung')
