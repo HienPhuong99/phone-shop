@@ -34,7 +34,11 @@
                             {{ $item->product_name_snapshot }} ({{ $item->variant_label_snapshot }}) x{{ $item->quantity }}
                             {{-- Delivered: the customer may now review what they bought. --}}
                             @if (! $isGuestView && $order->status === \App\Models\Order::STATUS_COMPLETED && $item->product?->status === 'active')
-                                <a href="{{ route('products.show', $item->product) }}#danh-gia" class="inline-flex items-center min-h-[44px] sm:min-h-0 ml-1 font-medium text-brand hover:text-brand-dark">Đánh giá</a>
+                                @if (in_array($item->product_id, $reviewedProductIds ?? []))
+                                    <span class="ml-1 text-ink-soft">· Đã đánh giá</span>
+                                @else
+                                    <a href="{{ route('products.show', $item->product) }}#danh-gia" class="inline-flex items-center min-h-[44px] sm:min-h-0 ml-1 font-medium text-brand hover:text-brand-dark">Đánh giá</a>
+                                @endif
                             @endif
                         </span>
                         <span class="text-ink font-medium shrink-0 whitespace-nowrap">{{ number_format($item->subtotal, 0, ',', '.') }}đ</span>

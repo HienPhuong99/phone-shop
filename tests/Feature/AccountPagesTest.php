@@ -53,6 +53,9 @@ class AccountPagesTest extends TestCase
 
         // The email says so: following it, the form is there.
         $this->actingAs($customer)->get($link)->assertSee('id="danh-gia"', false);
+
+        $this->actingAs($customer)->post(route('reviews.store', $product), ['rating' => 5]);
+        $this->actingAs($customer)->get(route('orders.show', $order))->assertDontSee($link, false)->assertSee('Đã đánh giá');
     }
 
     public function test_a_customer_cannot_open_someone_elses_order(): void

@@ -21,6 +21,10 @@ class OrderController extends Controller
 
         $order->load(['items.product', 'address', 'payment']);
 
-        return view('orders.show', ['order' => $order, 'isGuestView' => false]);
+        return view('orders.show', [
+            'order' => $order,
+            'isGuestView' => false,
+            'reviewedProductIds' => $request->user()->reviews()->pluck('product_id')->all(),
+        ]);
     }
 }
