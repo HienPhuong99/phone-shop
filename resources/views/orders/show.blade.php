@@ -1,5 +1,8 @@
 <x-shop-layout title="Đơn hàng #{{ $order->order_code }} - phuonghihi" :noindex="true">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        @unless ($isGuestView ?? false)
+            <a href="{{ route('orders.index') }}" class="inline-flex items-center min-h-[36px] mb-2 text-sm text-ink-soft hover:text-brand">&larr; Đơn hàng của tôi</a>
+        @endunless
         {{-- Only right after checkout: an old, cancelled or unpaid order is not a fresh success. --}}
         @if (session('order_placed'))
             <div class="bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 mb-6 text-sm">
@@ -34,6 +37,10 @@
             </div>
 
             <div class="border-t border-line pt-3 mt-3 space-y-1 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-ink-soft">Tạm tính</span>
+                    <span class="text-ink">{{ number_format($order->items->sum(fn ($item) => $item->price_snapshot * $item->quantity), 0, ',', '.') }}đ</span>
+                </div>
                 <div class="flex justify-between">
                     <span class="text-ink-soft">Phí vận chuyển</span>
                     <span class="text-ink">{{ number_format($order->shipping_fee, 0, ',', '.') }}đ</span>

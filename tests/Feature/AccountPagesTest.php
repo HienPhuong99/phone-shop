@@ -37,7 +37,9 @@ class AccountPagesTest extends TestCase
         $this->actingAs($customer)->get(route('orders.show', $order))
             ->assertOk()
             ->assertDontSee('Đặt hàng thành công')
-            ->assertSee('Thanh toán qua VNPay');
+            ->assertSee('Thanh toán qua VNPay')
+            ->assertSee('Tạm tính')
+            ->assertSee(route('orders.index'), false);
 
         $this->actingAs($customer)->withSession(['order_placed' => true])->get(route('orders.show', $order))
             ->assertSee('Đặt hàng thành công');
