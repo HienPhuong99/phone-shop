@@ -10,7 +10,7 @@
 
         <h1 class="font-bold text-3xl text-ink mb-6">{{ $title }}</h1>
 
-        <div class="border border-line rounded-2xl bg-white shadow-sm p-6 sm:p-8 space-y-6 text-sm text-ink-soft leading-relaxed [&_h2]:font-bold [&_h2]:text-base [&_h2]:text-ink [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1">
+        <div class="border border-line rounded-2xl bg-white shadow-sm p-6 sm:p-8 space-y-6 text-base text-ink leading-relaxed [&_h2]:font-bold [&_h2]:text-lg [&_h2]:text-ink [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1">
             {{ $slot }}
         </div>
 
