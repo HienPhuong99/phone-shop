@@ -82,6 +82,13 @@ class ProductSeriesManagementTest extends TestCase
         $this->assertSame(1, $series->sort_order);
     }
 
+    public function test_a_description_longer_than_its_column_is_refused_not_a_server_error(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/product-series', [
+            'name' => 'iPhone 17 Series', 'description' => str_repeat('a', 256),
+        ])->assertSessionHasErrors('description');
+    }
+
     public function test_admin_can_update_product_series(): void
     {
         $series = ProductSeries::create([

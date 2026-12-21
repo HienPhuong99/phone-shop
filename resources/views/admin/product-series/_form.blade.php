@@ -11,7 +11,7 @@
 
     <div>
         <x-input-label for="description" value="Mô tả" />
-        <textarea id="description" name="description" rows="3" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand">{{ old('description', $productSeries->description ?? '') }}</textarea>
+        <textarea id="description" name="description" rows="3" maxlength="255" class="block mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand">{{ old('description', $productSeries->description ?? '') }}</textarea>
     </div>
 
     <div>
