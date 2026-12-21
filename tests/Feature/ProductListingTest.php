@@ -300,6 +300,11 @@ class ProductListingTest extends TestCase
         // The 1TB costs 40tr: its cheap 128GB sibling does not pull it under 30tr.
         $this->get('/san-pham?storage=1TB&max_price=30000000')->assertSee('iPhone Hồng 1TB')->assertDontSee('iPhone Không Có Hồng 1TB');
 
+        // The card prices the version that matched, not the 128GB.
+        $this->get('/san-pham?storage=1TB')->assertSee('40.000.000đ')->assertDontSee('20.000.000đ');
+        $this->get('/tim-kiem?q=iphone&storage=1TB')->assertSee('40.000.000đ')->assertDontSee('20.000.000đ');
+        $this->get('/san-pham')->assertSee('20.000.000đ');
+
         // The only 1TB left in stock is sold out.
         $fits->variants()->update(['stock_quantity' => 0]);
         $this->get('/san-pham?storage=1TB&in_stock=1')->assertDontSee('iPhone Hồng 1TB')->assertSee('iPhone Không Có Hồng 1TB');

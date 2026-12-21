@@ -35,6 +35,8 @@ class SearchController extends Controller
             ->sorted($request->string('sort')->toString())
             ->paginateToLastPage(12);
 
+        $products->getCollection()->each(fn (Product $product) => $product->listed_price = $product->cheapestMatchingPrice($request->all()));
+
         $suggestion = $products->isEmpty() && $term !== ''
             ? $this->closestProductName($term)
             : null;

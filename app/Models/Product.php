@@ -183,6 +183,55 @@ class Product extends Model
      *
      * @param  array<string, mixed>  $filters
      */
+    /**
+     * The filters that describe one buyable version, min/max already in order.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public static function versionFilters(array $filters): array
+    {
+        // "Từ 30 triệu đến 10 triệu" typed the wrong way round means the same range.
+        if (! empty($filters['min_price']) && ! empty($filters['max_price'])
+            && (float) $filters['min_price'] > (float) $filters['max_price']) {
+            [$filters['min_price'], $filters['max_price']] = [$filters['max_price'], $filters['min_price']];
+        }
+
+        return array_filter([
+            'min_price' => $filters['min_price'] ?? null,
+            'max_price' => $filters['max_price'] ?? null,
+            'storage' => $filters['storage'] ?? null,
+            'color' => $filters['color'] ?? null,
+            'in_stock' => $filters['in_stock'] ?? null,
+        ]);
+    }
+
+    /**
+     * The cheapest loaded version that fits the list's filters, for the card's
+     * price: filtering for 1TB should not show the 128GB price. Null when
+     * nothing narrows the versions down.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function cheapestMatchingPrice(array $filters): ?float
+    {
+        $f = self::versionFilters($filters);
+
+        if ($f === []) {
+            return null;
+        }
+
+        $price = $this->variants
+            ->filter(fn (ProductVariant $v) => (! isset($f['min_price']) || (float) $v->price >= (float) $f['min_price'])
+                && (! isset($f['max_price']) || (float) $v->price <= (float) $f['max_price'])
+                && (! isset($f['storage']) || in_array($v->storage, Arr::wrap($f['storage']), true))
+                && (! isset($f['color']) || in_array($v->color, Arr::wrap($f['color']), true))
+                && (! isset($f['in_stock']) || $v->stock_quantity > 0))
+            ->min('price');
+
+        return $price === null ? null : (float) $price;
+    }
+
     public function scopeFilter(Builder $query, array $filters): Builder
     {
         if (! empty($filters['series'])) {
@@ -195,22 +244,10 @@ class Product extends Model
                 ->orWhereHas('parent', fn (Builder $p) => $p->where('slug', $filters['category'])));
         }
 
-        // "Từ 30 triệu đến 10 triệu" typed the wrong way round means the same range.
-        if (! empty($filters['min_price']) && ! empty($filters['max_price'])
-            && (float) $filters['min_price'] > (float) $filters['max_price']) {
-            [$filters['min_price'], $filters['max_price']] = [$filters['max_price'], $filters['min_price']];
-        }
-
         // Storage, colour, stock and price all describe one version you can
         // buy: a pink 1TB under 30 triệu, not a 1TB, a pink one and a cheap
         // 128GB that happen to share a product page.
-        $versionFilters = array_filter([
-            'min_price' => $filters['min_price'] ?? null,
-            'max_price' => $filters['max_price'] ?? null,
-            'storage' => $filters['storage'] ?? null,
-            'color' => $filters['color'] ?? null,
-            'in_stock' => $filters['in_stock'] ?? null,
-        ]);
+        $versionFilters = self::versionFilters($filters);
 
         if ($versionFilters !== []) {
             $query->whereHas('variants', fn (Builder $v) => $v

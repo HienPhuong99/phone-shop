@@ -36,8 +36,9 @@
             @endif
 
             <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
-                <p class="text-brand font-bold">{{ number_format($product->base_price, 0, ',', '.') }}đ</p>
-                @if ($product->discount_percent)
+                {{-- On a filtered list, the price of the version that matched. --}}
+                <p class="text-brand font-bold">{{ number_format($product->listed_price ?? $product->base_price, 0, ',', '.') }}đ</p>
+                @if ($product->discount_percent && $product->listed_price === null)
                     <p class="text-xs text-ink-soft line-through">{{ number_format($product->compare_at_price, 0, ',', '.') }}đ</p>
                 @endif
             </div>
