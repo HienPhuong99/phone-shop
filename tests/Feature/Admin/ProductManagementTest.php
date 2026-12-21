@@ -487,6 +487,25 @@ class ProductManagementTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.products.edit', $product))->assertSee('Tự lấy theo phiên bản rẻ nhất');
     }
 
+    public function test_a_version_price_rise_past_the_old_price_does_not_block_saving_the_product(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 19000000, 'compare_at_price' => 20000000, 'status' => 'active',
+        ]);
+        $variant = $product->variants()->create(['color' => 'Đen', 'storage' => '128GB', 'price' => 19000000, 'sku' => 'SKU-C', 'stock_quantity' => 1]);
+
+        // The "was" price is no longer above the price: it would show no badge, only block the form.
+        $variant->update(['price' => 21000000]);
+        $this->assertNull($product->fresh()->compare_at_price);
+
+        $this->actingAs($this->admin)->put("/admin/products/{$product->slug}", [
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test mới', 'base_price' => 21000000, 'status' => 'active',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('iPhone Test mới', $product->fresh()->name);
+    }
+
     public function test_a_phone_photo_taken_upright_is_stored_upright(): void
     {
         $product = Product::create([

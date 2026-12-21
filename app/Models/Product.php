@@ -78,6 +78,12 @@ class Product extends Model
             // price typed in the form.
             if ($product->exists && ($cheapest = $product->variants()->min('price')) !== null) {
                 $product->base_price = $cheapest;
+
+                // A "was" price no longer above the price shows no discount;
+                // kept, it would only make the product form refuse to save.
+                if ($product->compare_at_price !== null && (float) $product->compare_at_price <= (float) $cheapest) {
+                    $product->compare_at_price = null;
+                }
             }
         });
     }
