@@ -25,7 +25,8 @@ class VnpayService
             'vnp_OrderInfo' => 'Thanh toan don hang '.$order->order_code,
             'vnp_OrderType' => 'other',
             'vnp_Locale' => config('vnpay.locale'),
-            'vnp_ReturnUrl' => config('vnpay.return_url'),
+            // Unset in .env: the shop's own return page on APP_URL (never the request's Host).
+            'vnp_ReturnUrl' => config('vnpay.return_url') ?: rtrim(config('app.url'), '/').route('vnpay.return', [], false),
             'vnp_IpAddr' => $ipAddress,
             // VNPay reads both dates as GMT+7, whatever the app runs in.
             'vnp_CreateDate' => now(self::TIMEZONE)->format('YmdHis'),

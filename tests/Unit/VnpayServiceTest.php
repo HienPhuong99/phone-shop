@@ -29,6 +29,17 @@ class VnpayServiceTest extends TestCase
      * URL hashed any other way is refused with "Sai chữ ký", and so is
      * every callback when the order description has a space.
      */
+    public function test_an_unset_return_url_falls_back_to_the_shops_own_return_page(): void
+    {
+        Config::set('vnpay.return_url', null);
+        Config::set('app.url', 'https://shop.example');
+
+        $url = (new VnpayService)->buildPaymentUrl(new Order(['order_code' => 'DH1', 'total_amount' => 1000]), '127.0.0.1');
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $params);
+
+        $this->assertSame('https://shop.example/vnpay/return', $params['vnp_ReturnUrl']);
+    }
+
     public function test_signs_the_way_vnpays_sample_code_does(): void
     {
         $url = (new VnpayService)->buildPaymentUrl(new Order(['order_code' => 'DH1', 'total_amount' => 1000]), '127.0.0.1');
