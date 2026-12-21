@@ -45,6 +45,12 @@ class PostManagementTest extends TestCase
         $this->assertNotNull($post->published_at);
     }
 
+    public function test_a_malformed_faq_row_is_refused_not_a_500(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/posts', $this->payload(['faqs' => ['x']]))
+            ->assertSessionHasErrors('faqs.0');
+    }
+
     public function test_a_draft_is_saved_without_a_publish_time(): void
     {
         $this->actingAs($this->admin)->post('/admin/posts', $this->payload(['status' => 'draft']));

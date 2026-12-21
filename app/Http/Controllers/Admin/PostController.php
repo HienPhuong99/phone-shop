@@ -117,6 +117,7 @@ class PostController extends Controller
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
             'faqs' => ['nullable', 'array', 'max:6'],
+            'faqs.*' => ['array'],
             'faqs.*.question' => ['nullable', 'string', 'max:200', 'required_with:faqs.*.answer'],
             'faqs.*.answer' => ['nullable', 'string', 'max:600', 'required_with:faqs.*.question'],
             'status' => ['required', 'in:draft,published'],
