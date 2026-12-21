@@ -56,7 +56,7 @@ class AnnouncementController extends Controller
             'cta_label' => ['nullable', 'string', 'max:40', 'required_with:cta_url'],
             // A site path or an http(s) URL only — the popup shows on every
             // page, so a javascript: link here would run on all of them.
-            'cta_url' => ['nullable', 'string', 'max:255', 'required_with:cta_label', 'regex:~^(/(?!/)|https?://)~i'],
+            'cta_url' => ['nullable', 'string', 'max:255', 'required_with:cta_label', 'regex:~^(/(?![/\\\\])|https?://)[^\x00-\x20\x7F\\\\]*\z~i'],
             'starts_at' => ['nullable', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'active' => ['sometimes', 'boolean'],

@@ -15,6 +15,9 @@ class PostInlineHtmlTest extends TestCase
         // Neither runs code nor quietly leaves the site.
         $this->assertStringNotContainsString('<a', Post::inlineHtml('[x](javascript:alert(1))'));
         $this->assertStringNotContainsString('<a', Post::inlineHtml('[x](//trang-khac.com)'));
+        // Browsers read "\\" as "/": "/\\host" is another site too.
+        $this->assertStringNotContainsString('<a', Post::inlineHtml('[x](/\\trang-khac.com)'));
+        $this->assertStringNotContainsString('<a', Post::inlineHtml('[x](https://apple.com\\@trang-khac.com)'));
         $this->assertSame('&lt;b&gt;x&lt;/b&gt;', Post::inlineHtml('<b>x</b>'));
     }
 }

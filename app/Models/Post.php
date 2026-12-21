@@ -206,7 +206,7 @@ class Post extends Model
 
         $linked = preg_replace(
             // "/" alone means this site: "//host" would leave it, as in the announcement rule.
-            '~\[([^\]]+)\]\((/(?!/)[^)\s]*|https?://[^)\s]+)\)~',
+            '~\[([^\]]+)\]\((/(?![/\\\\])[^)\s\\\\]*|https?://[^)\s\\\\]+)\)~',
             '<a href="$2">$1</a>',
             $escaped
         );

@@ -65,6 +65,18 @@ class AnnouncementManagementTest extends TestCase
         $this->assertDatabaseCount('announcements', 0);
     }
 
+    public function test_a_cta_url_that_browsers_read_as_another_site_is_rejected(): void
+    {
+        // Browsers treat "\\" as "/" and drop tabs and newlines, so each of these leaves the site.
+        foreach (['//trang-la.com', '/\\trang-la.com', "/\t/trang-la.com", "/\n/trang-la.com", 'https://zalo.me/a b'] as $url) {
+            $this->actingAs($this->admin)->post('/admin/announcements', [
+                'title' => 'Khuyến mãi', 'message' => 'Nội dung', 'cta_label' => 'Xem ngay', 'cta_url' => $url,
+            ])->assertInvalid(['cta_url']);
+        }
+
+        $this->assertDatabaseCount('announcements', 0);
+    }
+
     public function test_a_site_path_or_https_cta_url_is_accepted(): void
     {
         foreach (['/san-pham', 'https://zalo.me/shop'] as $url) {
