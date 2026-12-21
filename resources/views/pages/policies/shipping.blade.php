@@ -8,7 +8,7 @@
             <li>Đà Nẵng, Hải Phòng, Cần Thơ, Huế: {{ number_format(\App\Services\ShippingService::TIER_2_FEE, 0, ',', '.') }}đ.</li>
             <li>Các tỉnh thành khác: {{ number_format(\App\Services\ShippingService::TIER_3_FEE, 0, ',', '.') }}đ.</li>
         </ul>
-        <p>Phí hiển thị rõ ở bước thanh toán trước khi khách đặt hàng — không phát sinh thêm phí khi nhận.</p>
+        <p class="mt-3">Phí hiển thị rõ ở bước thanh toán trước khi khách đặt hàng — không phát sinh thêm phí khi nhận.</p>
     </div>
 
     <div>
