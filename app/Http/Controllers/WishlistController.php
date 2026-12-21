@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Wishlist;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,7 +17,11 @@ class WishlistController extends Controller
             ->whereHas('wishlists', fn ($q) => $q->where('user_id', $request->user()->id))
             ->with(['series', 'category', 'variants'])
             ->withRatingStats()
-            ->latest('updated_at')
+            // Most recently saved first — not reshuffled when the shop edits a price.
+            ->orderByDesc(Wishlist::select('created_at')
+                ->whereColumn('wishlists.product_id', 'products.id')
+                ->where('user_id', $request->user()->id)
+                ->limit(1))
             ->paginateToLastPage(12);
 
         return view('wishlist.index', compact('products'));

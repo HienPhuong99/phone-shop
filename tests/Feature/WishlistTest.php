@@ -34,6 +34,21 @@ class WishlistTest extends TestCase
         ]);
     }
 
+    public function test_the_list_keeps_the_order_phones_were_saved_in_when_the_shop_edits_one(): void
+    {
+        $second = $this->product->replicate()->fill(['name' => 'iPhone Thích Sau', 'slug' => 'iphone-thich-sau']);
+        $second->save();
+        $this->product->update(['name' => 'iPhone Thích Trước']);
+
+        $this->actingAs($this->user)->post(route('wishlist.store', $this->product));
+        $this->travel(1)->minute();
+        $this->actingAs($this->user)->post(route('wishlist.store', $second));
+        $this->travel(1)->minute();
+        $this->product->update(['base_price' => 19000000]); // a price change in the admin
+
+        $this->actingAs($this->user)->get(route('wishlist.index'))->assertSeeInOrder(['iPhone Thích Sau', 'iPhone Thích Trước']);
+    }
+
     public function test_guest_cannot_manage_wishlist(): void
     {
         $this->get(route('wishlist.index'))->assertRedirect('/login');
