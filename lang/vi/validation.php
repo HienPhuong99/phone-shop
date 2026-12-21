@@ -153,7 +153,7 @@ return [
     'string' => 'Trường :attribute phải là một chuỗi kí tự.',
     'timezone' => 'Trường :attribute phải là một múi giờ hợp lệ.',
     'ulid' => 'Trường :attribute phải là một ULID hợp lệ.',
-    'unique' => 'Trường :attribute đã có trong cơ sở dữ liệu.',
+    'unique' => 'Đã có :attribute này, vui lòng nhập :attribute khác.',
     'uploaded' => 'Trường :attribute tải lên thất bại.',
     'uppercase' => 'Trường :attribute phải là chữ in hoa.',
     'url' => 'Trường :attribute không giống với định dạng một URL.',
@@ -163,6 +163,12 @@ return [
         'thumbnail' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn: mỗi cạnh tối đa 6000 điểm ảnh.'],
         'phone' => [
             'regex' => 'Số điện thoại không hợp lệ, ví dụ 0912 345 678.',
+        ],
+        'email' => [
+            'unique' => 'Email này đã có tài khoản. Hãy đăng nhập hoặc dùng email khác.',
+        ],
+        'password' => [
+            'confirmed' => 'Mật khẩu nhập lại không khớp.',
         ],
     ],
 
@@ -240,7 +246,7 @@ return [
         'display_type' => 'kiểu hiển thị',
         'district' => 'quận/huyện',
         'duration' => 'khoảng thời gian',
-        'email' => 'e-mail',
+        'email' => 'email',
         'excerpt' => 'tóm tắt',
         'filter' => 'lọc',
         'finished_at' => 'kết thúc lúc',
