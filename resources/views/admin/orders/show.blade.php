@@ -39,6 +39,10 @@
 
             <div class="border-t border-gray-100 pt-3 mt-3 space-y-1 text-sm">
                 <div class="flex justify-between">
+                    <span class="text-gray-600">Tạm tính</span>
+                    <span class="text-gray-900">{{ number_format($order->items->sum(fn ($item) => $item->price_snapshot * $item->quantity), 0, ',', '.') }}đ</span>
+                </div>
+                <div class="flex justify-between">
                     <span class="text-gray-600">Phí vận chuyển</span>
                     <span class="text-gray-900">{{ number_format($order->shipping_fee, 0, ',', '.') }}đ</span>
                 </div>
