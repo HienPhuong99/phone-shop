@@ -98,8 +98,8 @@
             json_encode()'s default slash-escaping keeps a stray
             "</script>" in any field from breaking out of the tag.
         --}}
-        <script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_UNICODE) !!}</script>
-        <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     </x-slot:head>
     <div
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 sm:pb-8"

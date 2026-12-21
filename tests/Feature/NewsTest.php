@@ -57,6 +57,17 @@ class NewsTest extends TestCase
         $response->assertSee('<a href="/san-pham">bảng giá máy</a>', false);
     }
 
+    public function test_a_title_or_faq_cannot_break_out_of_the_search_engine_data(): void
+    {
+        $evil = '</script><script>alert(1)</script>';
+        $post = Post::factory()->create([
+            'title' => 'Mẹo '.$evil,
+            'faqs' => [['question' => 'Hỏi '.$evil, 'answer' => 'Đáp '.$evil]],
+        ]);
+
+        $this->get(route('posts.show', $post))->assertOk()->assertDontSee('<script>alert(1)', false);
+    }
+
     public function test_article_body_cannot_smuggle_html_or_a_javascript_link(): void
     {
         $post = Post::factory()->create([

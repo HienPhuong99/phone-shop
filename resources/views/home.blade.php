@@ -31,7 +31,7 @@
                 'addressRegion' => config('shop.address.city'),
                 'addressCountry' => config('shop.address.country'),
             ],
-        ], JSON_UNESCAPED_UNICODE) !!}</script>
+        ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 
         {{-- Lets Google offer a search box straight into /tim-kiem from the result page. --}}
         <script type="application/ld+json">{!! json_encode([
@@ -47,7 +47,7 @@
                 ],
                 'query-input' => 'required name=search_term_string',
             ],
-        ], JSON_UNESCAPED_UNICODE) !!}</script>
+        ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     </x-slot:head>
     <!-- Banner -->
     <section class="bg-paper border-b border-line">

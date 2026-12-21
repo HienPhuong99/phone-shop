@@ -54,10 +54,10 @@
 >
     <x-slot:head>
         {{-- Plain json_encode() rather than Js::from() — see products/show.blade.php for why. --}}
-        <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_UNICODE) !!}</script>
-        <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         @if ($faqSchema)
-            <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_UNICODE) !!}</script>
+            <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         @endif
     </x-slot:head>
 
