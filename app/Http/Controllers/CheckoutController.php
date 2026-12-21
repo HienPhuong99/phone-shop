@@ -102,16 +102,22 @@ class CheckoutController extends Controller
         } else {
             // Saved inside the order transaction below, so an order that fails
             // (out of stock, coupon used up) leaves no stray address behind.
-            $address = new Address([
-                'user_id' => $user?->id,
+            $fields = [
                 'recipient_name' => $data['recipient_name'],
                 // Stored in one spelling so the guest's order lookup finds it
                 // however they type the number then.
                 'phone' => User::normalizePhone($data['phone']),
                 'address_line' => $data['address_line'],
                 'province' => $data['province'],
-                'is_default' => $user ? $user->addresses()->doesntExist() : false,
-            ]);
+            ];
+
+            // The same address typed again is the saved one, not a second copy
+            // in the "saved addresses" list.
+            $address = $user?->addresses()->where($fields)->first()
+                ?? new Address($fields + [
+                    'user_id' => $user?->id,
+                    'is_default' => $user ? $user->addresses()->doesntExist() : false,
+                ]);
         }
 
         try {

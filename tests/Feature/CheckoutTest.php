@@ -64,6 +64,20 @@ class CheckoutTest extends TestCase
         return $cart;
     }
 
+    public function test_typing_the_same_address_again_does_not_save_a_second_copy(): void
+    {
+        $form = ['recipient_name' => 'Buyer', 'phone' => '0912 345 678', 'address_line' => '1 Le Loi', 'province' => 'Thành phố Hà Nội', 'payment_method' => 'cod'];
+
+        $cart = $this->addToCart();
+        $this->actingAs($this->user)->post('/thanh-toan', $form);
+        $cart->items()->create(['variant_id' => $this->variant->id, 'quantity' => 1]);
+        $this->actingAs($this->user)->post('/thanh-toan', ['phone' => '0912345678'] + $form);
+
+        $this->assertSame(2, Order::count());
+        $this->assertSame(1, $this->user->addresses()->count());
+        $this->assertSame(1, Order::distinct()->count('address_id'));
+    }
+
     public function test_guest_can_access_checkout_page_without_logging_in(): void
     {
         $cart = Cart::create(['session_id' => (string) Str::uuid()]);
