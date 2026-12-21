@@ -3,8 +3,9 @@
         <h1 class="text-3xl font-bold text-ink mb-6">Đơn hàng của tôi</h1>
 
         @if ($orders->isEmpty())
-            <div class="bg-white border border-line rounded-2xl shadow-sm p-10 text-center text-ink-soft">
-                Bạn chưa có đơn hàng nào.
+            <div class="bg-white border border-line rounded-2xl shadow-sm p-10 text-center">
+                <p class="text-ink-soft">Bạn chưa có đơn hàng nào.</p>
+                <a href="{{ route('products.index') }}" class="inline-block mt-4 px-6 py-2.5 rounded-2xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold shadow-sm transition">Khám phá sản phẩm</a>
             </div>
         @else
             <div class="bg-white border border-line rounded-2xl shadow-sm divide-y divide-line overflow-hidden">

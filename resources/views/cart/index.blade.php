@@ -8,8 +8,8 @@
 
         @if ($cart->items->isEmpty())
             <div class="border border-line rounded-2xl bg-white shadow-sm p-10 text-center text-ink-soft">
-                Giỏ hàng của bạn đang trống.
-                <a href="{{ route('products.index') }}" class="text-brand hover:text-brand-dark font-medium block mt-2">Tiếp tục mua sắm</a>
+                <p>Giỏ hàng của bạn đang trống.</p>
+                <a href="{{ route('products.index') }}" class="inline-block mt-4 px-6 py-2.5 rounded-2xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold shadow-sm transition">Tiếp tục mua sắm</a>
             </div>
         @else
             <div class="border border-line rounded-2xl bg-white shadow-sm divide-y divide-line overflow-hidden">
