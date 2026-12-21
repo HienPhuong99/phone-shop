@@ -61,4 +61,22 @@ class ImageUploadServiceTest extends TestCase
         $this->assertLessThanOrEqual(600, $thumbHeight);
         $this->assertEqualsWithDelta(4 / 3, $thumbWidth / $thumbHeight, 0.01);
     }
+
+    public function test_a_server_on_php_default_memory_limit_gets_room_to_decode_a_big_photo_but_a_higher_one_is_kept(): void
+    {
+        Storage::fake('public');
+        $before = ini_get('memory_limit');
+
+        try {
+            ini_set('memory_limit', '128M');
+            (new ImageUploadService)->store(UploadedFile::fake()->image('a.jpg', 400, 400), 'products');
+            $this->assertSame('512M', ini_get('memory_limit'));
+
+            ini_set('memory_limit', '1G');
+            (new ImageUploadService)->store(UploadedFile::fake()->image('b.jpg', 400, 400), 'products');
+            $this->assertSame('1G', ini_get('memory_limit'));
+        } finally {
+            ini_set('memory_limit', $before);
+        }
+    }
 }
