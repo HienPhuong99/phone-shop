@@ -85,6 +85,20 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_five_wrong_passwords_lock_that_account_for_a_while_with_a_vietnamese_message(): void
+    {
+        $this->freezeTime();
+        $user = User::factory()->create();
+
+        foreach (range(1, 5) as $i) {
+            $this->post('/login', ['email' => $user->email, 'password' => 'wrong-password']);
+        }
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => 'Vượt quá số lần đăng nhập cho phép. Vui lòng thử lại sau 60 giây.']);
+        $this->assertGuest();
+    }
+
     public function test_one_ip_trying_many_emails_is_slowed_down_but_another_ip_is_not(): void
     {
         $user = User::factory()->create();

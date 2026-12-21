@@ -330,6 +330,25 @@ class ProductManagementTest extends TestCase
         $this->assertFalse(ProductSeries::navList()->contains('id', $this->series->id));
     }
 
+    public function test_specifications_are_read_one_label_value_per_line(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/products', [
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Specs', 'base_price' => 20000000, 'status' => 'active',
+            'specifications' => "Màn hình: 6.1 inch\r\nkhông có dấu hai chấm\n\nGiờ sạc: 1:30\nTrống:   \n",
+        ]);
+
+        $this->assertSame(['Màn hình' => '6.1 inch', 'Giờ sạc' => '1:30'], Product::firstWhere('name', 'iPhone Specs')->specifications);
+    }
+
+    public function test_admin_can_create_a_category(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/categories', ['name' => 'Phụ kiện'])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('categories', ['name' => 'Phụ kiện']);
+    }
+
     public function test_deleting_category_with_products_is_blocked(): void
     {
         Product::create([

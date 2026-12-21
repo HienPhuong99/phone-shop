@@ -252,13 +252,6 @@ class Product extends Model
         return $query->orderByRaw("CASE products.id {$cases} ELSE ".count($ranked).' END')->latest();
     }
 
-    public function getFinalPriceAttribute(): string
-    {
-        $cheapestVariant = $this->variants->sortBy('price')->first();
-
-        return $cheapestVariant?->price ?? $this->base_price;
-    }
-
     /**
      * Percent off compare_at_price, or null when there's nothing to show
      * (no compare price set, or it's not actually higher than base_price).

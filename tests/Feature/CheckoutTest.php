@@ -6,11 +6,13 @@ use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Notifications\OrderPlaced;
+use App\Services\VnpayService;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -139,6 +141,28 @@ class CheckoutTest extends TestCase
         // Snapshots must be captured, not live references.
         $this->assertSame('iPhone Test', $order->items()->first()->product_name_snapshot);
         $this->assertSame('Đen - 128GB', $order->items()->first()->variant_label_snapshot);
+    }
+
+    public function test_a_vnpay_checkout_sends_the_customer_to_a_signed_payment_page_for_the_exact_total(): void
+    {
+        $this->addToCart(2);
+
+        $response = $this->actingAs($this->user)->post('/thanh-toan', [
+            'recipient_name' => 'Buyer', 'phone' => '0900000000', 'address_line' => '123 Test Street',
+            'province' => 'Thành phố Hà Nội', 'payment_method' => 'vnpay',
+        ]);
+
+        $order = Order::firstOrFail();
+        $target = $response->headers->get('Location');
+        parse_str((string) parse_url($target, PHP_URL_QUERY), $params);
+
+        $this->assertStringStartsWith(config('vnpay.url'), $target);
+        $this->assertSame($order->order_code, $params['vnp_TxnRef']);
+        $this->assertSame((string) round((float) $order->total_amount * 100), $params['vnp_Amount']);
+        $this->assertTrue(app(VnpayService::class)->isValidSignature($params));
+        $this->assertSame(Payment::STATUS_PENDING, $order->payment->status);
+        $this->assertSame(3, $this->variant->fresh()->stock_quantity);
+        $this->assertSame(0, $this->user->carts()->first()->items()->count());
     }
 
     public function test_a_cash_on_delivery_order_is_confirmed_by_email(): void
@@ -319,6 +343,35 @@ class CheckoutTest extends TestCase
         ])->assertSessionHasErrors('cart');
 
         $this->assertSame(0, Order::count());
+    }
+
+    public function test_a_guest_cart_moves_whole_into_an_account_that_had_no_cart(): void
+    {
+        $guest = Cart::create(['session_id' => 'guest-session-2']);
+        $guest->items()->create(['variant_id' => $this->variant->id, 'quantity' => 2]);
+
+        $this->withSession(['cart_session_id' => 'guest-session-2'])
+            ->post('/login', ['email' => $this->user->email, 'password' => 'password'])
+            ->assertSessionMissing('status');
+
+        $this->assertSame([2], Cart::firstWhere('user_id', $this->user->id)->items()->pluck('quantity')->all());
+        $this->assertNull(Cart::find($guest->id));
+    }
+
+    public function test_adding_more_of_a_phone_already_in_the_cart_adds_up_and_never_past_the_stock(): void
+    {
+        $this->addToCart(2); // stock is 5
+
+        $this->actingAs($this->user)->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 2]);
+        $this->assertSame([4], $this->user->carts()->first()->items()->pluck('quantity')->all());
+
+        $this->actingAs($this->user)->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 2])
+            ->assertSessionHas('error', 'Chỉ còn 5 sản phẩm trong kho, giỏ hàng của bạn đã có 4.');
+
+        $item = $this->user->carts()->first()->items()->first();
+        $this->actingAs($this->user)->patch(route('cart.update', $item), ['quantity' => 6])
+            ->assertSessionHas('error', 'Chỉ còn 5 sản phẩm trong kho.');
+        $this->assertSame(4, $item->fresh()->quantity);
     }
 
     public function test_merging_the_guest_cart_at_login_does_not_go_past_the_stock(): void
