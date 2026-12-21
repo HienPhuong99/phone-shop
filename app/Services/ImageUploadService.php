@@ -6,6 +6,7 @@ use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ImageUploadService
 {
@@ -37,7 +38,7 @@ class ImageUploadService
      * SVG, an HTML polyglot) could carry script, so anything GD cannot
      * re-encode is refused even if RULE is loosened one day.
      */
-    public function store(UploadedFile $file, string $directory): ImageVariant
+    public function store(UploadedFile $file, string $directory, string $field = 'image'): ImageVariant
     {
         if (! in_array($file->getMimeType(), self::OPTIMIZABLE_MIMES, true)) {
             throw new \InvalidArgumentException('Unsupported image type: '.$file->getMimeType());
@@ -51,7 +52,13 @@ class ImageUploadService
             ini_set('memory_limit', '512M');
         }
 
+        // A file cut short mid-upload keeps a valid header, so it passes the
+        // image/dimensions rules and only fails here, where GD reads it all.
         $source = $this->readSource($file);
+
+        if ($source === false) {
+            throw ValidationException::withMessages([$field => 'Không đọc được ảnh này (file bị hỏng hoặc tải lên chưa xong). Hãy chọn lại ảnh khác.']);
+        }
 
         if ($file->getMimeType() === 'image/jpeg') {
             $source = $this->applyOrientation($source, $this->jpegOrientation($file->getRealPath()));
@@ -103,13 +110,14 @@ class ImageUploadService
         return Storage::disk('public')->url($path);
     }
 
-    private function readSource(UploadedFile $file): GdImage
+    private function readSource(UploadedFile $file): GdImage|false
     {
+        // @: GD warns on a broken file before returning false; the caller reports it.
         return match ($file->getMimeType()) {
-            'image/png' => imagecreatefrompng($file->getRealPath()),
-            'image/webp' => imagecreatefromwebp($file->getRealPath()),
-            'image/gif' => imagecreatefromgif($file->getRealPath()),
-            default => imagecreatefromjpeg($file->getRealPath()),
+            'image/png' => @imagecreatefrompng($file->getRealPath()),
+            'image/webp' => @imagecreatefromwebp($file->getRealPath()),
+            'image/gif' => @imagecreatefromgif($file->getRealPath()),
+            default => @imagecreatefromjpeg($file->getRealPath()),
         };
     }
 

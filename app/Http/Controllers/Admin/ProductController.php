@@ -45,7 +45,7 @@ class ProductController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('thumbnail')) {
-            $image = $this->imageUploadService->store($request->file('thumbnail'), 'products');
+            $image = $this->imageUploadService->store($request->file('thumbnail'), 'products', 'thumbnail');
             $data['thumbnail'] = $image->url;
             $data['thumbnail_thumb'] = $image->thumbUrl;
         }
@@ -74,7 +74,7 @@ class ProductController extends Controller
         $oldThumbnails = [$product->thumbnail, $product->thumbnail_thumb];
 
         if ($request->hasFile('thumbnail')) {
-            $image = $this->imageUploadService->store($request->file('thumbnail'), 'products');
+            $image = $this->imageUploadService->store($request->file('thumbnail'), 'products', 'thumbnail');
             $data['thumbnail'] = $image->url;
             $data['thumbnail_thumb'] = $image->thumbUrl;
         }

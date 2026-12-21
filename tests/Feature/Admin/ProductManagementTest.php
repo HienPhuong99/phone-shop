@@ -545,7 +545,7 @@ class ProductManagementTest extends TestCase
 
         $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
             'image' => UploadedFile::fake()->image('huge.png', 7000, 10),
-        ])->assertSessionHasErrors(['image' => 'Ảnh quá lớn: mỗi cạnh tối đa 6000 điểm ảnh.']);
+        ])->assertSessionHasErrors(['image' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.']);
 
         // An SVG can carry script; it is refused, and the service never stores a file as uploaded.
         $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');

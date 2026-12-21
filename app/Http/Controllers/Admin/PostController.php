@@ -59,7 +59,7 @@ class PostController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('thumbnail')) {
-            $image = $this->imageUploadService->store($request->file('thumbnail'), 'posts');
+            $image = $this->imageUploadService->store($request->file('thumbnail'), 'posts', 'thumbnail');
             $data['thumbnail'] = $image->url;
             $data['thumbnail_thumb'] = $image->thumbUrl;
         }
@@ -80,7 +80,7 @@ class PostController extends Controller
         $replacedThumbnails = [];
 
         if ($request->hasFile('thumbnail')) {
-            $image = $this->imageUploadService->store($request->file('thumbnail'), 'posts');
+            $image = $this->imageUploadService->store($request->file('thumbnail'), 'posts', 'thumbnail');
             $data['thumbnail'] = $image->url;
             $data['thumbnail_thumb'] = $image->thumbUrl;
             $replacedThumbnails = [$post->thumbnail, $post->thumbnail_thumb];

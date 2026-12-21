@@ -17,7 +17,9 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -36,6 +38,11 @@ class BadInputNeverCrashesTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true, 'email_verified_at' => now()]);
         $payloads = [[], ['name' => ['x' => 1], 'title' => ['a'], 'quantity' => 'abc', 'price' => 'x', 'code' => ['z'], 'status' => ['q'], 'rating' => 'abc', 'variant_id' => 'x', 'product_id' => ['1'], 'items' => 'x', 'email' => ['a'], 'password' => ['a'], 'current_password' => ['a'], 'password_confirmation' => ['a'], 'token' => ['a'], 'q' => ['a'], 'ids' => 'x', 'phone' => ['1'], 'province' => ['x'], 'payment_method' => ['x'], 'body' => ['x'], 'images' => 'x', 'specifications' => ['a' => 'b'], 'sort_order' => 'x', 'is_active' => ['x'], 'discount_value' => 'x', 'starts_at' => 'notadate', 'ends_at' => ['x'], 'order' => 'x', 'image_ids' => 'x', 'positions' => ['a' => 'b']], ['name' => str_repeat('x', 300000), 'quantity' => '-99999999999999999999', 'price' => '1e309', 'rating' => '999', 'email' => 'a@b', 'password' => 'x']];
         $sub = $this->realRouteKeys($admin);
+        // Every field name any rule in app/Http checks: all nested arrays, then all junk text.
+        $fields = ['active', 'address_id', 'address_line', 'amount', 'base_price', 'body', 'brand_id', 'category', 'category_id', 'code', 'color', 'compare_at_price', 'content', 'coupon_code', 'cta_label', 'cta_url', 'current_password', 'description', 'discount_amount', 'email', 'ends_at', 'excerpt', 'expires_at', 'faqs', 'featured_tagline', 'focus_keyword', 'icon', 'image', 'images', 'in_stock', 'is_default', 'is_featured', 'label', 'max_price', 'max_uses', 'message', 'meta_description', 'meta_title', 'min_order_amount', 'min_price', 'name', 'order', 'order_code', 'parent_id', 'password', 'password_confirmation', 'payment_method', 'phone', 'price', 'product_id', 'province', 'published_at', 'q', 'quantity', 'rating', 'recipient_name', 'series', 'series_id', 'shipping_fee', 'sku', 'slug', 'sort', 'sort_order', 'specifications', 'spec_highlights', 'starts_at', 'status', 'stock', 'stock_quantity', 'storage', 'thumbnail', 'title', 'token', 'topic', 'type', 'url', 'user_id', 'value', 'variant_id', 'remember', 'note', 'ward', 'district'];
+        $payloads[] = array_fill_keys($fields, ['x' => ['y']]);
+        $payloads[] = array_fill_keys($fields, "'\"<>%_\\".str_repeat('é', 5000));
+        $payloads[] = array_fill_keys($fields, ['faq' => ['question' => ['a'], 'answer' => ['b']]]);
         $bad = [];
         $calls = [];
         foreach (Route::getRoutes() as $route) {
@@ -109,6 +116,29 @@ class BadInputNeverCrashesTest extends TestCase
             }
         }
         $this->assertSame([], $bad);
+    }
+
+    /**
+     * A PNG cut short mid-upload keeps a valid header, passes the image rules
+     * and used to blow up in GD; every upload field must answer with its own error.
+     */
+    public function test_a_broken_image_upload_is_a_form_error_on_its_own_field(): void
+    {
+        Storage::fake('public');
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::factory()->create(['is_admin' => true]);
+        $product = Product::firstOrFail();
+        $post = Post::firstOrFail();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $broken = fn () => UploadedFile::fake()->createWithContent('anh.png', substr($png, 0, 40));
+
+        $this->actingAs($admin)->postJson(route('admin.products.images.store', $product), ['image' => $broken()])
+            ->assertJsonValidationErrors(['image' => 'Không đọc được ảnh']);
+        $this->actingAs($admin)->putJson(route('admin.products.update', $product), ['thumbnail' => $broken()] + $product->only('name', 'category_id', 'brand_id', 'series_id', 'base_price', 'status'))
+            ->assertJsonValidationErrors(['thumbnail' => 'Không đọc được ảnh']);
+        $this->actingAs($admin)->putJson(route('admin.posts.update', $post), ['thumbnail' => $broken()] + $post->only('title', 'slug', 'topic', 'status', 'excerpt', 'body'))
+            ->assertJsonValidationErrors(['thumbnail' => 'Không đọc được ảnh']);
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     /**
