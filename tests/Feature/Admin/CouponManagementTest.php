@@ -44,6 +44,10 @@ class CouponManagementTest extends TestCase
 
         $response->assertRedirect(route('admin.coupons.index'));
         $this->assertDatabaseHas('coupons', ['code' => 'TET2026', 'type' => 'fixed', 'value' => 500000]);
+
+        // A code that takes nothing off would tell the customer it "worked".
+        $this->actingAs($this->admin)->post('/admin/coupons', ['code' => 'KHONGGIAM', 'type' => 'percent', 'value' => 0, 'active' => '1'])
+            ->assertSessionHasErrors('value');
     }
 
     public function test_a_coupon_still_works_through_the_whole_of_its_expiry_day(): void
