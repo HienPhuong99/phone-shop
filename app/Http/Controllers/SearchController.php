@@ -52,6 +52,24 @@ class SearchController extends Controller
     }
 
     /**
+     * Today's details of the phones a browser remembers viewing, in its
+     * order: ones since hidden or deleted drop out instead of linking to a 404.
+     */
+    public function recentlyViewed(Request $request): JsonResponse
+    {
+        $raw = $request->query('slugs');
+        $slugs = array_slice(array_values(array_filter(explode(',', is_string($raw) ? $raw : ''))), 0, 8);
+
+        $products = Product::query()->active()->whereIn('slug', $slugs)
+            ->with(['series', 'variants'])
+            ->get()
+            ->sortBy(fn (Product $product) => array_search($product->slug, $slugs, true))
+            ->values();
+
+        return response()->json(['products' => ProductSuggestionResource::collection($products)]);
+    }
+
+    /**
      * JSON suggestions for the header search dropdown.
      */
     public function suggest(Request $request): JsonResponse

@@ -25,6 +25,18 @@
             try { localStorage.setItem('recentlyViewed', JSON.stringify(stored)); } catch (e) {}
 
             this.items = stored.filter((p) => p.slug !== current.slug);
+            if (! this.items.length) return;
+
+            // Ask the shop which are still on sale, with the current name and photo.
+            fetch({{ Illuminate\Support\Js::from(route('recently-viewed')) }} + '?slugs=' + encodeURIComponent(this.items.map((p) => p.slug).join(',')), { headers: { Accept: 'application/json' } })
+                .then((r) => r.ok ? r.json() : Promise.reject())
+                .then((data) => {
+                    const live = data.products;
+                    this.items = live;
+                    const keep = new Set([current.slug, ...live.map((p) => p.slug)]);
+                    try { localStorage.setItem('recentlyViewed', JSON.stringify(stored.filter((p) => keep.has(p.slug)))); } catch (e) {}
+                })
+                .catch(() => {});
         },
     }"
     x-show="items.length > 0"

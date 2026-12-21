@@ -28,6 +28,9 @@ Route::get('/tim-kiem', [SearchController::class, 'index'])->name('search');
 Route::get('/tim-kiem/goi-y', [SearchController::class, 'suggest'])
     ->middleware('throttle:60,1,suggest')
     ->name('search.suggest');
+Route::get('/da-xem-gan-day', [SearchController::class, 'recentlyViewed'])
+    ->middleware('throttle:60,1,suggest')
+    ->name('recently-viewed');
 
 Route::get('/so-sanh', [CompareController::class, 'show'])->name('compare.show');
 

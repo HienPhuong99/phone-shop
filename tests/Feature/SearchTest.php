@@ -186,4 +186,21 @@ class SearchTest extends TestCase
             'in_stock' => true,
         ]);
     }
+
+    public function test_recently_viewed_returns_only_phones_still_on_sale_in_the_browsers_order(): void
+    {
+        $this->makeProduct('iPhone 15 Plus', 'iphone-15-plus');
+        $this->makeProduct('iPhone 14 Ẩn', 'iphone-14-an', 'inactive');
+        $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max');
+
+        $this->getJson(route('recently-viewed', ['slugs' => 'iphone-15-pro-max,iphone-14-an,da-xoa,iphone-15-plus']))
+            ->assertOk()
+            ->assertJsonPath('products.*.slug', ['iphone-15-pro-max', 'iphone-15-plus'])
+            ->assertJsonPath('products.0.name', 'iPhone 15 Pro Max')
+            ->assertJsonPath('products.0.url', route('products.show', 'iphone-15-pro-max'));
+
+        // A hand-made slugs[]=… or nothing at all is just an empty list.
+        $this->getJson('/da-xem-gan-day?slugs[]=iphone-15-plus')->assertOk()->assertExactJson(['products' => []]);
+        $this->getJson('/da-xem-gan-day')->assertOk()->assertExactJson(['products' => []]);
+    }
 }
