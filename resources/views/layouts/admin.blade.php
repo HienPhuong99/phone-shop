@@ -82,5 +82,21 @@
                 </main>
             </div>
         </div>
+        <script>
+            // Prices are typed as bare digits: show them grouped under the box,
+            // so a missing or extra zero is seen before saving.
+            document.querySelectorAll('input[name="base_price"], input[name="compare_at_price"], input[name="price"]').forEach((input) => {
+                const hint = document.createElement('p');
+                hint.className = 'mt-1 text-xs text-gray-500';
+                hint.setAttribute('aria-live', 'polite');
+                const show = () => {
+                    const value = Number(input.value);
+                    hint.textContent = input.value && value > 0 ? '= ' + value.toLocaleString('vi-VN') + 'đ' : '';
+                };
+                input.addEventListener('input', show);
+                show();
+                input.after(hint);
+            });
+        </script>
     </body>
 </html>

@@ -9,7 +9,7 @@
             <x-text-input id="name" name="name" class="block mt-1 w-full" :value="old('name')" required />
         </div>
 
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
                 <x-input-label for="category_id" value="Danh mục" />
                 <select id="category_id" name="category_id" class="block mt-1 w-full rounded-md border-gray-300" required>

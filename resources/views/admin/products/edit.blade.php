@@ -15,7 +15,7 @@
                     <x-text-input id="name" name="name" class="block mt-1 w-full" :value="old('name', $product->name)" required />
                 </div>
 
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <x-input-label for="category_id" value="Danh mục" />
                         <select id="category_id" name="category_id" class="block mt-1 w-full rounded-md border-gray-300" required>
@@ -134,7 +134,7 @@
                             <input type="hidden" name="stock_seen" value="{{ $variant->stock_quantity }}">
                             <label class="block col-span-2">
                                 <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
-                                <input type="number" name="price" value="{{ $variant->price + 0 }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">
+                                <input type="number" name="price" value="{{ $variant->price + 0 }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000">
                             </label>
                             <label class="block col-span-2">
                                 <span class="block text-xs font-medium text-gray-600">SKU</span>
@@ -166,7 +166,7 @@
                         </label>
                         <label class="block col-span-2">
                             <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
-                            <input type="number" name="price" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0" required>
+                            <input type="number" name="price" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000" required>
                         </label>
                         <label class="block col-span-2">
                             <span class="block text-xs font-medium text-gray-600">SKU</span>
