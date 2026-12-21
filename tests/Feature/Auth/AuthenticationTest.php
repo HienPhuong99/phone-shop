@@ -85,6 +85,26 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_one_ip_trying_many_emails_is_slowed_down_but_another_ip_is_not(): void
+    {
+        $user = User::factory()->create();
+
+        for ($i = 0; $i < 20; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.66'])
+                ->post('/login', ['email' => "nguoi{$i}@example.com", 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.66'])
+            ->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertTooManyRequests();
+        $this->assertGuest();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.80'])
+            ->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard', absolute: false));
+    }
+
     public function test_each_sign_in_page_has_its_own_title(): void
     {
         $this->get('/login')->assertSee('<title>Đăng nhập - ', false);
