@@ -149,4 +149,26 @@ class ProductComparatorTest extends TestCase
         $this->assertFalse($row['isMatch']);
         $this->assertSame(['Sạc MagSafe 25W', null], $row['values']);
     }
+
+    public function test_two_products_sharing_the_top_value_leave_no_single_winner(): void
+    {
+        $row = $this->comparator->compareRow('Bộ nhớ trong', $this->products([['Bộ nhớ trong' => '256GB'], ['Bộ nhớ trong' => '256GB'], ['Bộ nhớ trong' => '128GB']]));
+
+        $this->assertFalse($row['isMatch']);
+        $this->assertNull($row['winnerIndex']);
+    }
+
+    public function test_a_terabyte_margin_reads_in_terabytes(): void
+    {
+        $row = $this->comparator->compareRow('Bộ nhớ trong', $this->products([['Bộ nhớ trong' => '2TB'], ['Bộ nhớ trong' => '512GB']]));
+
+        $this->assertSame([0, '+1,5TB'], [$row['winnerIndex'], $row['delta']]);
+    }
+
+    public function test_one_readable_value_alone_is_no_race(): void
+    {
+        $row = $this->comparator->compareRow('Bộ nhớ trong', $this->products([['Bộ nhớ trong' => '128GB'], ['Bộ nhớ trong' => 'Không rõ']]));
+
+        $this->assertNull($row['winnerIndex']);
+    }
 }

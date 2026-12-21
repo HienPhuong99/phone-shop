@@ -75,6 +75,14 @@ class ProductManagementTest extends TestCase
         $this->assertNull(Brand::firstWhere('slug', 'samsung'));
     }
 
+    public function test_an_empty_category_can_be_deleted_and_leaves_the_menu(): void
+    {
+        $empty = Category::create(['name' => 'Phụ kiện', 'slug' => 'phu-kien']);
+
+        $this->actingAs($this->admin)->delete(route('admin.categories.destroy', $empty))->assertSessionHas('status', 'Đã xoá danh mục.');
+        $this->assertNull($empty->fresh());
+    }
+
     public function test_non_admin_cannot_access_admin_panel(): void
     {
         $response = $this->actingAs($this->regularUser)->get('/admin');

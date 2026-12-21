@@ -144,6 +144,7 @@ class Post extends Model
     public function getBodyBlocksAttribute(): array
     {
         $blocks = [];
+        $ids = [];
 
         foreach (preg_split('/\R/', (string) $this->body) ?: [] as $line) {
             $line = trim($line);
@@ -154,7 +155,10 @@ class Post extends Model
 
             if (str_starts_with($line, '## ')) {
                 $text = trim(substr($line, 3));
-                $blocks[] = ['type' => 'heading', 'text' => $text, 'id' => Str::slug($text)];
+                // Two sections both called "Ưu điểm" each get their own jump link.
+                $id = Str::slug($text) ?: 'muc';
+                $ids[$id] = ($ids[$id] ?? 0) + 1;
+                $blocks[] = ['type' => 'heading', 'text' => $text, 'id' => $ids[$id] > 1 ? "{$id}-{$ids[$id]}" : $id];
 
                 continue;
             }
