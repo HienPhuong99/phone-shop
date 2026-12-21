@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\User;
+use App\Services\ImageUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -546,6 +547,11 @@ class ProductManagementTest extends TestCase
             'image' => UploadedFile::fake()->image('huge.png', 7000, 10),
         ])->assertSessionHasErrors(['image' => 'Ảnh quá lớn: mỗi cạnh tối đa 6000 điểm ảnh.']);
 
-        $this->assertSame(0, $product->images()->count());
+        // An SVG can carry script; it is refused, and the service never stores a file as uploaded.
+        $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+        $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), ['image' => $svg])
+            ->assertSessionHasErrors('image');
+        $this->expectException(\InvalidArgumentException::class);
+        app(ImageUploadService::class)->store($svg, 'products');
     }
 }

@@ -33,15 +33,14 @@ class ImageUploadService
      * FULL_MAX_DIMENSION, for detail/zoom views) and a thumb (capped at
      * THUMB_MAX_DIMENSION, for grid cards and gallery strips), so listing
      * pages never ship a full-resolution photo for a small preview.
-     * Formats GD cannot decode (e.g. SVG) are stored as-is, with both
-     * variants pointing at the same file.
+     * Nothing is ever stored as uploaded: a file served back unchanged (an
+     * SVG, an HTML polyglot) could carry script, so anything GD cannot
+     * re-encode is refused even if RULE is loosened one day.
      */
     public function store(UploadedFile $file, string $directory): ImageVariant
     {
         if (! in_array($file->getMimeType(), self::OPTIMIZABLE_MIMES, true)) {
-            $url = Storage::disk('public')->url($file->store($directory, 'public'));
-
-            return new ImageVariant($url, $url);
+            throw new \InvalidArgumentException('Unsupported image type: '.$file->getMimeType());
         }
 
         // A 6000x6000 photo needs ~150 MB decoded; PHP's default is 128 MB.
