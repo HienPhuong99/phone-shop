@@ -23,7 +23,10 @@ class ProductController extends Controller
     {
         $products = Product::query()
             ->with(['brand', 'category', 'series'])
-            ->when($request->filled('search'), fn ($q) => $q->whereContains('name', (string) $request->string('search')))
+            // The name, or the SKU on the box when counting stock.
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($q) => $q
+                ->whereContains('name', (string) $request->string('search'))
+                ->orWhereHas('variants', fn ($v) => $v->whereContains('sku', (string) $request->string('search')))))
             ->latest()
             ->paginateToLastPage(15);
 

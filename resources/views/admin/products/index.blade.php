@@ -5,7 +5,7 @@
     </div>
 
     <form method="GET" class="mb-4">
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="Tìm theo tên..." class="rounded-md border-gray-300 text-sm w-64">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Tìm theo tên hoặc SKU..." aria-label="Tìm sản phẩm theo tên hoặc SKU" class="rounded-md border-gray-300 text-sm w-64">
     </form>
 
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">

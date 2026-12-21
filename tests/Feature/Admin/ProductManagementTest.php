@@ -6,11 +6,13 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
+use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\ImageUploadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ProductManagementTest extends TestCase
@@ -49,6 +51,18 @@ class ProductManagementTest extends TestCase
         $this->category = Category::create(['name' => 'Điện thoại', 'slug' => 'dien-thoai']);
         $this->brand = Brand::create(['name' => 'Apple', 'slug' => 'apple']);
         $this->series = ProductSeries::create(['name' => 'iPhone 15 Series', 'slug' => 'iphone-15-series']);
+    }
+
+    public function test_admin_finds_a_product_by_the_sku_on_the_box(): void
+    {
+        foreach (['iPhone Hộp' => 'IP15-BLK-128', 'Galaxy Khác' => 'SS-S24-256'] as $name => $sku) {
+            $product = Product::create(['category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+                'name' => $name, 'slug' => Str::slug($name), 'base_price' => 1000000, 'status' => 'active']);
+            ProductVariant::create(['product_id' => $product->id, 'color' => 'Đen', 'storage' => '128GB', 'price' => 1000000, 'sku' => $sku, 'stock_quantity' => 1]);
+        }
+
+        $this->actingAs($this->admin)->get(route('admin.products.index', ['search' => 'ip15-blk']))
+            ->assertOk()->assertSee('iPhone Hộp')->assertDontSee('Galaxy Khác');
     }
 
     public function test_non_admin_cannot_access_admin_panel(): void
