@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
             datasets: [{
                 label: 'Doanh thu (đ)',
                 data: values,
-                backgroundColor: 'rgba(79, 70, 229, 0.6)',
+                backgroundColor: 'rgba(11, 65, 116, 0.7)',
             }],
         },
         options: {

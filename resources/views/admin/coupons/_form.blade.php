@@ -41,9 +41,9 @@
     </div>
 
     <label class="flex items-center gap-2">
-        <input type="checkbox" name="active" value="1" {{ old('active', $coupon->active ?? true) ? 'checked' : '' }} class="rounded border-gray-300 text-indigo-600">
+        <input type="checkbox" name="active" value="1" {{ old('active', $coupon->active ?? true) ? 'checked' : '' }} class="rounded border-gray-300 text-brand">
         <span class="text-sm font-medium text-gray-700">Đang bật (khách hàng dùng được)</span>
     </label>
 
-    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2 rounded-md">Lưu</button>
+    <button type="submit" class="bg-brand hover:bg-brand-dark text-white font-medium px-6 py-2 rounded-md">Lưu</button>
 </div>

@@ -84,7 +84,7 @@
 
                 <div class="border-t border-gray-100 pt-4">
                     <label class="flex items-center gap-2">
-                        <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $product->is_featured) ? 'checked' : '' }} class="rounded border-gray-300 text-indigo-600">
+                        <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $product->is_featured) ? 'checked' : '' }} class="rounded border-gray-300 text-brand">
                         <span class="text-sm font-medium text-gray-700">Hiển thị trong "Sản phẩm nổi bật" ở trang chủ</span>
                     </label>
 
@@ -95,7 +95,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2 rounded-md">Lưu thay đổi</button>
+                <button type="submit" class="bg-brand hover:bg-brand-dark text-white font-medium px-6 py-2 rounded-md">Lưu thay đổi</button>
             </form>
         </section>
 
@@ -136,7 +136,7 @@
                                 <input type="text" name="sku" value="{{ $variant->sku }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
                             </label>
                             <div class="col-span-2 flex items-center justify-between gap-2">
-                                <button type="submit" class="text-sm font-medium text-indigo-700 hover:underline">Lưu</button>
+                                <button type="submit" class="text-sm font-medium text-brand-dark hover:underline">Lưu</button>
                                 <button type="submit" form="delete-variant-{{ $variant->id }}" class="text-sm text-red-600 hover:underline">Xoá biến thể này</button>
                             </div>
                         </form>
@@ -168,7 +168,7 @@
                             <input type="text" name="sku" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
                         </label>
                         <div class="col-span-2">
-                            <button type="submit" class="text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-md text-sm">Thêm</button>
+                            <button type="submit" class="text-white bg-brand hover:bg-brand-dark px-3 py-1.5 rounded-md text-sm">Thêm</button>
                         </div>
                     </form>
                 </div>
@@ -194,7 +194,7 @@
                 <form method="POST" action="{{ route('admin.products.images.store', $product) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
                     @csrf
                     <input type="file" name="image" accept="image/*" required aria-label="Chọn ảnh để thêm" class="text-sm max-w-full">
-                    <button type="submit" class="text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-md text-xs">Thêm ảnh</button>
+                    <button type="submit" class="text-white bg-brand hover:bg-brand-dark px-3 py-1.5 rounded-md text-xs">Thêm ảnh</button>
                 </form>
             </section>
         </div>

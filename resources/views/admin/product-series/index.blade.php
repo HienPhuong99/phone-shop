@@ -1,7 +1,7 @@
 <x-admin-layout title="Dòng sản phẩm - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Dòng sản phẩm</h2>
-        <a href="{{ route('admin.product-series.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm dòng sản phẩm</a>
+        <a href="{{ route('admin.product-series.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm dòng sản phẩm</a>
     </div>
 
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
@@ -24,7 +24,7 @@
                     @endif
                 </div>
                 <div class="flex items-center gap-3 text-sm">
-                    <a href="{{ route('admin.product-series.edit', $series) }}" class="text-indigo-600 hover:underline">Sửa</a>
+                    <a href="{{ route('admin.product-series.edit', $series) }}" class="text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.product-series.destroy', $series) }}" onsubmit="return confirm('Xoá dòng sản phẩm này?')">
                         @csrf
                         @method('DELETE')

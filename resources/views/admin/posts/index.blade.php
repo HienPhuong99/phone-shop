@@ -1,7 +1,7 @@
 <x-admin-layout title="Tin tức - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Bài viết</h2>
-        <a href="{{ route('admin.posts.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Viết bài mới</a>
+        <a href="{{ route('admin.posts.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">+ Viết bài mới</a>
     </div>
 
     <form method="GET" class="mb-4">
@@ -14,12 +14,12 @@
 
     <div class="mb-4 flex flex-wrap gap-2">
         <a href="{{ route('admin.posts.index', request()->except(['trang-thai', 'page'])) }}"
-           class="px-3 py-1.5 rounded-md text-sm font-medium border {{ $activeState === null ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-300 hover:border-indigo-400' }}">
+           class="px-3 py-1.5 rounded-md text-sm font-medium border {{ $activeState === null ? 'bg-brand text-white border-brand' : 'bg-white text-gray-600 border-gray-300 hover:border-brand/60' }}">
             Tất cả
         </a>
         @foreach ($stateFilters as $value => $label)
             <a href="{{ route('admin.posts.index', array_merge(request()->except(['trang-thai', 'page']), ['trang-thai' => $value])) }}"
-               class="px-3 py-1.5 rounded-md text-sm font-medium border {{ $activeState === $value ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-300 hover:border-indigo-400' }}">
+               class="px-3 py-1.5 rounded-md text-sm font-medium border {{ $activeState === $value ? 'bg-brand text-white border-brand' : 'bg-white text-gray-600 border-gray-300 hover:border-brand/60' }}">
                 {{ $label }}
             </a>
         @endforeach
@@ -51,7 +51,7 @@
                 <div class="flex items-center gap-3 text-sm shrink-0">
                     <span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $statusColor }}">{{ $post->status_label }}</span>
                     <a href="{{ route('posts.show', $post->slug) }}" target="_blank" class="text-gray-500 hover:underline">Xem</a>
-                    <a href="{{ route('admin.posts.edit', $post) }}" class="text-indigo-600 hover:underline">Sửa</a>
+                    <a href="{{ route('admin.posts.edit', $post) }}" class="text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.posts.destroy', $post) }}" onsubmit="return confirm('Xoá bài viết này?')">
                         @csrf
                         @method('DELETE')

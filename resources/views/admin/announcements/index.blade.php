@@ -1,7 +1,7 @@
 <x-admin-layout title="Thông báo - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Thông báo nghỉ lễ / khuyến mãi</h2>
-        <a href="{{ route('admin.announcements.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm thông báo</a>
+        <a href="{{ route('admin.announcements.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm thông báo</a>
     </div>
 
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
@@ -30,7 +30,7 @@
                     <span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $statusColor }}">
                         {{ $announcement->schedule_label }}
                     </span>
-                    <a href="{{ route('admin.announcements.edit', $announcement) }}" class="text-indigo-600 hover:underline">Sửa</a>
+                    <a href="{{ route('admin.announcements.edit', $announcement) }}" class="text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" onsubmit="return confirm('Xoá thông báo này?')">
                         @csrf
                         @method('DELETE')

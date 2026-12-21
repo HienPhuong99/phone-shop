@@ -1,7 +1,7 @@
 <x-admin-layout title="Sản phẩm - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold text-gray-900">Sản phẩm</h2>
-        <a href="{{ route('admin.products.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm sản phẩm</a>
+        <a href="{{ route('admin.products.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm sản phẩm</a>
     </div>
 
     <form method="GET" class="mb-4">
@@ -19,7 +19,7 @@
                     <span class="px-2 py-1 rounded-full text-xs {{ $product->status === 'active' ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' }}">
                         {{ $product->status === 'active' ? 'Đang bán' : 'Ẩn' }}
                     </span>
-                    <a href="{{ route('admin.products.edit', $product) }}" class="text-indigo-600 hover:underline">Sửa</a>
+                    <a href="{{ route('admin.products.edit', $product) }}" class="text-brand hover:underline">Sửa</a>
                     <form method="POST" action="{{ route('admin.products.toggle-status', $product) }}">
                         @csrf
                         @method('PATCH')

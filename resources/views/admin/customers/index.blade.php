@@ -4,7 +4,7 @@
 
         <form method="GET" class="flex flex-wrap items-center gap-2">
             <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên, email hoặc số điện thoại" class="text-sm rounded-md border-gray-300 w-64">
-            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">Tìm</button>
+            <button type="submit" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">Tìm</button>
         </form>
     </div>
 
@@ -23,7 +23,7 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse ($customers as $customer)
                     <tr>
-                        <td class="px-4 py-3"><a href="{{ route('admin.customers.show', $customer) }}" class="text-indigo-600 hover:underline">{{ $customer->name }}</a></td>
+                        <td class="px-4 py-3"><a href="{{ route('admin.customers.show', $customer) }}" class="text-brand hover:underline">{{ $customer->name }}</a></td>
                         <td class="px-4 py-3">{{ $customer->email }}</td>
                         <td class="px-4 py-3">{{ $customer->phone ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $customer->orders_count }}</td>

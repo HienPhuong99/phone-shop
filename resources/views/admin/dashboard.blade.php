@@ -1,7 +1,7 @@
 <x-admin-layout title="Dashboard - Admin">
     <!-- Liên kết nhanh -->
     <div class="flex flex-wrap items-center gap-3 mb-6">
-        <a href="{{ route('admin.products.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg inline-flex items-center gap-1.5 shadow-sm">
+        <a href="{{ route('admin.products.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-lg inline-flex items-center gap-1.5 shadow-sm">
             + Thêm sản phẩm
         </a>
         <a href="{{ route('admin.product-series.create') }}" class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-sm font-medium px-4 py-2 rounded-lg inline-flex items-center gap-1.5 shadow-sm">
@@ -32,11 +32,11 @@
         </div>
         <div class="bg-white rounded-lg border border-gray-200 p-4">
             <p class="text-sm text-gray-500">Doanh thu tháng này</p>
-            <p class="text-2xl font-semibold text-indigo-600 mt-1">{{ number_format($revenueThisMonth, 0, ',', '.') }}đ</p>
+            <p class="text-2xl font-semibold text-brand mt-1">{{ number_format($revenueThisMonth, 0, ',', '.') }}đ</p>
         </div>
         <div class="bg-white rounded-lg border border-gray-200 p-4">
             <p class="text-sm text-gray-500">Tổng doanh thu</p>
-            <p class="text-2xl font-semibold text-indigo-600 mt-1">{{ number_format($totalRevenue, 0, ',', '.') }}đ</p>
+            <p class="text-2xl font-semibold text-brand mt-1">{{ number_format($totalRevenue, 0, ',', '.') }}đ</p>
         </div>
     </div>
 
@@ -60,7 +60,7 @@
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 class="text-sm font-semibold text-gray-900">Đơn hàng gần đây</h2>
-                    <a href="{{ route('admin.orders.index') }}" class="text-xs text-indigo-600 hover:underline">Xem tất cả</a>
+                    <a href="{{ route('admin.orders.index') }}" class="text-xs text-brand hover:underline">Xem tất cả</a>
                 </div>
 
                 <div class="divide-y divide-gray-100">
@@ -72,7 +72,7 @@
                             </div>
                             <div class="text-right">
                                 <p class="font-medium text-gray-900 text-sm">{{ number_format($order->total_amount, 0, ',', '.') }}đ</p>
-                                <p class="text-xs text-indigo-600">{{ $order->status_label }}</p>
+                                <p class="text-xs text-brand">{{ $order->status_label }}</p>
                             </div>
                         </a>
                     @empty
@@ -120,7 +120,7 @@
                         <div class="flex items-center justify-between py-2.5 text-sm">
                             <p class="font-medium text-gray-900 truncate pr-2">{{ $product->product_name_snapshot }}</p>
                             <div class="flex-shrink-0 text-right">
-                                <span class="text-sm font-semibold text-indigo-600">{{ number_format($product->total_sold) }}</span>
+                                <span class="text-sm font-semibold text-brand">{{ number_format($product->total_sold) }}</span>
                                 <span class="text-xs text-gray-500">đã bán</span>
                             </div>
                         </div>

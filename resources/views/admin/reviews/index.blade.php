@@ -15,7 +15,7 @@
                 <option value="visible" {{ request('status') === 'visible' ? 'selected' : '' }}>Đang hiện</option>
                 <option value="hidden" {{ request('status') === 'hidden' ? 'selected' : '' }}>Đã ẩn</option>
             </select>
-            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">Lọc</button>
+            <button type="submit" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">Lọc</button>
         </form>
     </div>
 
@@ -36,10 +36,10 @@
                 @forelse ($reviews as $review)
                     <tr>
                         <td class="px-4 py-3">
-                            <a href="{{ route('products.show', $review->product) }}" target="_blank" class="text-indigo-600 hover:underline">{{ $review->product->name }}</a>
+                            <a href="{{ route('products.show', $review->product) }}" target="_blank" class="text-brand hover:underline">{{ $review->product->name }}</a>
                         </td>
                         <td class="px-4 py-3">
-                            <a href="{{ route('admin.customers.show', $review->user) }}" class="text-indigo-600 hover:underline">{{ $review->user->name }}</a>
+                            <a href="{{ route('admin.customers.show', $review->user) }}" class="text-brand hover:underline">{{ $review->user->name }}</a>
                             <p class="text-xs text-gray-500">{{ $review->user->email }}</p>
                         </td>
                         <td class="px-4 py-3">{{ $review->rating }}/5</td>
@@ -55,7 +55,7 @@
                                 <form method="POST" action="{{ route('admin.reviews.toggle-hidden', $review) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="text-indigo-600 hover:underline">{{ $review->is_hidden ? 'Hiện lại' : 'Ẩn' }}</button>
+                                    <button type="submit" class="text-brand hover:underline">{{ $review->is_hidden ? 'Hiện lại' : 'Ẩn' }}</button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Xoá đánh giá này?')">
                                     @csrf

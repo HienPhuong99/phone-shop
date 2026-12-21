@@ -15,7 +15,7 @@
                             <option value="{{ $value }}" {{ $order->status === $value ? 'selected' : '' }}>{{ $label }}</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-md">Cập nhật</button>
+                    <button type="submit" class="text-sm bg-brand hover:bg-brand-dark text-white px-3 py-1.5 rounded-md">Cập nhật</button>
                 </form>
             </div>
 
@@ -49,7 +49,7 @@
                 @endif
                 <div class="flex justify-between font-semibold text-base">
                     <span>Tổng cộng</span>
-                    <span class="text-indigo-600">{{ number_format($order->total_amount, 0, ',', '.') }}đ</span>
+                    <span class="text-brand">{{ number_format($order->total_amount, 0, ',', '.') }}đ</span>
                 </div>
             </div>
 
@@ -70,6 +70,6 @@
             @endif
         </div>
 
-        <a href="{{ route('admin.orders.index') }}" class="inline-block mt-4 text-indigo-600 hover:underline text-sm">&larr; Quay lại danh sách</a>
+        <a href="{{ route('admin.orders.index') }}" class="inline-block mt-4 text-brand hover:underline text-sm">&larr; Quay lại danh sách</a>
     </div>
 </x-admin-layout>

@@ -75,11 +75,11 @@
             </div>
 
             <div class="rounded-md bg-gray-50 border border-gray-200 p-3 text-xs text-gray-600 space-y-1 font-mono">
-                <p><span class="text-indigo-600">## </span>Tiêu đề mục &rarr; mục lớn, tự động vào mục lục</p>
-                <p><span class="text-indigo-600">### </span>Tiêu đề nhỏ &rarr; ý nhỏ bên trong mục</p>
-                <p><span class="text-indigo-600">- </span>Gạch đầu dòng &rarr; danh sách</p>
-                <p><span class="text-indigo-600">&gt; </span>Ghi chú &rarr; khung nhấn mạnh</p>
-                <p><span class="text-indigo-600">**chữ đậm**</span> &nbsp; <span class="text-indigo-600">[chữ hiển thị](/san-pham)</span> &rarr; link sang trang khác</p>
+                <p><span class="text-brand">## </span>Tiêu đề mục &rarr; mục lớn, tự động vào mục lục</p>
+                <p><span class="text-brand">### </span>Tiêu đề nhỏ &rarr; ý nhỏ bên trong mục</p>
+                <p><span class="text-brand">- </span>Gạch đầu dòng &rarr; danh sách</p>
+                <p><span class="text-brand">&gt; </span>Ghi chú &rarr; khung nhấn mạnh</p>
+                <p><span class="text-brand">**chữ đậm**</span> &nbsp; <span class="text-brand">[chữ hiển thị](/san-pham)</span> &rarr; link sang trang khác</p>
             </div>
 
             <textarea id="body" name="body" x-model="body" rows="24" required
@@ -153,12 +153,12 @@
                               :value="old('published_at', isset($post) ? $post->published_at?->format('Y-m-d\TH:i') : '')" />
             </div>
 
-            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-md">Lưu bài viết</button>
+            <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-medium px-6 py-2.5 rounded-md">Lưu bài viết</button>
         </div>
 
-        <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-5">
-            <p class="text-sm font-semibold text-indigo-900">Kiểm tra trước khi bấm Lưu</p>
-            <ul class="mt-3 space-y-2 text-xs text-indigo-900/80 list-disc list-inside leading-relaxed">
+        <div class="bg-brand/5 border border-brand/10 rounded-lg p-5">
+            <p class="text-sm font-semibold text-brand-dark">Kiểm tra trước khi bấm Lưu</p>
+            <ul class="mt-3 space-y-2 text-xs text-brand-dark/80 list-disc list-inside leading-relaxed">
                 <li>Từ khoá chính có nằm trong tiêu đề không?</li>
                 <li>Đoạn đầu có trả lời thẳng câu hỏi ở tiêu đề trong 2–3 câu không?</li>
                 <li>Có ít nhất 3 mục <span class="font-mono">##</span>, mỗi mục là một câu hỏi thật của khách?</li>
