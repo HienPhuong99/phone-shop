@@ -11,7 +11,8 @@
         <div class="border border-line rounded-2xl bg-white shadow-sm p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Địa chỉ</h2>
-                <p class="text-sm text-ink">{{ collect(config('shop.address'))->only(['street', 'district', 'city'])->implode(', ') }}</p>
+                @php($shopAddress = collect(config('shop.address'))->only(['street', 'district', 'city'])->filter()->implode(', '))
+                <a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($shopAddress) }}" target="_blank" rel="noopener" class="text-sm font-semibold text-brand hover:underline">{{ $shopAddress }}</a>
             </div>
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Hotline</h2>
