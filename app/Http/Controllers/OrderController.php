@@ -10,7 +10,7 @@ class OrderController extends Controller
 {
     public function index(Request $request): View
     {
-        $orders = $request->user()->orders()->latest()->paginate(10);
+        $orders = $request->user()->orders()->latest()->paginateToLastPage(10);
 
         return view('orders.index', compact('orders'));
     }

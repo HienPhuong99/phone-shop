@@ -18,8 +18,7 @@ class PostController extends Controller
             ->published()
             ->topic($topic)
             ->latestPublished()
-            ->paginate(9)
-            ->withQueryString();
+            ->paginateToLastPage(9);
 
         $activeTopic = array_key_exists($topic, Post::TOPICS) ? $topic : null;
 

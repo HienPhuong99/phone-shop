@@ -17,7 +17,7 @@ class CategoryController extends Controller
 {
     public function index(): View
     {
-        $categories = Category::with('parent')->orderBy('name')->paginate(20);
+        $categories = Category::with('parent')->orderBy('name')->paginateToLastPage(20);
 
         return view('admin.categories.index', compact('categories'));
     }

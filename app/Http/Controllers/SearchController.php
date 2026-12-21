@@ -33,8 +33,7 @@ class SearchController extends Controller
             ->when($term !== '', fn ($query) => $query->search($term))
             ->filter($request->all())
             ->sorted($request->string('sort')->toString())
-            ->paginate(12)
-            ->withQueryString();
+            ->paginateToLastPage(12);
 
         $suggestion = $products->isEmpty() && $term !== ''
             ? $this->closestProductName($term)

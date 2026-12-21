@@ -15,7 +15,7 @@ class BrandController extends Controller
 {
     public function index(): View
     {
-        $brands = Brand::orderBy('name')->paginate(20);
+        $brands = Brand::orderBy('name')->paginateToLastPage(20);
 
         return view('admin.brands.index', compact('brands'));
     }

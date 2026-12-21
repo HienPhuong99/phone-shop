@@ -22,8 +22,7 @@ class ProductController extends Controller
             ->withRatingStats()
             ->filter($request->all())
             ->sorted($request->string('sort')->toString())
-            ->paginate(12)
-            ->withQueryString();
+            ->paginateToLastPage(12);
 
         $allSeries = ProductSeries::navList();
         $categories = Category::navList();

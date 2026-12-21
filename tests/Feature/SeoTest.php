@@ -102,6 +102,8 @@ class SeoTest extends TestCase
 
     public function test_second_listing_page_keeps_its_own_canonical(): void
     {
+        Product::factory()->count(13)->create(['category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id]);
+
         $response = $this->get(route('products.index', ['page' => 2]));
 
         $response->assertSee('<link rel="canonical" href="'.route('products.index').'?page=2">', false);

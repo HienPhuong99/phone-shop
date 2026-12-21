@@ -21,8 +21,7 @@ class CustomerController extends Controller
             ->withCount('orders')
             ->withSum(['orders as total_spent' => fn ($q) => $q->where('status', '!=', Order::STATUS_CANCELLED)], 'total_amount')
             ->latest()
-            ->paginate(20)
-            ->withQueryString();
+            ->paginateToLastPage(20);
 
         return view('admin.customers.index', compact('customers'));
     }

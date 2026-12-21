@@ -12,7 +12,7 @@ class AnnouncementController extends Controller
 {
     public function index(): View
     {
-        $announcements = Announcement::latest()->paginate(20);
+        $announcements = Announcement::latest()->paginateToLastPage(20);
 
         return view('admin.announcements.index', compact('announcements'));
     }

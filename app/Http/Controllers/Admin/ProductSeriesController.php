@@ -18,7 +18,7 @@ class ProductSeriesController extends Controller
     {
         $productSeries = ProductSeries::withCount('products')
             ->orderBy('sort_order')
-            ->paginate(20);
+            ->paginateToLastPage(20);
 
         return view('admin.product-series.index', compact('productSeries'));
     }

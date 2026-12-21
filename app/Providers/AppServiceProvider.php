@@ -6,6 +6,7 @@ use App\Models\Announcement;
 use App\Services\CartService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,6 +25,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // A page past the end (an old link, or the last row of the last page
+        // just deleted) goes to the last page that has rows, instead of an
+        // empty list that reads as "nothing found". Keeps the query string.
+        Builder::macro('paginateToLastPage', function (int $perPage) {
+            $page = $this->paginate($perPage)->withQueryString();
+
+            if ($page->isEmpty() && $page->currentPage() > 1) {
+                throw new HttpResponseException(redirect()->to($page->url(max(1, $page->lastPage()))));
+            }
+
+            return $page;
+        });
+
         // Search boxes: "%" and "_" are typed text, not LIKE wildcards
         // ("!" escapes the same way in MySQL and SQLite).
         Builder::macro('whereContains', function (string $column, string $text, string $boolean = 'and') {

@@ -17,7 +17,7 @@ class WishlistController extends Controller
             ->with(['series', 'category', 'variants'])
             ->withRatingStats()
             ->latest('updated_at')
-            ->paginate(12);
+            ->paginateToLastPage(12);
 
         return view('wishlist.index', compact('products'));
     }

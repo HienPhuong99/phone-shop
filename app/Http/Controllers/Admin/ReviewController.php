@@ -21,8 +21,7 @@ class ReviewController extends Controller
             ->when(in_array($status, ['hidden', 'visible'], true), fn ($q) => $q->where('is_hidden', $status === 'hidden'))
             ->when($request->filled('q'), fn ($q) => $q->whereHas('product', fn ($p) => $p->whereContains('name', (string) $request->string('q'))))
             ->latest()
-            ->paginate(20)
-            ->withQueryString();
+            ->paginateToLastPage(20);
 
         return view('admin.reviews.index', compact('reviews'));
     }

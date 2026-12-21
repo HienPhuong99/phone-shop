@@ -25,8 +25,7 @@ class ProductController extends Controller
             ->with(['brand', 'category', 'series'])
             ->when($request->filled('search'), fn ($q) => $q->whereContains('name', (string) $request->string('search')))
             ->latest()
-            ->paginate(15)
-            ->withQueryString();
+            ->paginateToLastPage(15);
 
         return view('admin.products.index', compact('products'));
     }

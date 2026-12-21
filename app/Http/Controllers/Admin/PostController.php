@@ -40,8 +40,7 @@ class PostController extends Controller
             // first thing the list answers: what goes out next, and when.
             ->orderByRaw('CASE WHEN status = ? AND published_at > ? THEN 0 ELSE 1 END', ['published', now()])
             ->orderByRaw('COALESCE(published_at, created_at) DESC')
-            ->paginate(15)
-            ->withQueryString();
+            ->paginateToLastPage(15);
 
         $stateFilters = self::STATE_FILTERS;
         $activeState = array_key_exists($state, self::STATE_FILTERS) ? $state : null;

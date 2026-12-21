@@ -18,8 +18,7 @@ class OrderController extends Controller
             ->with(['user'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->latest()
-            ->paginate(20)
-            ->withQueryString();
+            ->paginateToLastPage(20);
 
         return view('admin.orders.index', compact('orders'));
     }
