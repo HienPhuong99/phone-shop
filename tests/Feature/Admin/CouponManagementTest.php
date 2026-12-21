@@ -48,6 +48,10 @@ class CouponManagementTest extends TestCase
         // A code that takes nothing off would tell the customer it "worked".
         $this->actingAs($this->admin)->post('/admin/coupons', ['code' => 'KHONGGIAM', 'type' => 'percent', 'value' => 0, 'active' => '1'])
             ->assertSessionHasErrors('value');
+
+        // Numbers past what the columns hold are refused, not a MySQL error.
+        $this->actingAs($this->admin)->post('/admin/coupons', ['code' => 'QUALON', 'type' => 'fixed', 'value' => 1e12, 'min_order_amount' => 1e12, 'max_uses' => 5000000000, 'active' => '1'])
+            ->assertSessionHasErrors(['value', 'min_order_amount', 'max_uses']);
     }
 
     public function test_a_coupon_still_works_through_the_whole_of_its_expiry_day(): void

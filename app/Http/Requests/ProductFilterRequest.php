@@ -52,8 +52,8 @@ class ProductFilterRequest extends FormRequest
             'q' => ['nullable', 'string', 'max:100'],
             'sort' => ['nullable', 'string', 'max:30'],
             'category' => ['nullable', 'string', 'max:100'],
-            'min_price' => ['nullable', 'numeric', 'min:0'],
-            'max_price' => ['nullable', 'numeric', 'min:0'],
+            'min_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'max_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
             'in_stock' => ['nullable', 'string', 'max:5'],
             // series/storage/color take one value (a quick-filter link) or
             // a flat list (checkboxes) — never anything nested.

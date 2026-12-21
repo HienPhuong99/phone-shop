@@ -61,15 +61,15 @@ class CouponController extends Controller
             'code' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('coupons', 'code')->ignore($coupon)],
             'type' => ['required', 'in:percent,fixed'],
             'value' => [
-                'required', 'numeric', 'gt:0',
+                'required', 'numeric', 'gt:0', 'max:9999999999',
                 function ($attribute, $value, $fail) use ($request) {
                     if ($request->input('type') === Coupon::TYPE_PERCENT && $value > 100) {
                         $fail('Giảm theo % không được vượt quá 100.');
                     }
                 },
             ],
-            'min_order_amount' => ['nullable', 'numeric', 'min:0'],
-            'max_uses' => ['nullable', 'integer', 'min:1'],
+            'min_order_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'max_uses' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'expires_at' => ['nullable', 'date'],
             'active' => ['sometimes', 'boolean'],
         ]);

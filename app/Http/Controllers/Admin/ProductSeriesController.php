@@ -86,7 +86,7 @@ class ProductSeriesController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:255'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ]);
 
         $data['slug'] = Str::slug($data['name']);
