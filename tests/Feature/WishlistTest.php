@@ -113,4 +113,16 @@ class WishlistTest extends TestCase
             ->assertOk()
             ->assertDontSee('iPhone Test');
     }
+
+    public function test_a_hidden_product_cannot_be_saved_but_one_saved_earlier_can_still_be_removed(): void
+    {
+        $this->product->update(['status' => 'inactive']);
+
+        $this->actingAs($this->user)->post(route('wishlist.store', $this->product))->assertNotFound();
+        $this->assertSame(0, $this->user->wishlists()->count());
+
+        $this->user->wishlists()->create(['product_id' => $this->product->id]);
+        $this->actingAs($this->user)->delete(route('wishlist.destroy', $this->product))->assertRedirect();
+        $this->assertSame(0, $this->user->wishlists()->count());
+    }
 }

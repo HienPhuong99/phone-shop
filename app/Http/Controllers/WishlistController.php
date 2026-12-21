@@ -29,6 +29,10 @@ class WishlistController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
+        // A hidden product is not on sale and the list never shows
+        // it: saying "added" would be untrue and would confirm it exists.
+        abort_unless($product->status === 'active', 404);
+
         $request->user()->wishlists()->firstOrCreate(['product_id' => $product->id]);
 
         return back()->with('status', 'Đã thêm vào danh sách yêu thích.');
