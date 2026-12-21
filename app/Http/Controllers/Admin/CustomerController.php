@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminListFilterRequest;
 use App\Models\Order;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CustomerController extends Controller
@@ -16,7 +17,12 @@ class CustomerController extends Controller
             ->where('is_admin', false)
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = (string) $request->string('q');
-                $query->where(fn ($w) => $w->whereContains('name', $term)->whereContains('email', $term, 'or')->whereContains('phone', $term, 'or'));
+                $digits = (string) User::normalizePhone($term);
+
+                $query->where(fn ($w) => $w->whereContains('name', $term)->whereContains('email', $term, 'or')->whereContains('phone', $term, 'or')
+                    // Older accounts kept the number as typed ('0912 345 678').
+                    ->when(strlen($digits) >= 4, fn ($w) => $w->orWhere(
+                        DB::raw("replace(replace(replace(replace(phone, ' ', ''), '.', ''), '-', ''), '+', '')"), 'like', '%'.ltrim($digits, '0').'%')));
             })
             ->withCount('orders')
             ->withSum(['orders as total_spent' => fn ($q) => $q->where('status', '!=', Order::STATUS_CANCELLED)], 'total_amount')

@@ -125,4 +125,17 @@ class CustomerManagementTest extends TestCase
     {
         $this->actingAs($this->admin)->get(route('admin.customers.show', $this->admin))->assertNotFound();
     }
+
+    public function test_a_customer_is_found_by_their_number_however_it_was_typed(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        User::factory()->create(['name' => 'Chị Lan', 'phone' => '0912 345 678']);
+        User::factory()->create(['name' => 'Anh Hùng', 'phone' => '+84 987 654 321']);
+
+        foreach (['0912345678' => 'Chị Lan', '+84912345678' => 'Chị Lan', '0987.654.321' => 'Anh Hùng', '987654' => 'Anh Hùng'] as $term => $name) {
+            $this->actingAs($admin)->get(route('admin.customers.index', ['q' => $term]))->assertSee($name);
+        }
+
+        $this->actingAs($admin)->get(route('admin.customers.index', ['q' => '0912345678']))->assertDontSee('Anh Hùng');
+    }
 }
