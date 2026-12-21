@@ -9,6 +9,7 @@ use App\Models\Coupon;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductSeries;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use DOMDocument;
@@ -33,7 +34,8 @@ class EditFormRoundTripTest extends TestCase
         $dom = new DOMDocument;
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
         $xpath = new DOMXPath($dom);
-        $form = $xpath->query('//form[@action="'.$action.'"]')->item(0);
+        // The delete button posts to the same address with _method=DELETE.
+        $form = $xpath->query('//form[@action="'.$action.'"][not(.//input[@name="_method"][@value="DELETE"])]')->item(0);
         $this->assertInstanceOf(DOMElement::class, $form, "no form posting to {$action}");
 
         // Built as the browser encodes it, so "faqs[0][question]" nests like it would.
@@ -65,6 +67,7 @@ class EditFormRoundTripTest extends TestCase
 
     private function assertSavingUntouchedChangesNothing(User $admin, Model $model, string $editUrl, string $updateUrl): void
     {
+        $model->refresh();
         $before = collect($model->fresh()->getAttributes())->except('updated_at')->all();
         $fields = $this->formFields($this->actingAs($admin)->get($editUrl)->assertOk()->getContent(), $updateUrl);
 
@@ -95,6 +98,11 @@ class EditFormRoundTripTest extends TestCase
             foreach ($models as $model) {
                 $this->assertSavingUntouchedChangesNothing($admin, $model, route("{$route}.edit", $model), route("{$route}.update", $model));
             }
+        }
+
+        // The product page also carries one form per version (price, stock...).
+        foreach (ProductVariant::with('product')->get() as $variant) {
+            $this->assertSavingUntouchedChangesNothing($admin, $variant, route('admin.products.edit', $variant->product), route('admin.products.variants.update', [$variant->product, $variant]));
         }
     }
 }
