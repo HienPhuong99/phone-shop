@@ -42,6 +42,15 @@ class SearchTest extends TestCase
         ]);
     }
 
+    public function test_percent_and_underscore_are_searched_as_text_not_wildcards(): void
+    {
+        $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max');
+
+        $this->get(route('search', ['q' => '%']))->assertDontSee('iPhone 15 Pro Max');
+        $this->get(route('search', ['q' => 'iphone_15']))->assertDontSee('iPhone 15 Pro Max');
+        $this->get(route('search', ['q' => 'iphone 15']))->assertSee('iPhone 15 Pro Max');
+    }
+
     public function test_search_page_finds_product_by_exact_name(): void
     {
         $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max');
