@@ -285,6 +285,17 @@ class GuestCheckoutTest extends TestCase
         $this->assertModelExists($customer);
     }
 
+    public function test_a_guest_cart_made_long_ago_but_used_today_is_kept(): void
+    {
+        $cart = Cart::create(['session_id' => 'long-shopper']);
+        Cart::whereKey($cart->id)->update(['updated_at' => now()->subDays(8)]);
+
+        $cart->items()->create(['variant_id' => $this->variant->id, 'quantity' => 1]);
+        $this->artisan('model:prune')->assertSuccessful();
+
+        $this->assertModelExists($cart);
+    }
+
     public function test_the_guest_order_page_is_kept_out_of_search_engines(): void
     {
         $this->guestAddToCart();
