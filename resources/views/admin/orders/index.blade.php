@@ -21,7 +21,7 @@
                 </div>
                 <div class="text-right">
                     <p class="font-medium text-gray-900">{{ number_format($order->total_amount, 0, ',', '.') }}đ</p>
-                    <p class="text-sm text-brand">{{ $order->status_label }}</p>
+                    <x-order-status :order="$order" class="mt-0.5" />
                 </div>
             </a>
         @endforeach

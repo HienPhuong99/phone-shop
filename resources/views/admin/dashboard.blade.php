@@ -72,7 +72,7 @@
                             </div>
                             <div class="text-right">
                                 <p class="font-medium text-gray-900 text-sm">{{ number_format($order->total_amount, 0, ',', '.') }}đ</p>
-                                <p class="text-xs text-brand">{{ $order->status_label }}</p>
+                                <x-order-status :order="$order" class="mt-0.5" />
                             </div>
                         </a>
                     @empty

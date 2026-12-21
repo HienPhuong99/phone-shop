@@ -44,7 +44,7 @@
                     <tr>
                         <td class="px-4 py-3"><a href="{{ route('admin.orders.show', $order) }}" class="text-brand hover:underline">#{{ $order->order_code }}</a></td>
                         <td class="px-4 py-3">{{ number_format($order->total_amount, 0, ',', '.') }}đ</td>
-                        <td class="px-4 py-3">{{ $order->status_label }}</td>
+                        <td class="px-4 py-3"><x-order-status :order="$order" /></td>
                         <td class="px-4 py-3">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                     </tr>
                 @empty

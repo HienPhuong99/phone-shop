@@ -13,7 +13,7 @@
                     <h1 class="text-xl font-bold text-ink">Đơn hàng #{{ $order->order_code }}</h1>
                     <p class="text-sm text-ink-soft">{{ $order->created_at->format('d/m/Y H:i') }}</p>
                 </div>
-                <span class="shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-brand/10 text-brand">{{ $order->status_label }}</span>
+                <x-order-status :order="$order" class="shrink-0" />
             </div>
 
             @if ($order->address)
