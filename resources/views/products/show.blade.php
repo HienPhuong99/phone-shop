@@ -145,7 +145,9 @@
                 return this.selected?.price ?? {{ (float) $product->base_price }};
             },
             get savings() {
-                if (!this.compareAtPrice || this.compareAtPrice <= this.currentPrice) return null;
+                // The was-price belongs to the cheapest version only: a dearer
+                // one still under it is not on sale.
+                if (!this.compareAtPrice || this.currentPrice !== {{ (float) $product->base_price }} || this.compareAtPrice <= this.currentPrice) return null;
                 return this.compareAtPrice - this.currentPrice;
             },
             get monthlyInstallment() {

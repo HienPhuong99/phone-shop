@@ -3,6 +3,8 @@
 @php
     // The version on offer: the filtered one, else the cheapest still in stock.
     $shown = $product->listed_variant ?? $product->cheapestMatchingVariant([]);
+    // The "was" price and its badge belong to the cheapest version only.
+    $onSale = $product->discount_percent && (! $shown || (float) $shown->price === (float) $product->base_price);
     $stockToneClasses = match ($product->stock_status) {
         'out_of_stock' => 'text-red-600',
         'low_stock' => 'text-amber-700',
@@ -13,7 +15,7 @@
 <div class="group relative bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
     <a href="{{ route('products.show', $product->listed_variant ? ['product' => $product->slug, 'phien-ban' => $product->listed_variant->id] : $product->slug) }}" class="block">
         <div class="relative aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
-            @if ($product->discount_percent)
+            @if ($onSale)
                 <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-[#C2410C] text-white text-[11px] font-bold">Giảm {{ $product->discount_percent }}%</span>
             @endif
 
@@ -40,7 +42,7 @@
             <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
                 {{-- On a filtered list, the price of the version that matched. --}}
                 <p class="text-brand font-bold">{{ number_format($shown?->price ?? $product->base_price, 0, ',', '.') }}đ</p>
-                @if ($product->discount_percent && (! $shown || (float) $shown->price === (float) $product->base_price))
+                @if ($onSale)
                     <p class="text-xs text-ink-soft line-through">{{ number_format($product->compare_at_price, 0, ',', '.') }}đ</p>
                 @endif
             </div>

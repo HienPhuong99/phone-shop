@@ -344,6 +344,18 @@ class ProductListingTest extends TestCase
         $this->get(route('pages.trade-in'))->assertSee('20000000')->assertDontSee('18000000');
     }
 
+    public function test_the_was_price_and_badge_only_go_with_the_cheapest_version(): void
+    {
+        $product = $this->makeProduct(['name' => 'iPhone Đang Giảm']);
+        $this->makeVariant($product, ['storage' => '128GB', 'price' => 24000000]);
+        $this->makeVariant($product, ['storage' => '256GB', 'price' => 26000000]);
+        $product->update(['compare_at_price' => 28000000]);
+
+        $this->get('/san-pham')->assertSee('Giảm 14%')->assertSee('28.000.000đ');
+        // The 256GB is not on sale, though it costs less than the "was" price.
+        $this->get('/san-pham?storage=256GB')->assertSee('26.000.000đ')->assertDontSee('Giảm 14%')->assertDontSee('28.000.000đ');
+    }
+
     public function test_a_price_range_typed_the_wrong_way_round_still_finds_phones(): void
     {
         $this->makeVariant($this->makeProduct(['name' => 'iPhone Tam Trung', 'base_price' => 15000000]));
