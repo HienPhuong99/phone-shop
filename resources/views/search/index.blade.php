@@ -3,7 +3,7 @@
     :noindex="true"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <nav class="text-sm text-ink-soft mb-4">
+        <nav aria-label="Đường dẫn" class="text-sm text-ink-soft mb-4">
             <a href="{{ route('home') }}" class="hover:text-brand transition">Trang chủ</a> /
             <span class="text-ink">Tìm kiếm</span>
         </nav>
@@ -89,6 +89,7 @@
 
                     <x-active-filter-chips :action="route('search')" :categories="$categories" :all-series="$allSeries" />
 
+                    <h2 class="sr-only">Danh sách sản phẩm</h2>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
                         @foreach ($products as $product)
                             <x-product-card :product="$product" />

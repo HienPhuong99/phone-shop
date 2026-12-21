@@ -198,7 +198,7 @@
             },
         }"
     >
-        <nav class="text-sm text-ink-soft mb-6">
+        <nav aria-label="Đường dẫn" class="text-sm text-ink-soft mb-6">
             <a href="{{ route('home') }}" class="hover:text-brand transition">Trang chủ</a> /
             <a href="{{ route('products.index') }}" class="hover:text-brand transition">Sản phẩm</a> /
             <a href="{{ route('products.index', ['series' => $product->series->slug]) }}" class="hover:text-brand transition">{{ $product->series->name }}</a> /

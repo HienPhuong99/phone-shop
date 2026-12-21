@@ -62,7 +62,7 @@
     </x-slot:head>
 
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <nav class="text-sm text-ink-soft mb-6">
+        <nav aria-label="Đường dẫn" class="text-sm text-ink-soft mb-6">
             <a href="{{ route('home') }}" class="hover:text-brand transition">Trang chủ</a> /
             <a href="{{ route('posts.index') }}" class="hover:text-brand transition">Tin tức</a> /
             <span class="text-ink">{{ $post->topic_label }}</span>

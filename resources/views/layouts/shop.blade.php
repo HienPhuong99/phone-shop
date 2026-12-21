@@ -120,10 +120,11 @@
                 </div>
             </header>
 
+            <main class="flex-1">
             {{-- Breeze's status codes are shown by their own forms, not as text here. --}}
             @if (session('status') && ! in_array(session('status'), ['profile-updated', 'password-updated', 'verification-link-sent'], true))
                 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
-                    <div class="bg-green-50 text-green-800 border border-green-200 rounded-xl px-4 py-3 text-sm">
+                    <div role="status" class="bg-green-50 text-green-800 border border-green-200 rounded-xl px-4 py-3 text-sm">
                         {{ session('status') }}
                     </div>
                 </div>
@@ -131,13 +132,12 @@
 
             @if (session('error'))
                 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
-                    <div class="bg-red-50 text-red-800 border border-red-200 rounded-xl px-4 py-3 text-sm">
+                    <div role="alert" class="bg-red-50 text-red-800 border border-red-200 rounded-xl px-4 py-3 text-sm">
                         {{ session('error') }}
                     </div>
                 </div>
             @endif
 
-            <main class="flex-1">
                 {{ $slot }}
             </main>
 

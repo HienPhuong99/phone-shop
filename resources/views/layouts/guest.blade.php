@@ -12,7 +12,7 @@
     </head>
     <body class="font-sans text-ink antialiased bg-paper">
         {{-- Sign-in / sign-up pages: same brand, colours and font as the shop, with a way back to it. --}}
-        <div class="min-h-screen flex flex-col items-center px-4 pt-10 pb-12 sm:justify-center sm:pt-0">
+        <main class="min-h-screen flex flex-col items-center px-4 pt-10 pb-12 sm:justify-center sm:pt-0">
             <a href="{{ route('home') }}" aria-label="phuonghihi — Về trang chủ" class="flex items-center gap-2.5 font-extrabold text-2xl tracking-tight">
                 <img src="{{ asset('images/logo-icon.svg') }}" alt="" class="h-10 w-10 rounded-[12px] shadow-sm">
                 <span><span class="text-brand">phuong</span><span class="text-[#D9431F]">hihi</span></span>
@@ -26,6 +26,6 @@
             </div>
 
             <a href="{{ route('home') }}" class="mt-6 text-sm text-ink-soft hover:text-brand">&larr; Tiếp tục mua sắm</a>
-        </div>
+        </main>
     </body>
 </html>
