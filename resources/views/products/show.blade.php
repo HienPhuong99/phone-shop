@@ -702,7 +702,7 @@
             <div class="mt-12">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-bold text-lg text-ink">Cùng dòng {{ $product->series->name }}</h2>
-                    <a href="{{ route('products.index', ['series' => $product->series->slug]) }}" class="text-sm font-semibold text-brand hover:text-brand-dark transition">Xem tất cả &rarr;</a>
+                    <a href="{{ route('products.index', ['series' => $product->series->slug]) }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand hover:text-brand-dark transition">Xem tất cả &rarr;</a>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     @foreach ($relatedProducts as $related)

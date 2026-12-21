@@ -66,7 +66,7 @@
         })"
         :aria-pressed="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}).toString()"
         :class="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}) ? 'border-brand bg-brand/5 text-brand' : 'border-line bg-white text-ink-soft'"
-        class="absolute bottom-4 right-4 flex items-center gap-1.5 text-[11px] font-semibold border rounded-lg px-2 py-1 transition"
+        class="absolute bottom-4 right-4 flex items-center gap-1.5 before:absolute before:-inset-2 before:content-[''] text-[11px] font-semibold border rounded-lg px-2 py-1 transition"
     >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <rect x="4" y="4" width="16" height="16" rx="4" />

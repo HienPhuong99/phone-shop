@@ -150,7 +150,7 @@
             <section class="mt-12">
                 <div class="flex items-baseline justify-between">
                     <h2 class="text-xl font-bold text-ink">Máy đang bán chạy</h2>
-                    <a href="{{ route('products.index') }}" class="text-sm font-semibold text-brand hover:underline">Xem tất cả</a>
+                    <a href="{{ route('products.index') }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand hover:underline">Xem tất cả</a>
                 </div>
                 <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
                     @foreach ($suggestedProducts as $product)

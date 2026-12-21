@@ -62,7 +62,7 @@
                     @endif
 
                     <details {{ $addresses->isEmpty() || (old() && ! old('address_id')) ? 'open' : '' }}>
-                        <summary class="text-sm text-brand hover:text-brand-dark font-medium cursor-pointer" @click="selectedAddressId = $el.parentElement.open ? {{ $addresses->first()?->id ?? 'null' }} : null">+ Thêm địa chỉ mới</summary>
+                        <summary class="py-3 text-sm text-brand hover:text-brand-dark font-medium cursor-pointer" @click="selectedAddressId = $el.parentElement.open ? {{ $addresses->first()?->id ?? 'null' }} : null">+ Thêm địa chỉ mới</summary>
                         <div class="mt-3 space-y-3">
                             <div>
                                 <x-input-label for="recipient_name" value="Họ tên người nhận" />

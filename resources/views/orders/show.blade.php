@@ -69,7 +69,7 @@
                 bất cứ lúc nào bằng mã đơn và số điện thoại đã đặt.
             </div>
         @else
-            <a href="{{ route('orders.index') }}" class="inline-block mt-6 text-brand hover:text-brand-dark font-medium text-sm transition">&larr; Xem tất cả đơn hàng</a>
+            <a href="{{ route('orders.index') }}" class="inline-flex items-center min-h-[44px] mt-4 text-brand hover:text-brand-dark font-medium text-sm transition">&larr; Xem tất cả đơn hàng</a>
         @endif
     </div>
 </x-shop-layout>

@@ -139,7 +139,7 @@
 
         @if ($series->count() > $initialSeriesCount)
             <div class="mt-4 text-center">
-                <button type="button" @click="expanded = !expanded" class="text-sm font-semibold text-brand hover:text-brand-dark transition">
+                <button type="button" @click="expanded = !expanded" class="min-h-[44px] px-4 text-sm font-semibold text-brand hover:text-brand-dark transition">
                     <span x-show="!expanded">Xem thêm dòng sản phẩm</span>
                     <span x-show="expanded" x-cloak>Thu gọn</span>
                 </button>
@@ -163,7 +163,7 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-16">
         <div class="flex items-center justify-between mb-6">
             <h2 class="font-bold text-2xl text-ink">Sản phẩm mới nhất</h2>
-            <a href="{{ route('products.index') }}" class="text-sm font-semibold text-brand hover:text-brand-dark transition">Xem tất cả &rarr;</a>
+            <a href="{{ route('products.index') }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand hover:text-brand-dark transition">Xem tất cả &rarr;</a>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -178,7 +178,7 @@
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="font-bold text-2xl text-ink">Tin tức &amp; tư vấn</h2>
-                <a href="{{ route('posts.index') }}" class="text-sm font-semibold text-brand hover:text-brand-dark transition">Xem tất cả &rarr;</a>
+                <a href="{{ route('posts.index') }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand hover:text-brand-dark transition">Xem tất cả &rarr;</a>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
