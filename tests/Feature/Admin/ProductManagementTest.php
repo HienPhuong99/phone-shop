@@ -430,7 +430,7 @@ class ProductManagementTest extends TestCase
     public function test_errors_name_fields_in_vietnamese_and_prices_show_without_decimals(): void
     {
         $this->actingAs($this->admin)->from('/admin/products/create')->post('/admin/products', ['name' => 'X', 'base_price' => 1, 'status' => 'active'])
-            ->assertSessionHasErrors(['category_id' => 'Trường danh mục không được bỏ trống.']);
+            ->assertSessionHasErrors(['category_id' => 'Danh mục không được bỏ trống.']);
 
         $product = Product::create([
             'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,

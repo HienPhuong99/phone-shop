@@ -56,7 +56,7 @@ class AccountPagesTest extends TestCase
     {
         $this->from(route('register'))
             ->post(route('register'), ['name' => '', 'email' => 'not-an-email', 'password' => 'x', 'password_confirmation' => 'y'])
-            ->assertSessionHasErrors(['name' => 'Trường tên không được bỏ trống.']);
+            ->assertSessionHasErrors(['name' => 'Tên không được bỏ trống.']);
     }
 
     public function test_no_request_data_can_make_an_account_admin(): void
