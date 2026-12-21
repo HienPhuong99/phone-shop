@@ -111,6 +111,7 @@ class HomeTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeader('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
