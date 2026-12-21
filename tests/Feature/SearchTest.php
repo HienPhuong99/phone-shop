@@ -51,6 +51,16 @@ class SearchTest extends TestCase
         $this->get(route('search', ['q' => 'iphone 15']))->assertSee('iPhone 15 Pro Max');
     }
 
+    public function test_the_reindex_command_rebuilds_search_text_for_rows_saved_without_it(): void
+    {
+        $product = $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max-reindex');
+        Product::whereKey($product->id)->update(['search_text' => null]);
+
+        $this->artisan('products:reindex-search')->assertSuccessful();
+
+        $this->assertStringContainsString('iphone 15 pro max', (string) $product->fresh()->search_text);
+    }
+
     public function test_search_page_finds_product_by_exact_name(): void
     {
         $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max');
