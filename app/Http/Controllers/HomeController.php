@@ -28,6 +28,12 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
+        // Nothing marked featured yet: show the newest phones rather than an
+        // empty frame as the first thing a visitor sees.
+        if ($heroProducts->isEmpty()) {
+            $heroProducts = $featuredProducts->take(6);
+        }
+
         $categories = Category::navList();
         $series = ProductSeries::navList();
 

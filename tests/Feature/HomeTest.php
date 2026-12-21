@@ -49,7 +49,7 @@ class HomeTest extends TestCase
         $response->assertSee('Camera vượt trội, hiệu năng đỉnh cao.');
     }
 
-    public function test_home_falls_back_to_placeholder_when_no_featured_products(): void
+    public function test_home_hero_shows_the_newest_phones_when_none_is_featured(): void
     {
         Product::create([
             'category_id' => $this->category->id,
@@ -65,7 +65,12 @@ class HomeTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        $response->assertSee('Sản phẩm nổi bật');
+        $response->assertViewHas('heroProducts', fn ($products) => $products->pluck('slug')->all() === ['iphone-thuong']);
+    }
+
+    public function test_home_shows_the_placeholder_only_with_no_products_at_all(): void
+    {
+        $this->get(route('home'))->assertOk()->assertSee('Sản phẩm nổi bật');
     }
 
     public function test_home_hero_slider_excludes_inactive_products_even_if_featured(): void
