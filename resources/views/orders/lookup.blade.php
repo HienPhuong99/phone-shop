@@ -22,12 +22,12 @@
 
             <div>
                 <x-input-label for="order_code" value="Mã đơn hàng" />
-                <x-text-input id="order_code" name="order_code" class="block mt-1 w-full rounded-xl border-line focus:border-brand focus:ring-brand" placeholder="VD: DH260916ABCDE" :value="old('order_code')" required />
+                <x-text-input id="order_code" name="order_code" autocomplete="off" autocapitalize="characters" spellcheck="false" class="block mt-1 w-full rounded-xl border-line focus:border-brand focus:ring-brand" placeholder="VD: DH260916ABCDE" :value="old('order_code')" required />
             </div>
 
             <div>
                 <x-input-label for="phone" value="Số điện thoại đặt hàng" />
-                <x-text-input id="phone" name="phone" type="tel" inputmode="tel" class="block mt-1 w-full rounded-xl border-line focus:border-brand focus:ring-brand" :value="old('phone')" required />
+                <x-text-input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" class="block mt-1 w-full rounded-xl border-line focus:border-brand focus:ring-brand" :value="old('phone')" required />
             </div>
 
             <button type="submit" class="w-full bg-brand hover:bg-brand-dark text-white font-semibold py-3 rounded-2xl shadow-sm transition">

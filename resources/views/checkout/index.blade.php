@@ -78,7 +78,7 @@
                             </div>
                             <div>
                                 <x-input-label for="province" value="Tỉnh / Thành phố" />
-                                <select id="province" name="province" x-model="newProvince" @change="selectedAddressId = null" class="block mt-1 w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                                <select id="province" name="province" autocomplete="address-level1" x-model="newProvince" @change="selectedAddressId = null" class="block mt-1 w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
                                     <option value="">— Chọn tỉnh/thành —</option>
                                     @foreach ($provinces as $province)
                                         <option value="{{ $province }}" {{ old('province') === $province ? 'selected' : '' }}>{{ $province }}</option>
