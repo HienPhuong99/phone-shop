@@ -207,13 +207,13 @@ class Product extends Model
     }
 
     /**
-     * The cheapest loaded version that fits the list's filters, for the card's
-     * price: filtering for 1TB should not show the 128GB price. Null when
-     * nothing narrows the versions down.
+     * The cheapest loaded version that fits the list's filters, for the card:
+     * filtering for 1TB should show, and open, the 1TB — not the 128GB. Null
+     * when nothing narrows the versions down.
      *
      * @param  array<string, mixed>  $filters
      */
-    public function cheapestMatchingPrice(array $filters): ?float
+    public function cheapestMatchingVariant(array $filters): ?ProductVariant
     {
         $f = self::versionFilters($filters);
 
@@ -221,15 +221,14 @@ class Product extends Model
             return null;
         }
 
-        $price = $this->variants
+        return $this->variants
             ->filter(fn (ProductVariant $v) => (! isset($f['min_price']) || (float) $v->price >= (float) $f['min_price'])
                 && (! isset($f['max_price']) || (float) $v->price <= (float) $f['max_price'])
                 && (! isset($f['storage']) || in_array($v->storage, Arr::wrap($f['storage']), true))
                 && (! isset($f['color']) || in_array($v->color, Arr::wrap($f['color']), true))
                 && (! isset($f['in_stock']) || $v->stock_quantity > 0))
-            ->min('price');
-
-        return $price === null ? null : (float) $price;
+            ->sortBy(fn (ProductVariant $v) => (float) $v->price)
+            ->first();
     }
 
     public function scopeFilter(Builder $query, array $filters): Builder

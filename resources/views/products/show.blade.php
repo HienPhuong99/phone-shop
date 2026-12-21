@@ -109,7 +109,8 @@
             compareAtPrice: {{ $product->compare_at_price ? (float) $product->compare_at_price : 'null' }},
             activeImage: 0,
             fading: false,
-            selectedId: {{ ($product->variants->firstWhere('stock_quantity', '>', 0) ?? $product->variants->first())?->id ?? 'null' }},
+            {{-- ?phien-ban= from a filtered list opens the version the card showed. --}}
+            selectedId: {{ ($product->variants->firstWhere('id', (int) request()->query('phien-ban')) ?? $product->variants->firstWhere('stock_quantity', '>', 0) ?? $product->variants->first())?->id ?? 'null' }},
             quantity: 1,
             pulse: false,
             init() {

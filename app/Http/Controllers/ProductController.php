@@ -24,7 +24,7 @@ class ProductController extends Controller
             ->sorted($request->string('sort')->toString())
             ->paginateToLastPage(12);
 
-        $products->getCollection()->each(fn (Product $product) => $product->listed_price = $product->cheapestMatchingPrice($request->all()));
+        $products->getCollection()->each(fn (Product $product) => $product->listed_variant = $product->cheapestMatchingVariant($request->all()));
 
         $allSeries = ProductSeries::navList();
         $categories = Category::navList();

@@ -305,6 +305,13 @@ class ProductListingTest extends TestCase
         $this->get('/tim-kiem?q=iphone&storage=1TB')->assertSee('40.000.000đ')->assertDontSee('20.000.000đ');
         $this->get('/san-pham')->assertSee('20.000.000đ');
 
+        // ...and opens on that version.
+        $oneTb = $mixed->variants()->firstWhere('storage', '1TB');
+        $link = route('products.show', ['product' => $mixed->slug, 'phien-ban' => $oneTb->id]);
+        $this->get('/san-pham?storage=1TB')->assertSee(e($link), false);
+        $this->get($link)->assertSee('selectedId: '.$oneTb->id.',', false);
+        $this->get(route('products.show', ['product' => $mixed->slug, 'phien-ban' => 999999]))->assertOk()->assertDontSee('selectedId: null', false);
+
         // The only 1TB left in stock is sold out.
         $fits->variants()->update(['stock_quantity' => 0]);
         $this->get('/san-pham?storage=1TB&in_stock=1')->assertDontSee('iPhone Hồng 1TB')->assertSee('iPhone Không Có Hồng 1TB');
