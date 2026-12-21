@@ -2,10 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductSeries;
 use Database\Factories\ProductFactory;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use ReflectionMethod;
 
@@ -58,6 +61,11 @@ class PruneDemoProducts extends Command
         }
 
         Product::query()->whereIn('id', $stale->pluck('id'))->delete();
+
+        // The menus list only categories/series with an active product, cached
+        // for an hour: without this one emptied here stays a dead link.
+        Cache::forget(Category::NAV_CACHE_KEY);
+        Cache::forget(ProductSeries::NAV_CACHE_KEY);
 
         $this->info("Da xoa {$stale->count()} san pham demo.");
 

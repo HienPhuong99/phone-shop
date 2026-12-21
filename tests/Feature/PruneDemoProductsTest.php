@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductSeries;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class PruneDemoProductsTest extends TestCase
@@ -26,5 +29,18 @@ class PruneDemoProductsTest extends TestCase
         $this->assertModelExists($added);
         $this->assertModelExists($addedWithYear);
         $this->assertSame($real + 2, Product::count());
+    }
+
+    public function test_pruning_refreshes_the_category_and_series_menus(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        Product::factory()->create(['name' => 'iPhone 15 Pro 4821', 'slug' => 'iphone-15-pro-4821']);
+        Cache::put(Category::NAV_CACHE_KEY, ['stale']);
+        Cache::put(ProductSeries::NAV_CACHE_KEY, ['stale']);
+
+        $this->artisan('products:prune-demo', ['--force' => true])->assertSuccessful();
+
+        $this->assertFalse(Cache::has(Category::NAV_CACHE_KEY));
+        $this->assertFalse(Cache::has(ProductSeries::NAV_CACHE_KEY));
     }
 }
