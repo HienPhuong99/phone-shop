@@ -113,7 +113,7 @@
                 <div class="space-y-3 mb-4">
                     @foreach ($product->variants as $variant)
                         {{-- Delete lives in its own form (forms cannot nest); its button sits in this card via form=. --}}
-                        <form id="delete-variant-{{ $variant->id }}" method="POST" action="{{ route('admin.products.variants.destroy', [$product, $variant]) }}" onsubmit="return confirm('Xoá biến thể {{ $variant->color }} - {{ $variant->storage }}?')">
+                        <form id="delete-variant-{{ $variant->id }}" method="POST" action="{{ route('admin.products.variants.destroy', [$product, $variant]) }}" onsubmit="return confirm(@js('Xoá biến thể '.$variant->color.' - '.$variant->storage.'?'))">
                             @csrf
                             @method('DELETE')
                         </form>

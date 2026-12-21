@@ -554,4 +554,19 @@ class ProductManagementTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         app(ImageUploadService::class)->store($svg, 'products');
     }
+
+    public function test_a_version_name_cannot_run_script_in_the_delete_prompt(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $product->variants()->create(['color' => "Đen'); alert(1);//", 'storage' => '128GB', 'price' => 20000000, 'sku' => 'SKU-X', 'stock_quantity' => 1]);
+
+        // Inside an onsubmit attribute the browser decodes &#039; back to a quote,
+        // so the label must be JS-encoded (\u0027), not only HTML-escaped.
+        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))
+            ->assertDontSee("confirm('Xoá biến thể Đen&#039;", false)
+            ->assertSee('\u0027); alert(1);\/\/', false);
+    }
 }

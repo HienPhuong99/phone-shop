@@ -8,7 +8,7 @@
                 </div>
 
                 <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="flex items-center gap-2"
-                      onsubmit="return this.status.value !== 'cancelled' || this.status.value === '{{ $order->status }}' || confirm('Huỷ đơn {{ $order->order_code }}? Hàng sẽ được trả lại kho và đơn đã huỷ không mở lại được.')">
+                      onsubmit="return this.status.value !== 'cancelled' || this.status.value === @js($order->status) || confirm(@js('Huỷ đơn '.$order->order_code.'? Hàng sẽ được trả lại kho và đơn đã huỷ không mở lại được.'))">
                     @csrf
                     @method('PATCH')
                     <select name="status" aria-label="Trạng thái đơn hàng" class="text-sm rounded-md border-gray-300">
