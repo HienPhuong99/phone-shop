@@ -1,4 +1,15 @@
 <x-admin-layout title="Dashboard - Admin">
+    @if ($setupWarnings)
+        <div role="status" class="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <p class="font-semibold">Cài đặt còn để mặc định</p>
+            <ul class="mt-2 list-disc space-y-1 pl-5">
+                @foreach ($setupWarnings as $warning)
+                    <li>{{ $warning }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <!-- Liên kết nhanh -->
     <div class="flex flex-wrap items-center gap-3 mb-6">
         <a href="{{ route('admin.products.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-lg inline-flex items-center gap-1.5 shadow-sm">

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
+use App\Services\VnpayService;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
@@ -64,6 +65,31 @@ class DashboardController extends Controller
             'lowStockVariants' => $lowStockVariants,
             'topProducts' => $topProducts,
             'pendingOrdersCount' => $pendingOrdersCount,
+            'setupWarnings' => $this->setupWarnings(),
         ]);
+    }
+
+    /**
+     * Settings still at their sample value on the live site, each easy to
+     * forget at deploy time and each one customers would notice.
+     *
+     * @return list<string>
+     */
+    private function setupWarnings(): array
+    {
+        if (! app()->isProduction()) {
+            return [];
+        }
+
+        return array_values(array_filter([
+            config('shop.phone') === '0900 300 300'
+                ? 'Số điện thoại, địa chỉ cửa hàng vẫn là số mẫu (khách thấy ở trang Liên hệ, email, Google). Đặt SHOP_PHONE, SHOP_STREET... trên Railway.' : null,
+            in_array(config('mail.default'), ['log', 'array'], true)
+                ? 'Email chưa gửi thật (MAIL_MAILER=log): khách không nhận được email đơn hàng hay đặt lại mật khẩu.' : null,
+            ! app(VnpayService::class)->isEnabled()
+                ? 'VNPay chưa cấu hình (VNPAY_TMN_CODE, VNPAY_HASH_SECRET): khách chỉ chọn được trả tiền khi nhận hàng.' : null,
+            str_contains((string) config('app.url'), 'localhost') || str_contains((string) config('app.url'), '127.0.0.1')
+                ? 'APP_URL vẫn là localhost: link trong email và link VNPay trả về sẽ sai. Đặt APP_URL = địa chỉ web thật.' : null,
+        ]));
     }
 }
