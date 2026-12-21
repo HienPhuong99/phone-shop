@@ -155,7 +155,8 @@ class Product extends Model
         $text = Str::lower(Str::ascii(trim($term)));
         // "256 gb" is one storage word; "iphone15" is "iphone 15".
         $text = preg_replace('/(\d)\s+(gb|tb)\b/', '$1$2', $text);
-        $text = preg_replace('/([a-z])(\d)/', '$1 $2', $text);
+        $text = preg_replace(['/([a-z])(\d)/', '/(\d)(?!gb\b|tb\b)([a-z])/'], '$1 $2', $text);
+        $text = preg_replace('/\bpromax\b/', 'pro max', $text);
 
         // Colours are stored with their accents ("Đen"): matched here, the
         // way search_text is, against the handful of colours in stock.

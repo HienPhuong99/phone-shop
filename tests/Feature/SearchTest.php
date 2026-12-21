@@ -56,7 +56,7 @@ class SearchTest extends TestCase
         $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max')->variants()->create(['color' => 'Đen', 'storage' => '256GB', 'price' => 30000000, 'sku' => 'IP15PM-256', 'stock_quantity' => 2]);
         $this->makeProduct('iPhone 15 Plus', 'iphone-15-plus')->variants()->create(['color' => 'Hồng', 'storage' => '128GB', 'price' => 25000000, 'sku' => 'IP15P-128', 'stock_quantity' => 2]);
 
-        foreach (['iphone15', 'iPhone15 pro max', 'iphone 15 256gb', 'iphone 15 256 GB'] as $typed) {
+        foreach (['iphone15', 'iPhone15 pro max', 'iphone 15 promax', 'ip15promax', 'iphone 15 256gb', 'iphone 15 256 GB'] as $typed) {
             $this->get(route('search', ['q' => $typed]))->assertSee('iPhone 15 Pro Max');
         }
 
