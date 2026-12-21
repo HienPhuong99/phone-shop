@@ -192,6 +192,19 @@ class ProductListingTest extends TestCase
         $response->assertSeeInOrder(['iPhone Giảm Giá', '20.000.000đ']);
     }
 
+    public function test_price_sorts_follow_the_price_shown_on_each_card(): void
+    {
+        // Created middle, cheap, dear: "newest" alone would give the reverse.
+        foreach (['iPhone Giá Vừa' => 20000000, 'iPhone Giá Rẻ' => 10000000, 'iPhone Giá Cao' => 30000000] as $name => $price) {
+            $this->makeVariant($this->makeProduct(['name' => $name, 'base_price' => $price]), ['price' => $price]);
+            $this->travel(1)->minute();
+        }
+
+        $this->get(route('products.index', ['sort' => 'price_asc']))->assertSeeInOrder(['iPhone Giá Rẻ', 'iPhone Giá Vừa', 'iPhone Giá Cao']);
+        $this->get(route('products.index', ['sort' => 'price_desc']))->assertSeeInOrder(['iPhone Giá Cao', 'iPhone Giá Vừa', 'iPhone Giá Rẻ']);
+        $this->get(route('products.index'))->assertSeeInOrder(['iPhone Giá Cao', 'iPhone Giá Rẻ', 'iPhone Giá Vừa']);
+    }
+
     public function test_sort_by_discount_orders_highest_percent_off_first(): void
     {
         $small = $this->makeProduct([
