@@ -67,9 +67,8 @@ class VnpayController extends Controller
             $onceKey = 'vnpay_cart_restored.'.$order->order_code;
 
             if (($closedNow || $closedByFailure) && ! $request->session()->has($onceKey)) {
-                $this->cartService->restoreFromOrder($request, $order);
+                $restored = $this->cartService->restoreFromOrder($request, $order) > 0;
                 $request->session()->put($onceKey, true);
-                $restored = true;
             }
         }
 

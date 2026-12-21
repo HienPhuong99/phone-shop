@@ -335,4 +335,19 @@ class VnpayIpnTest extends TestCase
         $this->assertSame(Order::STATUS_SHIPPING, $this->order->fresh()->status);
         $this->assertSame(4, $this->variant->fresh()->stock_quantity);
     }
+
+    public function test_no_back_in_your_cart_promise_when_the_phone_sold_out_before_the_customer_returned(): void
+    {
+        $buyer = $this->order->user;
+        $params = $this->signedIpnParams(['vnp_ResponseCode' => '51', 'vnp_TransactionStatus' => '02']);
+
+        // The failure IPN put the phone back on sale, and someone else bought every one.
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
+        $this->variant->update(['stock_quantity' => 0]);
+
+        $this->actingAs($buyer)->get('/vnpay/return?'.http_build_query($params))
+            ->assertOk()
+            ->assertDontSee('sản phẩm đã quay lại giỏ hàng');
+        $this->assertSame(0, Cart::firstWhere('user_id', $buyer->id)?->items()->count() ?? 0);
+    }
 }

@@ -83,10 +83,13 @@ class CartService
 
     /**
      * Puts an unpaid order's phones back in the visitor's cart, as many as
-     * are still in stock.
+     * are still in stock. Returns how many lines went back, so the page does
+     * not promise a cart that someone else's purchase has since emptied.
      */
-    public function restoreFromOrder(Request $request, Order $order): void
+    public function restoreFromOrder(Request $request, Order $order): int
     {
+        $restored = 0;
+
         $cart = $this->currentCart($request);
 
         if (! $cart->exists) {
@@ -101,7 +104,10 @@ class CartService
             $line = $cart->items()->firstOrNew(['variant_id' => $item->variant_id]);
             $line->quantity = min(max($line->quantity ?? 0, $item->quantity), $item->variant->stock_quantity);
             $line->save();
+            $restored++;
         }
+
+        return $restored;
     }
 
     /**
