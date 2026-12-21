@@ -345,6 +345,13 @@ class ProductManagementTest extends TestCase
 
         $response->assertRedirect();
         $this->assertNotNull($this->category->fresh());
+
+        // Same for its brand and series: the product stays, nothing is deleted with them.
+        $this->actingAs($this->admin)->delete("/admin/brands/{$this->brand->id}")->assertSessionHas('error');
+        $this->actingAs($this->admin)->delete("/admin/product-series/{$this->series->id}")->assertSessionHas('error');
+        $this->assertNotNull($this->brand->fresh());
+        $this->assertNotNull($this->series->fresh());
+        $this->assertSame(1, Product::count());
     }
 
     public function test_deleting_an_image_or_its_product_removes_the_files_from_disk(): void
