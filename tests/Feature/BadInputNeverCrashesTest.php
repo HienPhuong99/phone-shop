@@ -148,8 +148,8 @@ class BadInputNeverCrashesTest extends TestCase
      */
     private function realRouteKeys(User $admin): array
     {
-        $product = Product::active()->whereHas('variants', fn ($q) => $q->where('stock', '>', 0))->firstOrFail();
-        $variant = $product->variants()->where('stock', '>', 0)->firstOrFail();
+        $product = Product::active()->whereHas('variants', fn ($q) => $q->where('stock_quantity', '>', 0))->firstOrFail();
+        $variant = $product->variants()->where('stock_quantity', '>', 0)->firstOrFail();
         $image = ProductImage::create(['product_id' => $product->id, 'url' => '/images/x.webp', 'thumb_url' => '/images/x-thumb.webp', 'sort_order' => 1]);
         $order = Order::create(['user_id' => $admin->id, 'order_code' => 'DHFUZZ1', 'total_amount' => 100000, 'payment_method' => 'cod', 'status' => 'pending']);
         $this->actingAs($admin)->post(route('cart.store'), ['variant_id' => $variant->id, 'quantity' => 1]);
