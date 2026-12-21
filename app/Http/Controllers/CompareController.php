@@ -23,7 +23,7 @@ class CompareController extends Controller
         $rawSlugs = $request->query('slugs', '');
 
         $slugs = array_slice(
-            array_filter(explode(',', is_string($rawSlugs) ? $rawSlugs : '')),
+            array_values(array_unique(array_filter(explode(',', is_string($rawSlugs) ? $rawSlugs : '')))),
             0,
             self::MAX_COMPARE
         );

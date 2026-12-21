@@ -90,6 +90,17 @@ class CompareTest extends TestCase
         $response->assertDontSee('iPhone Số 4');
     }
 
+    public function test_a_repeated_product_does_not_push_another_one_out(): void
+    {
+        $this->makeProduct(['name' => 'iPhone Lap', 'slug' => 'iphone-lap']);
+        $this->makeProduct(['name' => 'iPhone Khac', 'slug' => 'iphone-khac']);
+
+        $this->get(route('compare.show', ['slugs' => 'iphone-lap,iphone-lap,iphone-lap,iphone-khac']))
+            ->assertOk()
+            ->assertSee('iPhone Lap')
+            ->assertSee('iPhone Khac');
+    }
+
     public function test_flags_an_identical_spec_with_a_match_chip(): void
     {
         $a = $this->makeProduct(['name' => 'iPhone A', 'slug' => 'iphone-a']);
