@@ -111,7 +111,9 @@ class GuestCheckoutTest extends TestCase
         $this->get(route('cart.index'))->assertSee('Đã hết hàng');
 
         $this->variant->product->update(['status' => 'inactive']);
-        $this->get(route('cart.index'))->assertSee('Sản phẩm đã ngừng bán');
+        $this->get(route('cart.index'))->assertSee('Sản phẩm đã ngừng bán')
+            // ...and no link to its page, which is now a 404.
+            ->assertDontSee('href="'.route('products.show', $this->variant->product->slug).'"', false);
     }
 
     public function test_checkout_refuses_a_product_hidden_after_it_went_into_the_cart(): void

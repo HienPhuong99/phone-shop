@@ -16,9 +16,14 @@
                 @foreach ($cart->items as $item)
                     <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-4">
                         <div class="flex-1 min-w-0">
-                            <a href="{{ route('products.show', $item->variant->product->slug) }}" class="inline-block py-0.5 font-semibold text-ink hover:text-brand transition">
-                                {{ $item->variant->product->name }}
-                            </a>
+                            {{-- A product no longer on sale has no page to go to. --}}
+                            @if ($item->variant->product->status === 'active')
+                                <a href="{{ route('products.show', $item->variant->product->slug) }}" class="inline-block py-0.5 font-semibold text-ink hover:text-brand transition">
+                                    {{ $item->variant->product->name }}
+                                </a>
+                            @else
+                                <p class="py-0.5 font-semibold text-ink">{{ $item->variant->product->name }}</p>
+                            @endif
                             <p class="text-sm text-ink-soft">{{ $item->variant->label }}</p>
                             <p class="text-sm text-brand font-semibold">{{ number_format($item->variant->price, 0, ',', '.') }}đ</p>
                             {{-- Say so here, not only when checkout refuses the order. --}}
