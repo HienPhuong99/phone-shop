@@ -52,6 +52,10 @@ class SitemapController extends Controller
             $urls[] = ['loc' => route('products.index', ['category' => $category->slug]), 'changefreq' => 'daily'];
         }
 
+        foreach (array_keys(Post::TOPICS) as $topic) {
+            $urls[] = ['loc' => route('posts.index', ['chu-de' => $topic]), 'changefreq' => 'weekly'];
+        }
+
         foreach (Product::active()->latest('updated_at')->get(['slug', 'updated_at']) as $product) {
             $urls[] = [
                 'loc' => route('products.show', $product->slug),

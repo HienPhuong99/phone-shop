@@ -114,13 +114,21 @@ class SeoTest extends TestCase
             ->assertSee('<link rel="canonical" href="'.route('products.index', ['category' => 'dien-thoai']).'">', false)
             ->assertSee('Điện thoại</h1>', false);
 
+        $topicUrl = route('posts.index', ['chu-de' => 'so-sanh']);
+        $this->get($topicUrl)
+            ->assertSee('<link rel="canonical" href="'.$topicUrl.'">', false)
+            ->assertSee('<title>So sánh iPhone - Tin tức - phuonghihi</title>', false)
+            ->assertSee('So sánh</h1>', false);
+        $this->get(route('posts.index', ['chu-de' => 'la']))->assertSee('<link rel="canonical" href="'.route('posts.index').'">', false);
+
         // An unknown slug is not a page of its own.
         $this->get(route('products.index', ['series' => 'khong-co']))
             ->assertSee('<link rel="canonical" href="'.route('products.index').'">', false);
 
         $this->get(route('sitemap'))
             ->assertSee(e($seriesUrl), false)
-            ->assertSee(e(route('products.index', ['category' => 'dien-thoai'])), false);
+            ->assertSee(e(route('products.index', ['category' => 'dien-thoai'])), false)
+            ->assertSee(e($topicUrl), false);
     }
 
     public function test_second_listing_page_keeps_its_own_canonical(): void
