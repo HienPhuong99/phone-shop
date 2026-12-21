@@ -5,7 +5,7 @@
         <h2 class="text-lg font-semibold text-gray-900 mb-3">{{ $customer->name }}</h2>
         <dl class="grid grid-cols-2 gap-3 text-sm">
             <div><dt class="text-gray-500">Email</dt><dd>{{ $customer->email }}</dd></div>
-            <div><dt class="text-gray-500">Số điện thoại</dt><dd>@if ($customer->phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $customer->phone) }}" class="text-brand hover:underline">{{ $customer->phone }}</a>@else—@endif</dd></div>
+            <div><dt class="text-gray-500">Số điện thoại</dt><dd>@if ($customer->phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $customer->phone) }}" class="text-brand underline">{{ $customer->phone }}</a>@else—@endif</dd></div>
             <div><dt class="text-gray-500">Ngày đăng ký</dt><dd>{{ $customer->created_at->format('d/m/Y') }}</dd></div>
             <div><dt class="text-gray-500">Số đơn</dt><dd>{{ $customer->orders_count }}</dd></div>
             <div><dt class="text-gray-500">Tổng chi tiêu</dt><dd>{{ number_format($customer->total_spent ?? 0, 0, ',', '.') }}đ</dd></div>
@@ -16,7 +16,7 @@
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100 mb-6">
         @forelse ($customer->addresses as $address)
             <div class="p-4 text-sm">
-                <p class="font-medium text-gray-900">{{ $address->recipient_name }} &middot; <a href="tel:{{ preg_replace('/[^0-9+]/', '', $address->phone) }}" class="text-brand hover:underline">{{ $address->phone }}</a>
+                <p class="font-medium text-gray-900">{{ $address->recipient_name }} &middot; <a href="tel:{{ preg_replace('/[^0-9+]/', '', $address->phone) }}" class="text-brand underline">{{ $address->phone }}</a>
                     @if ($address->is_default)
                         <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-brand/10 text-brand-dark">Mặc định</span>
                     @endif

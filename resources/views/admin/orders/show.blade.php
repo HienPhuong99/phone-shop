@@ -23,7 +23,7 @@
             @if ($order->address)
                 <div class="mb-4 text-sm">
                     <p class="font-medium text-gray-900">Giao đến</p>
-                    <p class="text-gray-600">{{ $order->address->recipient_name }} — <a href="tel:{{ preg_replace('/[^0-9+]/', '', $order->address->phone) }}" class="font-medium text-brand hover:underline">{{ $order->address->phone }}</a></p>
+                    <p class="text-gray-600">{{ $order->address->recipient_name }} — <a href="tel:{{ preg_replace('/[^0-9+]/', '', $order->address->phone) }}" class="font-medium text-brand underline">{{ $order->address->phone }}</a></p>
                     <p class="text-gray-600">{{ $order->address->address_line }}{{ $order->address->province ? ', '.$order->address->province : '' }}</p>
                 </div>
             @endif
