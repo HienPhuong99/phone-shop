@@ -32,7 +32,7 @@ class ProductSeriesController extends Controller
     {
         $data = $this->validated($request);
 
-        if (! isset($data['sort_order']) || $data['sort_order'] === null) {
+        if (! isset($data['sort_order'])) {
             $data['sort_order'] = ((int) ProductSeries::max('sort_order')) + 1;
         }
 
@@ -52,7 +52,7 @@ class ProductSeriesController extends Controller
     {
         $data = $this->validated($request, $productSeries);
 
-        if (! isset($data['sort_order']) || $data['sort_order'] === null) {
+        if (! isset($data['sort_order'])) {
             $data['sort_order'] = $productSeries->sort_order ?? 0;
         }
 

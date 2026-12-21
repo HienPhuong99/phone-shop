@@ -21,13 +21,13 @@ class ShippingService
         'Thành phố Cần Thơ', 'Thành phố Huế', 'Thành phố Hồ Chí Minh',
     ];
 
+    private const TIER_1_FEE = 20000;
+
     /**
      * The two largest metro areas — fastest and cheapest to ship to.
      *
      * @var list<string>
      */
-    private const TIER_1_FEE = 20000;
-
     private const TIER_1_PROVINCES = ['Thành phố Hà Nội', 'Thành phố Hồ Chí Minh'];
 
     /**
