@@ -17,7 +17,6 @@
                 slug: {{ Illuminate\Support\Js::from($product->slug) }},
                 name: {{ Illuminate\Support\Js::from($product->name) }},
                 thumbnail: {{ Illuminate\Support\Js::from($product->thumbnail_thumb ?? $product->thumbnail) }},
-                price: {{ (float) $product->base_price }},
                 series: {{ Illuminate\Support\Js::from($product->series->name) }},
                 url: {{ Illuminate\Support\Js::from(route('products.show', $product->slug)) }},
             };
@@ -43,7 +42,8 @@
                 <div class="p-3">
                     <p class="text-[11px] font-bold tracking-wide uppercase text-ink-soft truncate" x-text="item.series"></p>
                     <h3 class="mt-0.5 text-sm font-semibold text-ink truncate" x-text="item.name"></h3>
-                    <p class="mt-1 text-brand font-bold text-sm" x-text="new Intl.NumberFormat('vi-VN').format(item.price) + 'đ'"></p>
+                    {{-- No price: it was saved when the phone was viewed and goes stale
+                         after a price change or the end of a sale. --}}
                 </div>
             </a>
         </template>
