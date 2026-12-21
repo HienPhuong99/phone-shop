@@ -70,7 +70,12 @@ class OrderController extends Controller
                 return 'completed';
             }
 
+            $changed = $order->status !== $data['status'];
             $order->update($data);
+
+            if ($changed) {
+                $order->sendStatusUpdate();
+            }
 
             if (! $wasCancelled && $data['status'] === Order::STATUS_CANCELLED) {
                 $order->releaseStockAndCoupon();

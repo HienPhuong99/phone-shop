@@ -14,7 +14,9 @@ use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Notifications\OrderStatusChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class OrderManagementTest extends TestCase
@@ -70,6 +72,26 @@ class OrderManagementTest extends TestCase
         }
 
         $this->actingAs($this->admin)->get(route('admin.orders.index', ['q' => 'khong-co']))->assertSee('Không có đơn nào khớp.');
+    }
+
+    public function test_the_customer_is_emailed_when_the_order_ships_is_delivered_or_is_cancelled(): void
+    {
+        Notification::fake();
+        $customer = User::factory()->create();
+        $this->order->update(['user_id' => $customer->id]);
+
+        foreach (['paid' => 0, 'shipping' => 1, 'completed' => 2] as $status => $sent) {
+            $this->actingAs($this->admin)->patch(route('admin.orders.update', $this->order), ['status' => $status]);
+            Notification::assertSentToTimes($customer, OrderStatusChanged::class, $sent);
+        }
+
+        $other = Order::create(['order_code' => 'DHHUY00001', 'user_id' => $customer->id, 'total_amount' => 1, 'shipping_fee' => 0, 'status' => Order::STATUS_PENDING, 'payment_method' => 'cod']);
+        $this->actingAs($this->admin)->patch(route('admin.orders.update', $other), ['status' => 'cancelled']);
+        $this->actingAs($this->admin)->patch(route('admin.orders.update', $other), ['status' => 'cancelled']);
+
+        Notification::assertSentToTimes($customer, OrderStatusChanged::class, 3);
+        Notification::assertSentTo($customer, fn (OrderStatusChanged $n) => $n->order->is($other)
+            && str_contains($n->toMail($customer)->subject, 'đã bị huỷ') && ! str_contains(implode(' ', $n->toMail($customer)->introLines), 'hoàn tiền'));
     }
 
     public function test_cancelling_an_order_puts_its_items_back_in_stock_once(): void

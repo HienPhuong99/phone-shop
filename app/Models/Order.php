@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\OrderPlaced;
+use App\Notifications\OrderStatusChanged;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -117,6 +118,21 @@ class Order extends Model
      * order that is already placed, so it is logged instead of thrown. Guests
      * leave no email at checkout, so only account holders get one.
      */
+    public function sendStatusUpdate(): void
+    {
+        if (! $this->user || ! in_array($this->status, [self::STATUS_SHIPPING, self::STATUS_COMPLETED, self::STATUS_CANCELLED], true)) {
+            return;
+        }
+
+        defer(function () {
+            try {
+                $this->user->notify(new OrderStatusChanged($this));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+    }
+
     public function sendConfirmation(): void
     {
         if (! $this->user) {
