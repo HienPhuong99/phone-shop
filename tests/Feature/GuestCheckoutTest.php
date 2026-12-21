@@ -89,6 +89,17 @@ class GuestCheckoutTest extends TestCase
         $this->assertDatabaseCount('cart_items', 0);
     }
 
+    public function test_adding_more_than_is_left_says_what_the_cart_already_holds(): void
+    {
+        $this->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 5])->assertSessionHas('status');
+        $this->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 1])
+            ->assertSessionHas('error', 'Chỉ còn 5 sản phẩm trong kho, giỏ hàng của bạn đã có 5.');
+
+        $this->variant->update(['stock_quantity' => 0]);
+        $this->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 1])
+            ->assertSessionHas('error', 'Phiên bản này đã hết hàng.');
+    }
+
     public function test_cart_warns_about_items_that_can_no_longer_be_bought(): void
     {
         $this->guestAddToCart(2);

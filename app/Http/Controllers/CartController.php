@@ -52,7 +52,11 @@ class CartController extends Controller
             $newQuantity = ($item?->quantity ?? 0) + $request->integer('quantity');
 
             if ($newQuantity > $stock) {
-                return "Chỉ còn {$stock} sản phẩm trong kho.";
+                return match (true) {
+                    $stock < 1 => 'Phiên bản này đã hết hàng.',
+                    $item !== null => "Chỉ còn {$stock} sản phẩm trong kho, giỏ hàng của bạn đã có {$item->quantity}.",
+                    default => "Chỉ còn {$stock} sản phẩm trong kho.",
+                };
             }
 
             $item
@@ -78,7 +82,9 @@ class CartController extends Controller
         }
 
         if ($quantity > $cartItem->variant->stock_quantity) {
-            return back()->with('error', "Chỉ còn {$cartItem->variant->stock_quantity} sản phẩm trong kho.");
+            return back()->with('error', $cartItem->variant->stock_quantity < 1
+                ? 'Phiên bản này đã hết hàng, vui lòng xoá khỏi giỏ.'
+                : "Chỉ còn {$cartItem->variant->stock_quantity} sản phẩm trong kho.");
         }
 
         $cartItem->update(['quantity' => $quantity]);
