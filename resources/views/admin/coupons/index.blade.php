@@ -21,7 +21,7 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-3 text-sm">
-                    <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $coupon->active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600' }}">
+                    <span class="shrink-0 whitespace-nowrap px-2 py-1 rounded-full text-xs font-semibold {{ $coupon->active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600' }}">
                         {{ $coupon->active ? 'Đang bật' : 'Đã tắt' }}
                     </span>
                     <a href="{{ route('admin.coupons.edit', $coupon) }}" class="text-brand hover:underline">Sửa</a>

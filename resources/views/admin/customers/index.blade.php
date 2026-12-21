@@ -3,38 +3,27 @@
         <h2 class="text-lg font-semibold text-gray-900">Khách hàng</h2>
 
         <form method="GET" class="flex flex-wrap items-center gap-2">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên, email hoặc số điện thoại" class="text-sm rounded-md border-gray-300 w-64">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên, email hoặc số điện thoại" aria-label="Tìm khách hàng" class="text-sm rounded-md border-gray-300 w-64 max-w-full">
             <button type="submit" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">Tìm</button>
         </form>
     </div>
 
-    <div class="bg-white border border-gray-200 rounded-lg overflow-x-auto">
-        <table class="w-full text-sm text-left">
-            <thead class="bg-gray-50 text-gray-500">
-                <tr>
-                    <th class="px-4 py-3">Tên</th>
-                    <th class="px-4 py-3">Email</th>
-                    <th class="px-4 py-3">Số điện thoại</th>
-                    <th class="px-4 py-3">Số đơn</th>
-                    <th class="px-4 py-3">Tổng chi tiêu</th>
-                    <th class="px-4 py-3">Ngày đăng ký</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse ($customers as $customer)
-                    <tr>
-                        <td class="px-4 py-3"><a href="{{ route('admin.customers.show', $customer) }}" class="text-brand hover:underline">{{ $customer->name }}</a></td>
-                        <td class="px-4 py-3">{{ $customer->email }}</td>
-                        <td class="px-4 py-3">{{ $customer->phone ?? '—' }}</td>
-                        <td class="px-4 py-3">{{ $customer->orders_count }}</td>
-                        <td class="px-4 py-3">{{ number_format($customer->total_spent ?? 0, 0, ',', '.') }}đ</td>
-                        <td class="px-4 py-3">{{ $customer->created_at->format('d/m/Y') }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" class="px-4 py-4 text-gray-500">Không tìm thấy khách hàng nào.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+    <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
+        @forelse ($customers as $customer)
+            <a href="{{ route('admin.customers.show', $customer) }}" class="flex items-center justify-between gap-3 p-4 hover:bg-gray-50">
+                <div class="min-w-0">
+                    <p class="font-medium text-gray-900">{{ $customer->name }}</p>
+                    <p class="text-sm text-gray-500 break-all">{{ $customer->email }}@if ($customer->phone) · {{ $customer->phone }}@endif</p>
+                    <p class="text-xs text-gray-500">Đăng ký {{ $customer->created_at->format('d/m/Y') }}</p>
+                </div>
+                <div class="shrink-0 text-right">
+                    <p class="font-medium text-gray-900">{{ number_format($customer->total_spent ?? 0, 0, ',', '.') }}đ</p>
+                    <p class="text-sm text-gray-500">{{ $customer->orders_count }} đơn</p>
+                </div>
+            </a>
+        @empty
+            <p class="p-4 text-sm text-gray-500">Không tìm thấy khách hàng nào.</p>
+        @endforelse
     </div>
 
     <div class="mt-4">{{ $customers->links() }}</div>
