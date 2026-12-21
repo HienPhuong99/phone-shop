@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\URL;
 
+use function Illuminate\Support\defer;
+
 #[Fillable(['user_id', 'order_code', 'address_id', 'total_amount', 'shipping_fee', 'coupon_code', 'discount_amount', 'status', 'payment_method'])]
 class Order extends Model
 {
@@ -121,10 +123,14 @@ class Order extends Model
             return;
         }
 
-        try {
-            $this->user->notify(new OrderPlaced($this));
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        // Sent once the page has gone back, so a slow mail server delays
+        // neither the customer's checkout nor VNPay's callback.
+        defer(function () {
+            try {
+                $this->user->notify(new OrderPlaced($this));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
     }
 }
