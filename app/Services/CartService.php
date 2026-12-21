@@ -146,6 +146,23 @@ class CartService
         return $coupon && $coupon->isValidFor($subtotal) ? $coupon : null;
     }
 
+    /**
+     * Why the stored coupon doesn't apply to $subtotal, or null when there
+     * is none or it applies.
+     */
+    public function couponProblem(Request $request, float $subtotal): ?string
+    {
+        $code = $this->couponCode($request);
+
+        if (! $code) {
+            return null;
+        }
+
+        $coupon = Coupon::where('code', $code)->first();
+
+        return $coupon ? $coupon->problemFor($subtotal) : "Mã giảm giá {$code} không tồn tại.";
+    }
+
     public function applyCoupon(Request $request, string $code): void
     {
         $request->session()->put(self::COUPON_SESSION_KEY, strtoupper(trim($code)));

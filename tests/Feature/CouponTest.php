@@ -71,7 +71,7 @@ class CouponTest extends TestCase
 
         $response->assertSessionHas('error');
         $response = $this->actingAs($this->user)->get(route('cart.index'));
-        $response->assertDontSee('KHONGTONTAI');
+        $response->assertDontSee('đã áp dụng');
     }
 
     public function test_an_empty_coupon_code_says_why_on_the_cart_page(): void
@@ -96,7 +96,7 @@ class CouponTest extends TestCase
         $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'HETHAN']);
 
         $response = $this->actingAs($this->user)->get(route('cart.index'));
-        $response->assertDontSee('HETHAN');
+        $response->assertDontSee('đã áp dụng');
     }
 
     public function test_a_coupon_below_its_minimum_order_amount_is_rejected(): void
@@ -110,7 +110,7 @@ class CouponTest extends TestCase
         $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'DON20TR']);
 
         $response = $this->actingAs($this->user)->get(route('cart.index'));
-        $response->assertDontSee('DON20TR');
+        $response->assertDontSee('đã áp dụng');
     }
 
     public function test_a_coupon_past_its_usage_limit_is_rejected(): void
@@ -124,7 +124,7 @@ class CouponTest extends TestCase
         $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'GIOIHAN']);
 
         $response = $this->actingAs($this->user)->get(route('cart.index'));
-        $response->assertDontSee('GIOIHAN');
+        $response->assertDontSee('đã áp dụng');
     }
 
     public function test_removing_a_coupon_clears_it_from_the_cart(): void
@@ -187,6 +187,23 @@ class CouponTest extends TestCase
         $this->assertNull(session('coupon_code'));
     }
 
+    public function test_a_coupon_below_its_minimum_says_how_much_more_to_buy(): void
+    {
+        Coupon::create(['code' => 'TU15TR', 'type' => 'fixed', 'value' => 500000, 'min_order_amount' => 15000000, 'active' => true]);
+        $cart = $this->addToCart();
+
+        $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'TU15TR'])
+            ->assertSessionHas('error', 'Mã giảm giá TU15TR dùng cho đơn từ 15.000.000đ, giỏ hàng còn thiếu 5.000.000đ.');
+
+        // Applied with two, then one taken out: the cart says why the discount went.
+        $cart->items()->update(['quantity' => 2]);
+        $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'TU15TR'])->assertSessionHas('status');
+        $cart->items()->update(['quantity' => 1]);
+
+        $this->actingAs($this->user)->get(route('cart.index'))
+            ->assertSee('giỏ hàng còn thiếu 5.000.000đ');
+    }
+
     public function test_the_checkout_page_says_when_an_applied_coupon_no_longer_works(): void
     {
         $coupon = Coupon::create(['code' => 'HETHAN', 'type' => 'fixed', 'value' => 100000, 'active' => true]);
@@ -195,7 +212,7 @@ class CouponTest extends TestCase
         $coupon->update(['active' => false]);
 
         $this->actingAs($this->user)->get('/thanh-toan')
-            ->assertSee('Mã giảm giá HETHAN không còn dùng được cho đơn này nên đã được bỏ.');
+            ->assertSee('Mã giảm giá HETHAN đã hết hạn. Mã đã được bỏ khỏi đơn này.');
         $this->assertNull(session('coupon_code'));
     }
 

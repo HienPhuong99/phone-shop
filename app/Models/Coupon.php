@@ -29,23 +29,30 @@ class Coupon extends Model
      */
     public function isValidFor(float $orderAmount): bool
     {
-        if (! $this->active) {
-            return false;
-        }
+        return $this->problemFor($orderAmount) === null;
+    }
 
-        if ($this->expires_at && $this->expires_at->isPast()) {
-            return false;
+    /**
+     * Why this coupon can't be used on an order of $orderAmount, in words
+     * for the customer (how much more to buy, for a minimum), or null.
+     */
+    public function problemFor(float $orderAmount): ?string
+    {
+        if (! $this->active || ($this->expires_at && $this->expires_at->isPast())) {
+            return "Mã giảm giá {$this->code} đã hết hạn.";
         }
 
         if ($this->max_uses !== null && $this->used_count >= $this->max_uses) {
-            return false;
+            return "Mã giảm giá {$this->code} đã hết lượt dùng.";
         }
 
         if ($this->min_order_amount !== null && $orderAmount < (float) $this->min_order_amount) {
-            return false;
+            $vnd = fn (float $amount) => number_format($amount, 0, ',', '.').'đ';
+
+            return "Mã giảm giá {$this->code} dùng cho đơn từ {$vnd((float) $this->min_order_amount)}, giỏ hàng còn thiếu {$vnd((float) $this->min_order_amount - $orderAmount)}.";
         }
 
-        return true;
+        return null;
     }
 
     /**

@@ -25,6 +25,12 @@ class CartController extends Controller
         $coupon = $this->cartService->appliedCoupon($request, $subtotal);
         $discount = $coupon?->discountFor($subtotal) ?? 0.0;
 
+        // A code that stopped applying (items taken out, expired) is
+        // explained, not silently dropped from the totals.
+        if (! $coupon && $problem = $this->cartService->couponProblem($request, $subtotal)) {
+            $request->session()->now('error', $problem);
+        }
+
         return view('cart.index', compact('cart', 'coupon', 'discount'));
     }
 
@@ -111,10 +117,10 @@ class CartController extends Controller
 
         $this->cartService->applyCoupon($request, $data['code']);
 
-        if (! $this->cartService->appliedCoupon($request, $subtotal)) {
+        if ($problem = $this->cartService->couponProblem($request, $subtotal)) {
             $this->cartService->removeCoupon($request);
 
-            return back()->with('error', 'Mã giảm giá không hợp lệ, đã hết hạn, hoặc đơn hàng chưa đạt giá trị tối thiểu.');
+            return back()->with('error', $problem);
         }
 
         return back()->with('status', 'Đã áp dụng mã giảm giá.');

@@ -55,9 +55,9 @@ class CheckoutController extends Controller
 
         // Ran out, expired or the cart fell below its minimum since it was
         // applied: say so, rather than quietly showing the full price.
-        if (! $coupon && $code = $this->cartService->couponCode($request)) {
+        if (! $coupon && $problem = $this->cartService->couponProblem($request, $subtotal)) {
             $this->cartService->removeCoupon($request);
-            $request->session()->now('error', "Mã giảm giá {$code} không còn dùng được cho đơn này nên đã được bỏ.");
+            $request->session()->now('error', "{$problem} Mã đã được bỏ khỏi đơn này.");
         }
 
         $provinces = ShippingService::PROVINCES;
@@ -197,7 +197,7 @@ class CheckoutController extends Controller
                         $this->cartService->removeCoupon($request);
 
                         throw ValidationException::withMessages([
-                            'coupon' => "Mã giảm giá {$code} vừa hết lượt dùng hoặc hết hạn nên đã được bỏ. Vui lòng xem lại tổng tiền rồi đặt hàng.",
+                            'coupon' => ($coupon?->problemFor($subtotal) ?? "Mã giảm giá {$code} không còn tồn tại.").' Mã đã được bỏ, vui lòng xem lại tổng tiền rồi đặt hàng.',
                         ]);
                     }
                 }
