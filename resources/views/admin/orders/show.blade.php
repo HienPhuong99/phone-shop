@@ -13,7 +13,7 @@
                     @method('PATCH')
                     <select name="status" aria-label="Trạng thái đơn hàng" class="text-sm rounded-md border-gray-300">
                         @foreach (['pending' => 'Chờ xử lý', 'paid' => 'Đã thanh toán', 'shipping' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã huỷ'] as $value => $label)
-                            <option value="{{ $value }}" {{ $order->status === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            <option value="{{ $value }}" {{ $order->status === $value ? 'selected' : '' }} @disabled($order->status === 'completed' && $value === 'cancelled')>{{ $label }}</option>
                         @endforeach
                     </select>
                     <button type="submit" class="text-sm bg-brand hover:bg-brand-dark text-white px-3 py-1.5 rounded-md">Cập nhật</button>

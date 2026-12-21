@@ -46,7 +46,14 @@ class OrderController extends Controller
             // A cancelled order's stock is already back on the shelf, so
             // reopening it would sell goods the shop may no longer have.
             if ($wasCancelled && $data['status'] !== Order::STATUS_CANCELLED) {
-                return false;
+                return 'reopen';
+            }
+
+            // A completed order is in the customer's hands: cancelling it would
+            // put phones back in stock that the shop no longer has. A return
+            // is handled as a return, not as a cancellation.
+            if ($order->status === Order::STATUS_COMPLETED && $data['status'] === Order::STATUS_CANCELLED) {
+                return 'completed';
             }
 
             $order->update($data);
@@ -55,11 +62,15 @@ class OrderController extends Controller
                 $order->releaseStockAndCoupon();
             }
 
-            return true;
+            return 'ok';
         });
 
-        if (! $updated) {
+        if ($updated === 'reopen') {
             return back()->with('error', 'Đơn đã huỷ không thể mở lại. Hãy tạo đơn mới nếu khách vẫn muốn mua.');
+        }
+
+        if ($updated === 'completed') {
+            return back()->with('error', 'Đơn đã hoàn thành (khách đã nhận hàng) nên không thể huỷ.');
         }
 
         return back()->with('status', 'Đã cập nhật trạng thái đơn hàng.');
