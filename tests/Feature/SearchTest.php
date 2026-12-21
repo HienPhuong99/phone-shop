@@ -62,6 +62,10 @@ class SearchTest extends TestCase
 
         $this->get(route('search', ['q' => 'iphone 15 256gb']))->assertDontSee('iPhone 15 Plus');
         $this->getJson(route('search.suggest', ['q' => 'iphone15 128gb']))->assertJsonPath('total', 1);
+
+        foreach (['iphone 15 hồng', 'iphone 15 hong', 'HONG'] as $typed) {
+            $this->get(route('search', ['q' => $typed]))->assertSee('iPhone 15 Plus')->assertDontSee('iPhone 15 Pro Max');
+        }
     }
 
     public function test_the_reindex_command_rebuilds_search_text_for_rows_saved_without_it(): void

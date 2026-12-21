@@ -157,11 +157,22 @@ class Product extends Model
         $text = preg_replace('/(\d)\s+(gb|tb)\b/', '$1$2', $text);
         $text = preg_replace('/([a-z])(\d)/', '$1 $2', $text);
 
+        // Colours are stored with their accents ("Đen"): matched here, the
+        // way search_text is, against the handful of colours in stock.
+        $colors = ProductVariant::distinct()->pluck('color');
+
         foreach (array_filter(explode(' ', $text)) as $word) {
-            preg_match('/^\d+(gb|tb)$/', $word)
+            if (preg_match('/^\d+(gb|tb)$/', $word)) {
                 // The capacity is a version's, not in the name.
-                ? $query->whereHas('variants', fn (Builder $v) => $v->whereContains('storage', $word))
-                : $query->whereContains('search_text', $word);
+                $query->whereHas('variants', fn (Builder $v) => $v->whereContains('storage', $word));
+
+                continue;
+            }
+
+            $matching = $colors->filter(fn ($color) => str_contains(Str::lower(Str::ascii($color)), $word))->values();
+
+            $query->where(fn (Builder $q) => $q->whereContains('search_text', $word)
+                ->when($matching->isNotEmpty(), fn (Builder $q) => $q->orWhereHas('variants', fn (Builder $v) => $v->whereIn('color', $matching))));
         }
 
         return $query;
