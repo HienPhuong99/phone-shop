@@ -45,11 +45,12 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <x-input-label for="base_price" value="Giá gốc" />
-                        <x-text-input id="base_price" name="base_price" type="number" step="1000" class="block mt-1 w-full" :value="old('base_price', $product->base_price + 0)" required />
-                        @php($cheapest = $product->variants->min('price'))
-                        @if ($cheapest !== null && (float) $cheapest !== (float) $product->base_price)
-                            {{-- Lists, the price filter and sorting use this price; the product page charges the version's. --}}
-                            <p class="mt-1 text-xs text-amber-800">Khác giá phiên bản rẻ nhất ({{ number_format($cheapest, 0, ',', '.') }}đ). Danh sách và bộ lọc giá đang hiện giá gốc này.</p>
+                        @if ($product->variants->isNotEmpty())
+                            {{-- The model keeps it at the cheapest version's price. --}}
+                            <x-text-input id="base_price" name="base_price" type="number" step="1000" class="block mt-1 w-full bg-gray-50" :value="$product->base_price + 0" readonly aria-describedby="base_price_hint" />
+                            <p id="base_price_hint" class="mt-1 text-xs text-gray-600">Tự lấy theo phiên bản rẻ nhất. Đổi giá ở mục Phiên bản bên dưới.</p>
+                        @else
+                            <x-text-input id="base_price" name="base_price" type="number" step="1000" class="block mt-1 w-full" :value="old('base_price', $product->base_price + 0)" required />
                         @endif
                     </div>
                     <div>

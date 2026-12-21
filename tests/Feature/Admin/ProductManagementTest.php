@@ -463,18 +463,28 @@ class ProductManagementTest extends TestCase
             ->assertDontSee('23800000.00');
     }
 
-    public function test_the_edit_page_warns_when_the_list_price_no_longer_matches_the_versions(): void
+    public function test_the_list_price_follows_the_cheapest_version(): void
     {
         $product = Product::create([
             'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
             'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
         ]);
-        $variant = $product->variants()->create(['color' => 'Đen', 'storage' => '128GB', 'price' => 20000000, 'sku' => 'SKU-W', 'stock_quantity' => 1]);
 
-        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))->assertDontSee('Khác giá phiên bản rẻ nhất');
+        $this->actingAs($this->admin)->post("/admin/products/{$product->slug}/variants", ['color' => 'Đen', 'storage' => '256GB', 'price' => 23000000, 'sku' => 'SKU-A', 'stock_quantity' => 1]);
+        $this->assertEquals(23000000, $product->fresh()->base_price);
 
-        $variant->update(['price' => 21500000]);
-        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))->assertSee('Khác giá phiên bản rẻ nhất (21.500.000đ)');
+        $this->actingAs($this->admin)->post("/admin/products/{$product->slug}/variants", ['color' => 'Đen', 'storage' => '128GB', 'price' => 21500000, 'sku' => 'SKU-B', 'stock_quantity' => 1]);
+        $this->assertEquals(21500000, $product->fresh()->base_price);
+
+        $cheap = $product->variants()->where('sku', 'SKU-B')->first();
+        $this->actingAs($this->admin)->delete("/admin/products/{$product->slug}/variants/{$cheap->id}");
+        $this->assertEquals(23000000, $product->fresh()->base_price);
+
+        // A price typed in the product form cannot pull it away from the versions.
+        $product->update(['base_price' => 1000]);
+        $this->assertEquals(23000000, $product->fresh()->base_price);
+
+        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))->assertSee('Tự lấy theo phiên bản rẻ nhất');
     }
 
     public function test_a_phone_photo_taken_upright_is_stored_upright(): void

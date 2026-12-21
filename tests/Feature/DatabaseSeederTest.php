@@ -16,12 +16,12 @@ class DatabaseSeederTest extends TestCase
 
         $product = Product::first();
         $variantIds = $product->variants()->pluck('id')->all();
-        $product->update(['status' => 'inactive', 'base_price' => 1000000]);
+        $product->update(['status' => 'inactive', 'compare_at_price' => 99000000]);
 
         $this->seed();
 
         $this->assertSame('inactive', $product->fresh()->status);
-        $this->assertEquals(1000000, $product->fresh()->base_price);
+        $this->assertEquals(99000000, $product->fresh()->compare_at_price);
         $this->assertSame($variantIds, $product->variants()->pluck('id')->all());
     }
 }

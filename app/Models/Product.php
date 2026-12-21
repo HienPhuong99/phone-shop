@@ -72,6 +72,13 @@ class Product extends Model
                 : null;
 
             $product->search_text = self::buildSearchText($product->name, $seriesName, $categoryName);
+
+            // Lists, sorting and the price filter read base_price, so it follows
+            // the cheapest version; a product with no versions yet keeps the
+            // price typed in the form.
+            if ($product->exists && ($cheapest = $product->variants()->min('price')) !== null) {
+                $product->base_price = $cheapest;
+            }
         });
     }
 

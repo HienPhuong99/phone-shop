@@ -14,6 +14,13 @@ class ProductVariant extends Model
     /** @use HasFactory<ProductVariantFactory> */
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        // Saving the product re-reads the cheapest version into base_price.
+        static::saved(fn (self $variant) => $variant->product?->save());
+        static::deleted(fn (self $variant) => $variant->product?->save());
+    }
+
     protected function casts(): array
     {
         return [
