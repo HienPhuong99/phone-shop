@@ -114,8 +114,8 @@
             pulse: false,
             init() {
                 this.$watch('selectedId', () => {
-                    if (this.selected && this.quantity > this.selected.stock) {
-                        this.quantity = Math.max(1, this.selected.stock);
+                    if (this.quantity > this.maxQuantity) {
+                        this.quantity = this.maxQuantity;
                     }
                     this.pulse = true;
                     setTimeout(() => { this.pulse = false; }, 220);
@@ -131,6 +131,11 @@
             },
             get selected() {
                 return this.variants.find(v => v.id === this.selectedId) ?? null;
+            },
+            // AddToCartRequest takes at most 20 at a time; stopping here keeps
+            // the stepper from offering a number the server then refuses.
+            get maxQuantity() {
+                return Math.max(1, Math.min(this.selected?.stock ?? 1, 20));
             },
             get currentPrice() {
                 return this.selected?.price ?? {{ (float) $product->base_price }};
@@ -338,6 +343,10 @@
                     </div>
                 </div>
 
+                @if ($errors->hasAny(['variant_id', 'quantity']))
+                    <p role="alert" class="mt-4 text-sm font-medium text-red-600">{{ $errors->first('variant_id') ?: $errors->first('quantity') }}</p>
+                @endif
+
                 <!-- Mua hàng (desktop) -->
                 <form method="POST" action="{{ route('cart.store') }}" class="hidden sm:flex mt-6 items-center gap-3">
                     @csrf
@@ -356,14 +365,14 @@
                             name="quantity"
                             aria-label="Số lượng"
                             x-model.number="quantity"
-                            @change="quantity = Math.min(Math.max(1, quantity || 1), selected?.stock ?? 1)"
+                            @change="quantity = Math.min(Math.max(1, quantity || 1), maxQuantity)"
                             min="1"
-                            :max="selected?.stock ?? 1"
+                            :max="maxQuantity"
                             class="w-12 h-11 border-0 border-x-[1.5px] border-line text-center text-sm focus:border-brand focus:ring-0"
                         >
                         <button
                             type="button"
-                            @click="quantity = Math.min(selected?.stock ?? 1, quantity + 1)"
+                            @click="quantity = Math.min(maxQuantity, quantity + 1)"
                             aria-label="Tăng số lượng"
                             class="w-9 h-11 flex items-center justify-center text-ink-soft hover:bg-paper active:scale-95 transition"
                         >+</button>
@@ -603,6 +612,9 @@
                 <!-- Form đánh giá -->
                 <div class="mt-6 pt-6 border-t border-line">
                     @if ($canReview)
+                        @if ($errors->hasAny(['rating', 'content']))
+                            <p role="alert" class="mb-2 text-sm font-medium text-red-600">{{ $errors->first('rating') ?: $errors->first('content') }}</p>
+                        @endif
                         <form method="POST" action="{{ route('reviews.store', $product) }}" x-data="{ rating: 5 }">
                             @csrf
                             <p class="text-sm font-semibold text-ink mb-2">Đánh giá của bạn</p>

@@ -70,6 +70,21 @@ class ProductShowTest extends TestCase
         $this->get(route('products.show', $product))->assertSee("selectedId: {$inStock->id},", false);
     }
 
+    public function test_a_refused_add_to_cart_says_why_and_the_stepper_stops_at_what_the_server_takes(): void
+    {
+        $product = $this->makeProduct();
+        $variant = $product->variants()->first();
+        $variant->update(['stock_quantity' => 50]);
+
+        $this->from(route('products.show', $product))
+            ->post(route('cart.store'), ['variant_id' => $variant->id, 'quantity' => 21])
+            ->assertRedirect(route('products.show', $product));
+
+        $this->get(route('products.show', $product))
+            ->assertSee('role="alert"', false)
+            ->assertSee('Math.min(this.selected?.stock ?? 1, 20)', false);
+    }
+
     public function test_a_name_with_a_script_tag_cannot_break_out_of_the_structured_data(): void
     {
         $product = $this->makeProduct(['name' => 'iPhone </script><script>alert(1)</script>', 'slug' => 'iphone-xss']);
