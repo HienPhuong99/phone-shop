@@ -56,7 +56,7 @@ class ProductController extends Controller
 
         // Only the ten reviews the page lists; the star bars come from one
         // grouped count, so a much-reviewed product costs no more to show.
-        $product->load(['series', 'category', 'variants', 'images', 'reviews' => fn ($q) => $q->with('user')->latest()->limit(10)]);
+        $product->load(['series', 'category', 'brand', 'variants', 'images', 'reviews' => fn ($q) => $q->with('user')->latest()->limit(10)]);
         $product->loadCount('reviews')->loadAvg('reviews', 'rating');
         $ratingCounts = $product->reviews()->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating');
 

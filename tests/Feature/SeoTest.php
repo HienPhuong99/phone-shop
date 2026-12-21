@@ -78,6 +78,18 @@ class SeoTest extends TestCase
         $response->assertSee('"@type":"BreadcrumbList"', false);
     }
 
+    public function test_product_schema_names_its_own_brand_and_the_price_that_can_be_bought(): void
+    {
+        $product = $this->product('Galaxy S24', 'galaxy-s24');
+        $product->update(['brand_id' => Brand::create(['name' => 'Samsung', 'slug' => 'samsung'])->id]);
+        ProductVariant::create(['product_id' => $product->id, 'color' => 'Tím', 'storage' => '64GB', 'price' => 15000000, 'stock_quantity' => 0, 'sku' => 'S24-64']);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertSee('"brand":{"@type":"Brand","name":"Samsung"}', false)
+            ->assertSee('"price":"24990000"', false)
+            ->assertSee('giá 24.990.000đ', false);
+    }
+
     public function test_product_schema_reports_the_rating_only_once_the_product_has_reviews(): void
     {
         $product = $this->product('iPhone 15', 'iphone-15');

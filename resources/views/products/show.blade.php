@@ -28,9 +28,12 @@
             ->take(6)
         : collect();
 
+    // The same price the page opens on: the cheapest version in stock.
+    $offerPrice = (float) ($product->cheapestMatchingVariant([])?->price ?? $product->base_price);
+
     $metaDescription = $product->description
         ? Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', trim($product->description)), 155)
-        : "{$product->name} chính hãng, giá ".number_format((float) $product->base_price, 0, ',', '.')."đ tại phuonghihi. Bảo hành 12 tháng, giao toàn quốc.";
+        : "{$product->name} chính hãng, giá ".number_format($offerPrice, 0, ',', '.')."đ tại phuonghihi. Bảo hành 12 tháng, giao toàn quốc.";
 
     $canonical = route('products.show', $product->slug);
 
@@ -40,12 +43,12 @@
         'name' => $product->name,
         'description' => $metaDescription,
         'image' => $galleryImages->pluck('url')->map(fn ($u) => url($u))->values()->all(),
-        'brand' => ['@type' => 'Brand', 'name' => 'Apple'],
+        'brand' => ['@type' => 'Brand', 'name' => $product->brand?->name ?? 'Apple'],
         'offers' => [
             '@type' => 'Offer',
             'url' => $canonical,
             'priceCurrency' => 'VND',
-            'price' => (string) $product->base_price,
+            'price' => (string) $offerPrice,
             'availability' => $product->total_stock > 0
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
