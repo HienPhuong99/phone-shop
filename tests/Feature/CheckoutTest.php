@@ -101,6 +101,19 @@ class CheckoutTest extends TestCase
         $response->assertRedirect(route('cart.index'));
     }
 
+    public function test_a_cart_with_a_line_that_cannot_be_bought_goes_back_to_the_cart_before_the_form(): void
+    {
+        $this->actingAs($this->user)->post(route('cart.store'), ['variant_id' => $this->variant->id, 'quantity' => 2]);
+        $this->actingAs($this->user)->get('/thanh-toan')->assertOk();
+
+        $this->variant->update(['stock_quantity' => 1]);
+        $this->actingAs($this->user)->get('/thanh-toan')->assertRedirect(route('cart.index'))->assertSessionHas('error');
+
+        $this->variant->update(['stock_quantity' => 5]);
+        $this->variant->product->update(['status' => 'inactive']);
+        $this->actingAs($this->user)->get('/thanh-toan')->assertRedirect(route('cart.index'))->assertSessionHas('error');
+    }
+
     public function test_cod_checkout_creates_order_and_decrements_stock(): void
     {
         $this->addToCart(2);

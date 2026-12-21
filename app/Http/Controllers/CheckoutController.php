@@ -40,6 +40,12 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
 
+        // The cart page already flags these lines; sending the customer on to
+        // fill in the whole form only for the order to be refused wastes it.
+        if ($cart->items->contains(fn ($item) => $item->variant->product->status !== 'active' || $item->quantity > $item->variant->stock_quantity)) {
+            return redirect()->route('cart.index')->with('error', 'Giỏ hàng có sản phẩm đã ngừng bán hoặc không đủ hàng. Hãy sửa các dòng báo đỏ rồi thanh toán.');
+        }
+
         $user = $request->user();
         $addresses = $user ? $user->addresses()->orderByDesc('is_default')->get() : collect();
 
