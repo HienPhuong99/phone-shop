@@ -115,4 +115,10 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Laravel's mail look with the shop's navy instead of black (resources/views/vendor/mail).
+    'markdown' => [
+        'theme' => 'phuonghihi',
+        'paths' => [resource_path('views/vendor/mail')],
+    ],
+
 ];
