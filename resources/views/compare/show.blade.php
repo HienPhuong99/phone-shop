@@ -18,7 +18,7 @@
         @else
             @php
                 $matchCount = collect($specGroups)->flatMap(fn ($g) => $g['rows'])->filter(fn ($row) => $row['isMatch'])->count();
-                $totalRows = collect($specGroups)->flatMap(fn ($g) => $g['rows'])->count() + 2; // + Giá từ, Dung lượng
+                $totalRows = collect($specGroups)->flatMap(fn ($g) => $g['rows'])->count() + 2; // + Giá từ, Dung lượng đang bán
             @endphp
 
             @if ($matchCount > 0)
@@ -65,7 +65,7 @@
                             @endforeach
                         </tr>
                         <tr>
-                            <td class="px-4 py-3 font-medium text-ink-soft">Dung lượng</td>
+                            <td class="px-4 py-3 font-medium text-ink-soft">Dung lượng đang bán</td>
                             @foreach ($products as $product)
                                 <td class="px-4 py-3 text-ink">{{ $product->storage_options->implode(' / ') ?: '—' }}</td>
                             @endforeach
