@@ -19,7 +19,7 @@
         </form>
     </div>
 
-    <div tabindex="0" role="region" aria-label="Danh sách đánh giá" class="bg-white border border-gray-200 rounded-lg overflow-x-auto">
+    <div tabindex="0" role="region" aria-label="Danh sách đánh giá" class="relative bg-white border border-gray-200 rounded-lg overflow-x-auto">
         <table class="w-full text-sm text-left">
             <thead class="bg-gray-50 text-gray-500">
                 <tr>
