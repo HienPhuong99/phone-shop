@@ -66,6 +66,14 @@ class OrderLookupTest extends TestCase
         $response->assertSee('iPhone Test');
     }
 
+    public function test_the_order_code_is_found_when_copied_with_its_hash_or_typed_in_lowercase(): void
+    {
+        foreach (['#DH999999TEST', 'dh999999test', ' DH 999999 TEST '] as $typed) {
+            $this->post(route('orders.lookup.show'), ['order_code' => $typed, 'phone' => '0911222333'])
+                ->assertOk()->assertSee('iPhone Test');
+        }
+    }
+
     public function test_wrong_phone_does_not_reveal_the_order(): void
     {
         $response = $this->post(route('orders.lookup.show'), [

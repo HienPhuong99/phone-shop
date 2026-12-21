@@ -27,7 +27,10 @@ class OrderLookupController extends Controller
             'phone' => ['required', 'string', 'max:20'],
         ]);
 
-        $order = Order::where('order_code', $data['order_code'])
+        // Copied from the email as "#DH2612…", typed in lowercase or with a space.
+        $code = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $data['order_code']));
+
+        $order = Order::where('order_code', $code)
             // Older orders kept the number as typed ('0912 345 678'): compare
             // both sides without separators, in either 0… or +84… form.
             ->whereHas('address', fn ($q) => $q->where(fn ($q) => $q

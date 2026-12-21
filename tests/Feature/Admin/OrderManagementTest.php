@@ -58,6 +58,20 @@ class OrderManagementTest extends TestCase
         ]);
     }
 
+    public function test_admin_finds_an_order_by_code_phone_or_recipient_name(): void
+    {
+        $address = Address::create(['recipient_name' => 'Trần Thị Mai', 'phone' => '0912345678', 'address_line' => '1 Lê Lợi', 'province' => 'Thành phố Hà Nội']);
+        $this->order->update(['address_id' => $address->id]);
+        Order::create(['order_code' => 'DHOTHER001', 'total_amount' => 1, 'shipping_fee' => 0, 'status' => Order::STATUS_PENDING, 'payment_method' => 'cod']);
+
+        foreach (['#dhtest0001', '0912 345 678', '+84912345678', 'thị mai'] as $term) {
+            $this->actingAs($this->admin)->get(route('admin.orders.index', ['q' => $term]))
+                ->assertOk()->assertSee('DHTEST0001', false)->assertDontSee('DHOTHER001', false);
+        }
+
+        $this->actingAs($this->admin)->get(route('admin.orders.index', ['q' => 'khong-co']))->assertSee('Không có đơn nào khớp.');
+    }
+
     public function test_cancelling_an_order_puts_its_items_back_in_stock_once(): void
     {
         $this->actingAs($this->admin)->patch(route('admin.orders.update', $this->order), ['status' => 'cancelled']);

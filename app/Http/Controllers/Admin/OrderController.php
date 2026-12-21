@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminListFilterRequest;
 use App\Models\Order;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +16,21 @@ class OrderController extends Controller
     public function index(AdminListFilterRequest $request): View
     {
         $orders = Order::query()
-            ->with(['user'])
+            ->with(['user', 'address'])
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            // A customer on the phone reads out the order code, their number or name.
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $term = trim((string) $request->string('q'));
+                $code = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $term));
+                $digits = (string) User::normalizePhone($term);
+
+                $query->where(fn ($q) => $q
+                    ->when($code !== '', fn ($q) => $q->orWhere('order_code', 'like', "%{$code}%"))
+                    ->orWhereHas('address', fn ($a) => $a->whereContains('recipient_name', $term)
+                        ->when(strlen($digits) >= 4, fn ($a) => $a->orWhere(
+                            DB::raw("replace(replace(replace(replace(phone, ' ', ''), '.', ''), '-', ''), '+', '')"), 'like', '%'.ltrim($digits, '0').'%')))
+                    ->orWhereHas('user', fn ($u) => $u->whereContains('name', $term)->whereContains('email', $term, 'or')));
+            })
             ->latest()
             ->paginateToLastPage(20);
 
