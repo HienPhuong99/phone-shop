@@ -7,7 +7,8 @@
                     <p class="text-sm text-gray-500">{{ $order->created_at->format('d/m/Y H:i') }} — {{ $order->user?->name ?? 'Khách vãng lai' }}</p>
                 </div>
 
-                <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="flex items-center gap-2">
+                <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="flex items-center gap-2"
+                      onsubmit="return this.status.value !== 'cancelled' || this.status.value === '{{ $order->status }}' || confirm('Huỷ đơn {{ $order->order_code }}? Hàng sẽ được trả lại kho và đơn đã huỷ không mở lại được.')">
                     @csrf
                     @method('PATCH')
                     <select name="status" aria-label="Trạng thái đơn hàng" class="text-sm rounded-md border-gray-300">
