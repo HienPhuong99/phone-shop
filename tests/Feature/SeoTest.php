@@ -121,6 +121,11 @@ class SeoTest extends TestCase
             ->assertSee('So sánh</h1>', false);
         $this->get(route('posts.index', ['chu-de' => 'la']))->assertSee('<link rel="canonical" href="'.route('posts.index').'">', false);
 
+        // A series with nothing on sale is an empty page: kept out of the index.
+        ProductSeries::create(['name' => 'iPhone 11 Series', 'slug' => 'iphone-11-series']);
+        $this->get(route('products.index', ['series' => 'iphone-11-series']))->assertSee('noindex', false);
+        $this->get($seriesUrl)->assertDontSee('noindex', false);
+
         // An unknown slug is not a page of its own.
         $this->get(route('products.index', ['series' => 'khong-co']))
             ->assertSee('<link rel="canonical" href="'.route('products.index').'">', false);
