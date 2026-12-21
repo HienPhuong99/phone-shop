@@ -95,6 +95,23 @@ class CouponManagementTest extends TestCase
         $response->assertInvalid(['code']);
     }
 
+    public function test_the_edit_form_shows_what_is_saved_so_saving_it_changes_nothing(): void
+    {
+        $coupon = Coupon::create([
+            'code' => 'TET2027', 'type' => 'fixed', 'value' => 500000, 'min_order_amount' => 15000000,
+            'max_uses' => 50, 'expires_at' => '2027-02-05 23:59:59', 'active' => true,
+        ]);
+
+        $this->actingAs($this->admin)->get("/admin/coupons/{$coupon->id}/edit")
+            ->assertOk()
+            ->assertSee('value="TET2027"', false)
+            ->assertSee('value="fixed" selected', false)
+            ->assertSee('value="500000"', false)
+            ->assertSee('value="15000000"', false)
+            ->assertSee('value="50"', false)
+            ->assertSee('value="2027-02-05"', false);
+    }
+
     public function test_admin_can_update_a_coupon(): void
     {
         $coupon = Coupon::create(['code' => 'GIAM10', 'type' => 'percent', 'value' => 10, 'active' => true]);

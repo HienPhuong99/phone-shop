@@ -98,6 +98,22 @@ class AnnouncementManagementTest extends TestCase
         $response->assertInvalid(['ends_at']);
     }
 
+    public function test_the_edit_form_shows_what_is_saved_so_saving_it_changes_nothing(): void
+    {
+        $announcement = Announcement::create([
+            'title' => 'Sale Tết', 'message' => 'Giảm 10%', 'cta_label' => 'Xem ngay', 'cta_url' => '/san-pham',
+            'starts_at' => '2027-01-20 08:30', 'ends_at' => '2027-02-05 21:00', 'active' => false,
+        ]);
+
+        $this->actingAs($this->admin)->get("/admin/announcements/{$announcement->id}/edit")
+            ->assertOk()
+            ->assertSee('value="Sale Tết"', false)
+            ->assertSee('Giảm 10%')
+            ->assertSee('value="2027-01-20T08:30"', false)
+            ->assertSee('value="2027-02-05T21:00"', false)
+            ->assertDontSee('name="active" value="1" checked', false);
+    }
+
     public function test_admin_can_update_an_announcement(): void
     {
         $announcement = Announcement::create(['title' => 'Cũ', 'message' => 'M', 'active' => true]);
