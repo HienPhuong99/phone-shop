@@ -132,7 +132,7 @@ class ProductController extends Controller
             'brand_id' => ['required', 'integer', 'exists:brands,id'],
             'series_id' => ['required', 'integer', 'exists:product_series,id'],
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:20000'], // a MySQL TEXT column holds 64 KB; Vietnamese takes up to 3 bytes a letter
             'specifications' => ['nullable', 'string'],
             // decimal(12,2): MySQL refuses anything bigger with a 500.
             'base_price' => ['required', 'numeric', 'min:1000', 'max:9999999999'],

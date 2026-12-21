@@ -434,6 +434,12 @@ class ProductManagementTest extends TestCase
             'color' => 'Đen', 'storage' => '128GB', 'price' => 329900000000, 'sku' => 'SKU-BIG', 'stock_quantity' => 99999999999,
         ])->assertSessionHasErrors(['price', 'stock_quantity']);
 
+        // MySQL's TEXT column ends at 64 KB: an over-long description is refused, not a 500.
+        $this->actingAs($this->admin)->post('/admin/products', [
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Dài', 'base_price' => 20000000, 'status' => 'active', 'description' => str_repeat('ệ', 20001),
+        ])->assertSessionHasErrors('description');
+
         $this->actingAs($this->admin)->post('/admin/products', [
             'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
             'name' => str_repeat('iPhone ', 36), 'base_price' => 20000000, 'status' => 'active',
