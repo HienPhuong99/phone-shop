@@ -82,6 +82,10 @@ class DashboardController extends Controller
         }
 
         return array_values(array_filter([
+            config('app.debug')
+                ? 'APP_DEBUG đang bật: khi có lỗi, khách sẽ thấy chi tiết code và cấu hình máy chủ. Đặt APP_DEBUG=false ngay.' : null,
+            ! config('session.secure')
+                ? 'Cookie đăng nhập chưa đặt chỉ gửi qua HTTPS. Đặt SESSION_SECURE_COOKIE=true.' : null,
             config('shop.phone') === '0900 300 300'
                 ? 'Số điện thoại, địa chỉ cửa hàng vẫn là số mẫu (khách thấy ở trang Liên hệ, email, Google). Đặt SHOP_PHONE, SHOP_STREET... trên Railway.' : null,
             in_array(config('mail.default'), ['log', 'array'], true)

@@ -158,16 +158,18 @@ class DashboardTest extends TestCase
     public function test_the_live_site_lists_settings_still_at_their_sample_value(): void
     {
         $this->app['env'] = 'production';
-        config(['mail.default' => 'log', 'vnpay.tmn_code' => '', 'app.url' => 'http://localhost']);
+        config(['mail.default' => 'log', 'vnpay.tmn_code' => '', 'app.url' => 'http://localhost', 'app.debug' => true, 'session.secure' => null]);
 
         $this->actingAs($this->admin)->get(route('admin.dashboard'))
             ->assertSee('Cài đặt còn để mặc định')
             ->assertSee('SHOP_PHONE')
             ->assertSee('MAIL_MAILER=log')
             ->assertSee('VNPAY_TMN_CODE')
-            ->assertSee('APP_URL vẫn là localhost');
+            ->assertSee('APP_URL vẫn là localhost')
+            ->assertSee('APP_DEBUG=false')
+            ->assertSee('SESSION_SECURE_COOKIE=true');
 
-        config(['shop.phone' => '028 1234 5678', 'mail.default' => 'smtp', 'vnpay.tmn_code' => 'REAL', 'app.url' => 'https://shop.vn']);
+        config(['shop.phone' => '028 1234 5678', 'mail.default' => 'smtp', 'vnpay.tmn_code' => 'REAL', 'app.url' => 'https://shop.vn', 'app.debug' => false, 'session.secure' => true]);
 
         $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertDontSee('Cài đặt còn để mặc định');
     }
