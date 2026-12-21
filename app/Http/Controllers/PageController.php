@@ -19,7 +19,7 @@ class PageController extends Controller
 
     public function tradeIn(): View
     {
-        $products = Product::active()->orderBy('name')->get(['id', 'name', 'base_price', 'series_id']);
+        $products = Product::active()->with('variants')->orderBy('name')->get(['id', 'name', 'base_price', 'series_id']);
 
         return view('pages.trade-in', compact('products'));
     }

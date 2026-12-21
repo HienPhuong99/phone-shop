@@ -61,7 +61,7 @@
                         <tr>
                             <td class="px-4 py-3 font-medium text-ink-soft">Giá từ</td>
                             @foreach ($products as $product)
-                                <td class="px-4 py-3 font-bold text-brand">{{ number_format($product->base_price, 0, ',', '.') }}đ</td>
+                                <td class="px-4 py-3 font-bold text-brand">{{ number_format($product->offer_price, 0, ',', '.') }}đ</td>
                             @endforeach
                         </tr>
                         <tr>

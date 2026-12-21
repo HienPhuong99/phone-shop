@@ -1,5 +1,5 @@
 @php
-    $productOptions = $products->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'price' => (float) $p->base_price]);
+    $productOptions = $products->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'price' => $p->offer_price]);
 @endphp
 
 <x-shop-layout title="Thu cũ đổi mới - phuonghihi"

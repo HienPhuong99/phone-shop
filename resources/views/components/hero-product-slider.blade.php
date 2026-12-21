@@ -29,7 +29,7 @@
                 <p class="mt-2 text-sm text-ink-soft italic line-clamp-2 max-w-sm">&ldquo;{{ $product->featured_tagline }}&rdquo;</p>
             @endif
 
-            <p class="mt-3 text-2xl font-extrabold text-brand">{{ number_format($product->base_price, 0, ',', '.') }}đ</p>
+            <p class="mt-3 text-2xl font-extrabold text-brand">{{ number_format($product->offer_price, 0, ',', '.') }}đ</p>
         </a>
     @endforeach
 

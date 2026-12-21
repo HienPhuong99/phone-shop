@@ -29,7 +29,7 @@
         : collect();
 
     // The same price the page opens on: the cheapest version in stock.
-    $offerPrice = (float) ($product->cheapestMatchingVariant([])?->price ?? $product->base_price);
+    $offerPrice = $product->offer_price;
 
     $metaDescription = $product->description
         ? Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', trim($product->description)), 155)
@@ -697,8 +697,8 @@
                         <tbody class="divide-y divide-line">
                             <tr>
                                 <td class="px-4 py-3 font-medium text-ink-soft">Giá từ</td>
-                                <td class="px-4 py-3 font-bold text-brand bg-brand/5">{{ number_format($product->base_price, 0, ',', '.') }}đ</td>
-                                <td class="px-4 py-3 text-ink">{{ number_format($comparisonProduct->base_price, 0, ',', '.') }}đ</td>
+                                <td class="px-4 py-3 font-bold text-brand bg-brand/5">{{ number_format($product->offer_price, 0, ',', '.') }}đ</td>
+                                <td class="px-4 py-3 text-ink">{{ number_format($comparisonProduct->offer_price, 0, ',', '.') }}đ</td>
                             </tr>
                             @foreach ($comparisonSpecLabels as $label)
                                 <tr>

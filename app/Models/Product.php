@@ -321,6 +321,12 @@ class Product extends Model
      * Relies on `variants` being eager-loaded — same convention as
      * getFinalPriceAttribute() above, no extra query.
      */
+    /** The price on offer: the cheapest version still in stock (else the cheapest). */
+    public function getOfferPriceAttribute(): float
+    {
+        return (float) ($this->cheapestMatchingVariant([])?->price ?? $this->base_price);
+    }
+
     public function getTotalStockAttribute(): int
     {
         // On a filtered list the card speaks for the version it shows.
