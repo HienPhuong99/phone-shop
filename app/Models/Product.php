@@ -170,6 +170,12 @@ class Product extends Model
                 ->orWhereHas('parent', fn (Builder $p) => $p->where('slug', $filters['category'])));
         }
 
+        // "Từ 30 triệu đến 10 triệu" typed the wrong way round means the same range.
+        if (! empty($filters['min_price']) && ! empty($filters['max_price'])
+            && (float) $filters['min_price'] > (float) $filters['max_price']) {
+            [$filters['min_price'], $filters['max_price']] = [$filters['max_price'], $filters['min_price']];
+        }
+
         if (! empty($filters['min_price'])) {
             $query->where('base_price', '>=', (float) $filters['min_price']);
         }

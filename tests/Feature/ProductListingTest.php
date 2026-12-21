@@ -273,6 +273,16 @@ class ProductListingTest extends TestCase
         $this->getJson('/tim-kiem/goi-y?q[]=ab')->assertOk()->assertJson(['total' => 0]);
     }
 
+    public function test_a_price_range_typed_the_wrong_way_round_still_finds_phones(): void
+    {
+        $this->makeProduct(['name' => 'iPhone Tam Trung', 'base_price' => 15000000]);
+        $this->makeProduct(['name' => 'iPhone Cao Cap', 'base_price' => 40000000]);
+
+        $this->get('/san-pham?min_price=20000000&max_price=10000000')
+            ->assertSee('iPhone Tam Trung')
+            ->assertDontSee('iPhone Cao Cap');
+    }
+
     public function test_ordinary_typing_in_search_and_price_boxes_is_not_an_error(): void
     {
         $this->get('/tim-kiem?q='.urlencode(str_repeat('iPhone ', 30)))->assertOk();
