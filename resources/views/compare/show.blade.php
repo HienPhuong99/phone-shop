@@ -41,7 +41,7 @@
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="bg-paper/60">
-                            <th class="text-left font-medium text-ink-soft px-4 py-3 w-40">&nbsp;</th>
+                            <th class="text-left font-medium text-ink-soft px-4 py-3 w-40"><span class="sr-only">Thông số</span></th>
                             @foreach ($products as $product)
                                 <th class="text-left px-4 py-3 min-w-[200px]">
                                     <a href="{{ route('products.show', $product->slug) }}" class="block hover:text-brand transition">
