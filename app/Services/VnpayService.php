@@ -10,8 +10,8 @@ class VnpayService
 
     /**
      * Build the full VNPay payment URL for the given order, signed with
-     * HMAC-SHA512 over the sorted, url-encoded query string as required
-     * by the VNPay integration spec.
+     * HMAC-SHA512 over the sorted query string, urlencode()d (a space is
+     * "+") exactly as VNPay's own sample code builds it.
      */
     public function buildPaymentUrl(Order $order, string $ipAddress): string
     {
@@ -64,7 +64,8 @@ class VnpayService
         $hashData = $this->buildQueryString($params);
         $expectedHash = hash_hmac('sha512', $hashData, (string) config('vnpay.hash_secret'));
 
-        return hash_equals($expectedHash, $receivedHash);
+        // Hex in either case; an array (vnp_SecureHash[]=) is refused, not a 500.
+        return is_string($receivedHash) && hash_equals($expectedHash, strtolower($receivedHash));
     }
 
     /**
@@ -77,6 +78,6 @@ class VnpayService
 
     private function buildQueryString(array $params): string
     {
-        return http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+        return http_build_query($params, '', '&', PHP_QUERY_RFC1738);
     }
 }

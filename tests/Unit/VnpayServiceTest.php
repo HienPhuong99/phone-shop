@@ -24,6 +24,32 @@ class VnpayServiceTest extends TestCase
         Config::set('vnpay.locale', 'vn');
     }
 
+    /**
+     * VNPay's own PHP sample signs urlencode()d pairs (a space is "+"): a
+     * URL hashed any other way is refused with "Sai chữ ký", and so is
+     * every callback when the order description has a space.
+     */
+    public function test_signs_the_way_vnpays_sample_code_does(): void
+    {
+        $url = (new VnpayService)->buildPaymentUrl(new Order(['order_code' => 'DH1', 'total_amount' => 1000]), '127.0.0.1');
+        parse_str(parse_url($url, PHP_URL_QUERY), $params);
+        $sent = $params['vnp_SecureHash'];
+        unset($params['vnp_SecureHash']);
+        ksort($params);
+
+        $hashData = '';
+        foreach ($params as $key => $value) {
+            $hashData .= ($hashData === '' ? '' : '&').urlencode($key).'='.urlencode($value);
+        }
+
+        $this->assertStringContainsString('vnp_OrderInfo=Thanh+toan+don+hang+DH1', $url);
+        $this->assertSame(hash_hmac('sha512', $hashData, 'TESTSECRET123'), $sent);
+
+        // And a callback VNPay signed that way, with its hash in upper case, is accepted.
+        $params['vnp_SecureHash'] = strtoupper(hash_hmac('sha512', $hashData, 'TESTSECRET123'));
+        $this->assertTrue((new VnpayService)->isValidSignature($params));
+    }
+
     public function test_signature_round_trips_through_generated_payment_url(): void
     {
         $order = new Order([

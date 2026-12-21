@@ -96,7 +96,7 @@ class VnpayIpnTest extends TestCase
         ], $overrides);
 
         ksort($params);
-        $hashData = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+        $hashData = http_build_query($params, '', '&', PHP_QUERY_RFC1738);
         $params['vnp_SecureHash'] = hash_hmac('sha512', $hashData, 'TESTSECRET123');
 
         return $params;
@@ -118,10 +118,10 @@ class VnpayIpnTest extends TestCase
         // would turn '' into null and trim spaces, breaking the signature.
         $params = $this->signedIpnParams(['vnp_BankTranNo' => '', 'vnp_OrderInfo' => 'Thanh toan don hang ']);
 
-        $this->get('/vnpay/ipn?'.http_build_query($params, '', '&', PHP_QUERY_RFC3986))->assertJson(['RspCode' => '00']);
+        $this->get('/vnpay/ipn?'.http_build_query($params, '', '&', PHP_QUERY_RFC1738))->assertJson(['RspCode' => '00']);
         $this->assertSame(Order::STATUS_PAID, $this->order->fresh()->status);
 
-        $this->get('/vnpay/return?'.http_build_query($params, '', '&', PHP_QUERY_RFC3986))->assertOk()->assertSee($this->order->order_code);
+        $this->get('/vnpay/return?'.http_build_query($params, '', '&', PHP_QUERY_RFC1738))->assertOk()->assertSee($this->order->order_code);
     }
 
     public function test_ipn_rejects_tampered_signature(): void
@@ -202,7 +202,7 @@ class VnpayIpnTest extends TestCase
         $params = $this->signedIpnParams();
         unset($params['vnp_SecureHash']);
         ksort($params);
-        $params['vnp_SecureHash'] = hash_hmac('sha512', http_build_query($params, '', '&', PHP_QUERY_RFC3986), '');
+        $params['vnp_SecureHash'] = hash_hmac('sha512', http_build_query($params, '', '&', PHP_QUERY_RFC1738), '');
 
         $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '97']);
         $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
