@@ -102,7 +102,7 @@
                     @endforeach
                 </div>
                 @if ($colorOptions->count() > 8)
-                    <button type="button" @click="colorsExpanded = !colorsExpanded" class="mt-2 text-xs font-semibold text-brand hover:text-brand-dark transition">
+                    <button type="button" @click="colorsExpanded = !colorsExpanded" class="mt-1 inline-flex items-center min-h-[36px] text-xs font-semibold text-brand hover:text-brand-dark transition">
                         <span x-show="!colorsExpanded">Xem thêm màu</span>
                         <span x-show="colorsExpanded" x-cloak>Thu gọn</span>
                     </button>

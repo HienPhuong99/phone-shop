@@ -34,7 +34,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="number" inputmode="numeric" name="quantity" aria-label="Số lượng {{ $item->variant->product->name }}" value="{{ $item->quantity }}" min="1" max="{{ $item->variant->stock_quantity }}" class="w-16 rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
-                                <button type="submit" class="text-sm font-medium text-brand hover:text-brand-dark">Cập nhật</button>
+                                <button type="submit" class="inline-flex items-center min-h-[36px] px-1 text-sm font-medium text-brand hover:text-brand-dark">Cập nhật</button>
                             </form>
 
                             <p class="sm:w-28 text-right font-semibold text-ink">{{ number_format($item->quantity * $item->variant->price, 0, ',', '.') }}đ</p>
@@ -42,7 +42,7 @@
                             <form method="POST" action="{{ route('cart.destroy', $item) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" aria-label="Xoá {{ $item->variant->product->name }} khỏi giỏ" class="text-sm text-red-600 hover:text-red-700 hover:underline">Xoá</button>
+                                <button type="submit" aria-label="Xoá {{ $item->variant->product->name }} khỏi giỏ" class="inline-flex items-center min-h-[36px] px-1 text-sm text-red-600 hover:text-red-700 hover:underline">Xoá</button>
                             </form>
                         </div>
                     </div>

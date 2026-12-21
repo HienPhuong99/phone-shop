@@ -1,6 +1,6 @@
 @props(['products'])
 
-<div x-data="{ active: 0, count: {{ $products->count() }} }" class="aspect-square bg-white border border-line rounded-2xl shadow-sm relative overflow-hidden">
+<div x-data="{ active: 0, count: {{ $products->count() }} }" class="h-[27rem] sm:h-auto sm:aspect-square bg-white border border-line rounded-2xl shadow-sm relative overflow-hidden">
     @if ($products->count() > 1)
         <span class="absolute top-5 right-6 z-10 text-xs font-semibold text-ink-soft" x-text="(active + 1) + ' / ' + count"></span>
     @endif
@@ -10,9 +10,9 @@
             href="{{ route('products.show', $product->slug) }}"
             x-show="active === {{ $index }}"
             @if ($index > 0) x-cloak @endif
-            class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 group"
+            class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 pb-12 group"
         >
-            <div class="h-56 sm:h-64 w-full flex items-center justify-center">
+            <div class="h-44 sm:h-64 w-full flex items-center justify-center">
                 @if ($product->thumbnail)
                     <img src="{{ $product->thumbnail_thumb ?? $product->thumbnail }}" alt="{{ $product->name }}" class="max-h-full max-w-[70%] object-contain group-hover:scale-105 transition" />
                 @else
@@ -51,13 +51,13 @@
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6" /></svg>
         </button>
 
-        <div class="absolute bottom-5 inset-x-0 flex items-center justify-center gap-1.5">
+        <div class="absolute bottom-[11px] inset-x-0 flex items-center justify-center">
             @foreach ($products as $index => $product)
                 <button
                     type="button"
                     @click.prevent="active = {{ $index }}"
                     :class="active === {{ $index }} ? 'w-5 bg-brand' : 'w-1.5 bg-line'"
-                    class="h-1.5 rounded-full transition-all"
+                    class="box-content h-1.5 p-[9px] bg-clip-content rounded-full transition-all"
                     aria-label="Xem sản phẩm {{ $index + 1 }}"
                 ></button>
             @endforeach
