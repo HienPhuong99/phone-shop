@@ -173,6 +173,14 @@ Tài khoản admin mẫu (từ seeder, chỉ khi `APP_ENV=local`): `admin@phones
 
 Không có credential thật, luồng COD vẫn hoạt động đầy đủ; luồng VNPay sẽ redirect đúng sang sandbox nhưng bị từ chối do thiếu thông tin merchant.
 
+## Triển khai Railway
+
+`nixpacks.toml` đã lo build, migrate, `storage:link`, lịch chạy nền (`schedule:work`) và máy chủ web. Cần làm thêm trên Railway:
+
+1. **Volume cho ảnh:** ổ đĩa của dịch vụ bị xoá mỗi lần deploy, nên ảnh admin tải lên phải nằm trên Volume. Tạo Volume và gắn vào `/app/storage/app/public`; nếu không, mọi ảnh sản phẩm/bài viết sẽ mất sau lần deploy kế tiếp.
+2. **Biến môi trường:** `APP_URL` là địa chỉ thật (link đặt lại mật khẩu và link ảnh dùng nó), `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`; thông tin shop `SHOP_PHONE`, `SHOP_EMAIL`, `SHOP_STREET`, `SHOP_DISTRICT`, `SHOP_CITY`; VNPay `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` (khi chạy thật thì thêm `VNPAY_URL` của cổng thật, mặc định đang là sandbox); gửi thư `MAIL_MAILER` (ví dụ `smtp`) cùng `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` — để `log` thì khách không nhận được thư xác nhận đơn hay đặt lại mật khẩu.
+3. **IPN VNPay:** trỏ về `https://<tên-miền>/vnpay/ipn`.
+
 ## Chạy test
 
 ```bash
