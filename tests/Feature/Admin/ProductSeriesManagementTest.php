@@ -205,4 +205,17 @@ class ProductSeriesManagementTest extends TestCase
         $this->actingAs($this->admin)->put(route('admin.categories.update', $top), ['name' => 'Máy cũ', 'parent_id' => $other->id])
             ->assertSessionHasErrors('parent_id');
     }
+
+    public function test_a_name_that_slugs_like_another_series_is_refused_but_a_series_keeps_its_own(): void
+    {
+        $series = ProductSeries::create(['name' => 'iPhone 16 Series', 'slug' => 'iphone-16-series']);
+
+        $this->actingAs($this->admin)->from('/admin/product-series/create')
+            ->post('/admin/product-series', ['name' => 'IPHONE 16 series'])
+            ->assertSessionHasErrors(['name' => 'Đã có dòng sản phẩm khác trùng tên này.']);
+        $this->assertSame(1, ProductSeries::where('slug', 'iphone-16-series')->count());
+
+        $this->actingAs($this->admin)->put("/admin/product-series/{$series->id}", ['name' => 'iPhone 16 Series'])
+            ->assertSessionHasNoErrors();
+    }
 }

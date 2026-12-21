@@ -43,4 +43,20 @@ class PruneDemoProductsTest extends TestCase
         $this->assertFalse(Cache::has(Category::NAV_CACHE_KEY));
         $this->assertFalse(Cache::has(ProductSeries::NAV_CACHE_KEY));
     }
+
+    public function test_with_nothing_to_prune_or_the_prompt_declined_nothing_is_deleted(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $count = Product::count();
+
+        $this->artisan('products:prune-demo')->expectsOutput('Khong co san pham demo nao can xoa.')->assertSuccessful();
+
+        $demo = Product::factory()->create(['name' => 'iPhone 15 Pro 4821', 'slug' => 'iphone-15-pro-4821']);
+        $this->artisan('products:prune-demo')
+            ->expectsConfirmation('Xac nhan xoa?', 'no')
+            ->expectsOutput('Da huy.')
+            ->assertSuccessful();
+        $this->assertModelExists($demo);
+        $this->assertSame($count + 1, Product::count());
+    }
 }

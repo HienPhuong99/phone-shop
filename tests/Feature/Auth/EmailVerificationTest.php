@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -66,5 +67,16 @@ class EmailVerificationTest extends TestCase
         $this->actingAs($user)->get($url)->assertRedirect(route('dashboard', absolute: false).'?verified=1');
         $this->actingAs($user)->post(route('verification.send'))->assertRedirect(route('dashboard', absolute: false));
         Notification::assertNothingSent();
+    }
+
+    public function test_an_unverified_customer_can_ask_for_the_link_again(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->from(route('verification.notice'))->post(route('verification.send'))
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('status', 'verification-link-sent');
+        Notification::assertSentTo($user, VerifyEmail::class);
     }
 }

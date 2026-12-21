@@ -226,4 +226,9 @@ class PostManagementTest extends TestCase
         $this->get('/')->assertOk();
         $this->get('/tin-tuc')->assertOk();
     }
+
+    public function test_a_draft_is_labelled_as_a_draft_whatever_its_date(): void
+    {
+        $this->assertSame('Bản nháp', Post::factory()->draft()->make(['published_at' => now()->subDay()])->status_label);
+    }
 }
