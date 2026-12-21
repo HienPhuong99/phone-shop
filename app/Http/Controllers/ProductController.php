@@ -75,7 +75,7 @@ class ProductController extends Controller
             ->active()
             ->where('id', '!=', $product->id)
             ->with(['series', 'variants'])
-            ->orderByRaw('ABS(base_price - ?)', [$product->base_price])
+            ->orderByRaw('ABS('.Product::OFFER_PRICE_SQL.' - ?)', [$product->offer_price])
             ->first();
 
         $user = $request->user();

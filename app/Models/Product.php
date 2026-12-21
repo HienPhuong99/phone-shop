@@ -26,7 +26,7 @@ class Product extends Model
     private const LOW_STOCK_THRESHOLD = 5;
 
     /** Cheapest in-stock version's price, else base_price (all sold out). */
-    private const OFFER_PRICE_SQL = 'COALESCE((SELECT MIN(price) FROM product_variants WHERE product_variants.product_id = products.id AND stock_quantity > 0), base_price)';
+    public const OFFER_PRICE_SQL = 'COALESCE((SELECT MIN(price) FROM product_variants WHERE product_variants.product_id = products.id AND stock_quantity > 0), base_price)';
 
     /**
      * Mirrors the products table's own default(false) for is_featured

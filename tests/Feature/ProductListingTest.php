@@ -356,6 +356,20 @@ class ProductListingTest extends TestCase
         $this->get('/san-pham?storage=256GB')->assertSee('26.000.000đ')->assertDontSee('Giảm 14%')->assertDontSee('28.000.000đ');
     }
 
+    public function test_quick_compare_picks_the_phone_closest_to_the_price_on_offer(): void
+    {
+        $product = $this->makeProduct(['name' => 'iPhone Gốc']);
+        $this->makeVariant($product, ['price' => 18000000, 'stock_quantity' => 0]);
+        $this->makeVariant($product, ['price' => 20000000]);
+        $this->makeVariant($this->makeProduct(['name' => 'iPhone Mười Tám']), ['price' => 18000000]);
+        $closest = $this->makeProduct(['name' => 'iPhone Hai Mốt']);
+        $this->makeVariant($closest, ['price' => 21000000]);
+
+        // On offer at 20tr (the 18tr is sold out): 21tr is nearer than 18tr.
+        $this->get(route('products.show', $product->slug))
+            ->assertViewHas('comparisonProduct', fn ($p) => $p->is($closest));
+    }
+
     public function test_a_price_range_typed_the_wrong_way_round_still_finds_phones(): void
     {
         $this->makeVariant($this->makeProduct(['name' => 'iPhone Tam Trung', 'base_price' => 15000000]));
