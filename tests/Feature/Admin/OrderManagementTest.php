@@ -16,7 +16,10 @@ use App\Models\ProductVariant;
 use App\Models\User;
 use App\Notifications\OrderStatusChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class OrderManagementTest extends TestCase
@@ -92,6 +95,26 @@ class OrderManagementTest extends TestCase
         Notification::assertSentToTimes($customer, OrderStatusChanged::class, 3);
         Notification::assertSentTo($customer, fn (OrderStatusChanged $n) => $n->order->is($other)
             && str_contains($n->toMail($customer)->subject, 'đã bị huỷ') && ! str_contains(implode(' ', $n->toMail($customer)->introLines), 'hoàn tiền'));
+    }
+
+    public function test_each_status_email_says_what_happened_and_a_mail_failure_does_not_stop_the_update(): void
+    {
+        $customer = User::factory()->create();
+        $this->order->update(['user_id' => $customer->id, 'payment_method' => 'vnpay']);
+        $this->order->payment()->create(['amount' => 30000000, 'status' => Payment::STATUS_SUCCESS, 'gateway' => 'vnpay']);
+        $mail = fn (string $status) => (new OrderStatusChanged($this->order->fresh()->forceFill(['status' => $status])))->toMail($customer);
+
+        $this->assertStringContainsString('đang được giao', $mail('shipping')->subject);
+        $this->assertStringContainsString('đã giao xong', $mail('completed')->subject);
+        $this->assertStringContainsString('hoàn tiền', implode(' ', $mail('cancelled')->introLines));
+
+        // The mail server is down: the order still moves on.
+        Exceptions::fake();
+        Config::set('mail.default', 'smtp');
+        Config::set('mail.mailers.smtp', ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 1]);
+        $this->actingAs($this->admin)->patch(route('admin.orders.update', $this->order), ['status' => 'shipping'])->assertSessionHasNoErrors();
+        $this->assertSame(Order::STATUS_SHIPPING, $this->order->fresh()->status);
+        Exceptions::assertReported(TransportException::class);
     }
 
     public function test_cancelling_an_order_puts_its_items_back_in_stock_once(): void
