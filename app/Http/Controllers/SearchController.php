@@ -55,7 +55,8 @@ class SearchController extends Controller
     {
         // q[]=… in a hand-made URL is an array, which string() can't take.
         $q = $request->query('q');
-        $term = is_string($q) ? trim($q) : '';
+        // Capped as on the results page: each word is one more LIKE scan.
+        $term = is_string($q) ? trim(mb_substr($q, 0, 100)) : '';
 
         if (mb_strlen($term) < self::MIN_QUERY_LENGTH) {
             return response()->json(['products' => [], 'total' => 0]);
