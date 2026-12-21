@@ -12,15 +12,15 @@
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Địa chỉ</h2>
                 @php($shopAddress = collect(config('shop.address'))->only(['street', 'district', 'city'])->filter()->implode(', '))
-                <a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($shopAddress) }}" target="_blank" rel="noopener" class="text-sm font-semibold text-brand hover:underline">{{ $shopAddress }}</a>
+                <a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($shopAddress) }}" target="_blank" rel="noopener" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand hover:underline">{{ $shopAddress }}</a>
             </div>
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Hotline</h2>
-                <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('shop.phone')) }}" class="text-sm font-semibold text-brand hover:underline">{{ config('shop.phone') }}</a>
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('shop.phone')) }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand hover:underline">{{ config('shop.phone') }}</a>
             </div>
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Email</h2>
-                <a href="mailto:{{ config('shop.email') }}" class="text-sm font-semibold text-brand hover:underline break-all">{{ config('shop.email') }}</a>
+                <a href="mailto:{{ config('shop.email') }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand hover:underline break-all">{{ config('shop.email') }}</a>
             </div>
             <div>
                 <h2 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-1">Giờ làm việc</h2>

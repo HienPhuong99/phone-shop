@@ -16,7 +16,7 @@
                 @foreach ($cart->items as $item)
                     <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-4">
                         <div class="flex-1 min-w-0">
-                            <a href="{{ route('products.show', $item->variant->product->slug) }}" class="font-semibold text-ink hover:text-brand transition">
+                            <a href="{{ route('products.show', $item->variant->product->slug) }}" class="inline-block py-0.5 font-semibold text-ink hover:text-brand transition">
                                 {{ $item->variant->product->name }}
                             </a>
                             <p class="text-sm text-ink-soft">{{ $item->variant->label }}</p>

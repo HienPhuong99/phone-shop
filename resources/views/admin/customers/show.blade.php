@@ -1,5 +1,5 @@
 <x-admin-layout :title="$customer->name.' - Khách hàng - Admin'">
-    <a href="{{ route('admin.customers.index') }}" class="text-sm text-brand hover:underline">&larr; Danh sách khách hàng</a>
+    <a href="{{ route('admin.customers.index') }}" class="inline-flex items-center min-h-[44px] text-sm text-brand hover:underline">&larr; Danh sách khách hàng</a>
 
     <div class="bg-white border border-gray-200 rounded-lg p-4 mt-4 mb-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-3">{{ $customer->name }}</h2>
@@ -42,7 +42,7 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse ($orders as $order)
                     <tr>
-                        <td class="px-4 py-3"><a href="{{ route('admin.orders.show', $order) }}" class="text-brand hover:underline">#{{ $order->order_code }}</a></td>
+                        <td class="px-4 py-3"><a href="{{ route('admin.orders.show', $order) }}" class="inline-flex items-center min-h-[44px] text-brand hover:underline">#{{ $order->order_code }}</a></td>
                         <td class="px-4 py-3">{{ number_format($order->total_amount, 0, ',', '.') }}đ</td>
                         <td class="px-4 py-3"><x-order-status :order="$order" /></td>
                         <td class="px-4 py-3">{{ $order->created_at->format('d/m/Y H:i') }}</td>

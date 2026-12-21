@@ -60,7 +60,7 @@
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 class="text-sm font-semibold text-gray-900">Đơn hàng gần đây</h2>
-                    <a href="{{ route('admin.orders.index') }}" class="text-xs text-brand hover:underline">Xem tất cả</a>
+                    <a href="{{ route('admin.orders.index') }}" class="inline-flex items-center min-h-[44px] text-xs text-brand hover:underline">Xem tất cả</a>
                 </div>
 
                 <div class="divide-y divide-gray-100">

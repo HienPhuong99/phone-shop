@@ -109,7 +109,7 @@
         </div>
 
         <details class="bg-white border border-gray-200 rounded-lg p-5" @if ($errors->hasAny(['slug', 'meta_title', 'meta_description'])) open @endif>
-            <summary class="text-sm font-medium text-gray-700 cursor-pointer">8. Tuỳ chọn nâng cao (để trống cũng được)</summary>
+            <summary class="py-3 text-sm font-medium text-gray-700 cursor-pointer">8. Tuỳ chọn nâng cao (để trống cũng được)</summary>
 
             <div class="mt-4 space-y-4">
                 <div>

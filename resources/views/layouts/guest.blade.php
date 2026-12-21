@@ -25,7 +25,7 @@
                 {{ $slot }}
             </div>
 
-            <a href="{{ route('home') }}" class="mt-6 text-sm text-ink-soft hover:text-brand">&larr; Tiếp tục mua sắm</a>
+            <a href="{{ route('home') }}" class="inline-flex items-center min-h-[44px] mt-4 text-sm text-ink-soft hover:text-brand">&larr; Tiếp tục mua sắm</a>
         </main>
     </body>
 </html>

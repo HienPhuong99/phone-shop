@@ -69,7 +69,7 @@
                 <li>Không cần chứng minh thu nhập, xét duyệt trong ngày.</li>
                 <li>Số tiền trả hàng tháng trên đây chỉ mang tính tham khảo — số liệu chính xác tuỳ vào đơn vị duyệt hồ sơ.</li>
             </ul>
-            <a href="{{ route('pages.contact') }}" class="inline-block mt-4 text-sm font-semibold text-brand hover:text-brand-dark transition">Liên hệ tư vấn trực tiếp &rarr;</a>
+            <a href="{{ route('pages.contact') }}" class="inline-flex items-center min-h-[44px] mt-2 text-sm font-semibold text-brand hover:text-brand-dark transition">Liên hệ tư vấn trực tiếp &rarr;</a>
         </div>
     </div>
 </x-shop-layout>

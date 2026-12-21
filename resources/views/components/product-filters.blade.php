@@ -121,7 +121,7 @@
         <div class="border-t border-line pt-4 space-y-2">
             <button type="submit" class="w-full text-sm font-semibold bg-brand text-white rounded-xl py-2.5 hover:bg-brand-dark shadow-sm transition">Áp dụng</button>
             @if (count(request()->except(['sort', 'page', 'q'])) > 0)
-                <a href="{{ $action }}{{ request()->has('q') ? '?q='.urlencode(request('q')) : '' }}" class="block text-center text-xs font-semibold text-ink-soft hover:text-brand transition">Xoá tất cả bộ lọc</a>
+                <a href="{{ $action }}{{ request()->has('q') ? '?q='.urlencode(request('q')) : '' }}" class="block py-3 text-center text-xs font-semibold text-ink-soft hover:text-brand transition">Xoá tất cả bộ lọc</a>
             @endif
         </div>
     </form>

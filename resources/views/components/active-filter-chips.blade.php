@@ -77,6 +77,6 @@
             </a>
         @endforeach
 
-        <a href="{{ $action }}{{ request()->has('q') ? '?q='.urlencode(request('q')) : '' }}" class="text-xs font-semibold text-ink-soft hover:text-brand transition ml-1">Xoá tất cả</a>
+        <a href="{{ $action }}{{ request()->has('q') ? '?q='.urlencode(request('q')) : '' }}" class="inline-flex items-center min-h-[44px] px-1 text-xs font-semibold text-ink-soft hover:text-brand transition ml-1">Xoá tất cả</a>
     </div>
 @endif
