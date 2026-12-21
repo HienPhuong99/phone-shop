@@ -70,6 +70,15 @@ class ProductShowTest extends TestCase
         $this->get(route('products.show', $product))->assertSee("selectedId: {$inStock->id},", false);
     }
 
+    public function test_a_name_with_a_script_tag_cannot_break_out_of_the_structured_data(): void
+    {
+        $product = $this->makeProduct(['name' => 'iPhone </script><script>alert(1)</script>', 'slug' => 'iphone-xss']);
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertDontSee('</script><script>alert(1)', false);
+    }
+
     public function test_breadcrumb_includes_a_link_to_the_products_series(): void
     {
         $product = $this->makeProduct(['name' => 'iPhone Breadcrumb', 'slug' => 'iphone-breadcrumb']);
