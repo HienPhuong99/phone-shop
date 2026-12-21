@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -139,6 +140,13 @@ class PostController extends Controller
         // would count as scheduled-with-no-date and never surface.
         if ($data['status'] === 'published' && blank($data['published_at'])) {
             $data['published_at'] = $post?->published_at ?? now();
+        }
+
+        // The picker shows minutes only: the same minute sent back is the
+        // saved time, not a new one with its seconds cut off.
+        if ($post?->published_at && filled($data['published_at'])
+            && Carbon::parse($data['published_at'])->format('Y-m-d H:i') === $post->published_at->format('Y-m-d H:i')) {
+            $data['published_at'] = $post->published_at;
         }
 
         return $data;
