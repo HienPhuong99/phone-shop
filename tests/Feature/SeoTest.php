@@ -95,9 +95,32 @@ class SeoTest extends TestCase
 
     public function test_filtered_listing_points_its_canonical_back_at_the_plain_listing(): void
     {
-        $response = $this->get(route('products.index', ['series' => 'iphone-15-series', 'sort' => 'price_asc']));
+        $response = $this->get(route('products.index', ['series' => 'iphone-15-series', 'storage' => '256GB', 'sort' => 'price_asc']));
 
         $response->assertSee('<link rel="canonical" href="'.route('products.index').'">', false);
+    }
+
+    public function test_a_series_or_category_alone_is_its_own_page_with_its_name_and_address(): void
+    {
+        $this->product('iPhone 15 Pro', 'iphone-15-pro');
+        $seriesUrl = route('products.index', ['series' => 'iphone-15-series']);
+
+        $this->get(route('products.index', ['series' => 'iphone-15-series', 'sort' => 'price_asc']))
+            ->assertSee('<link rel="canonical" href="'.$seriesUrl.'">', false)
+            ->assertSee('<title>Giá iPhone 15 Series mới nhất - phuonghihi</title>', false)
+            ->assertSee('<h1 class="font-bold text-3xl text-ink mb-6">iPhone 15 Series</h1>', false);
+
+        $this->get(route('products.index', ['category' => 'dien-thoai']))
+            ->assertSee('<link rel="canonical" href="'.route('products.index', ['category' => 'dien-thoai']).'">', false)
+            ->assertSee('Điện thoại</h1>', false);
+
+        // An unknown slug is not a page of its own.
+        $this->get(route('products.index', ['series' => 'khong-co']))
+            ->assertSee('<link rel="canonical" href="'.route('products.index').'">', false);
+
+        $this->get(route('sitemap'))
+            ->assertSee(e($seriesUrl), false)
+            ->assertSee(e(route('products.index', ['category' => 'dien-thoai'])), false);
     }
 
     public function test_second_listing_page_keeps_its_own_canonical(): void

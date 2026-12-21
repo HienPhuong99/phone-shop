@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\ProductSeries;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -39,6 +41,15 @@ class SitemapController extends Controller
 
         foreach (self::STATIC_ROUTES as $name => $changeFrequency) {
             $urls[] = ['loc' => route($name), 'changefreq' => $changeFrequency];
+        }
+
+        // Each series and category page, as the menu links them.
+        foreach (ProductSeries::navList() as $series) {
+            $urls[] = ['loc' => route('products.index', ['series' => $series->slug]), 'changefreq' => 'daily'];
+        }
+
+        foreach (Category::navList() as $category) {
+            $urls[] = ['loc' => route('products.index', ['category' => $category->slug]), 'changefreq' => 'daily'];
         }
 
         foreach (Product::active()->latest('updated_at')->get(['slug', 'updated_at']) as $product) {

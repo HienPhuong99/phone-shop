@@ -29,7 +29,18 @@ class ProductController extends Controller
         $storageOptions = Product::availableStorages();
         $colorOptions = Product::availableColors();
 
-        return view('products.index', compact('products', 'allSeries', 'categories', 'storageOptions', 'colorOptions'));
+        // /san-pham?series=iphone-15-series alone (from the menu, a breadcrumb)
+        // is that series' own page: its name as heading, and its own address
+        // for search engines. Any other filter mix stays a view of /san-pham.
+        $filters = array_keys(array_diff_key($request->query(), array_flip(['page', 'sort'])));
+        $landing = match (true) {
+            $filters === ['series'] && is_string($request->query('series')) => ProductSeries::firstWhere('slug', $request->query('series')),
+            $filters === ['category'] && is_string($request->query('category')) => Category::firstWhere('slug', $request->query('category')),
+            default => null,
+        };
+        $landingUrl = $landing ? route('products.index', [$filters[0] => $landing->slug]) : null;
+
+        return view('products.index', compact('products', 'allSeries', 'categories', 'storageOptions', 'colorOptions', 'landing', 'landingUrl'));
     }
 
     public function show(Request $request, Product $product): View
