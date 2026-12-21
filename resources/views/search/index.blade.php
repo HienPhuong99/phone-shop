@@ -70,7 +70,7 @@
                         <form method="GET" action="{{ route('search') }}">
                             @foreach (request()->except('sort', 'page') as $key => $value)
                                 @if (is_array($value))
-                                    @foreach ($value as $item)
+                                    @foreach (array_filter($value, 'is_scalar') as $item)
                                         <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
                                     @endforeach
                                 @else

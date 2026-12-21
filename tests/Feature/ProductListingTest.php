@@ -335,4 +335,10 @@ class ProductListingTest extends TestCase
             ->assertSee('<html lang="vi">', false)
             ->assertSee('Cửa hàng đang bảo trì');
     }
+
+    public function test_an_unknown_nested_query_parameter_does_not_break_the_sort_form(): void
+    {
+        $this->get('/san-pham?tag[x][y]=1')->assertOk();
+        $this->get('/tim-kiem?q=iphone&tag[x][y]=1')->assertOk();
+    }
 }
