@@ -132,6 +132,22 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->fresh());
     }
 
+    public function test_the_only_admin_cannot_delete_their_account_but_one_of_two_can(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $this->actingAs($admin)->from('/profile')->delete('/profile', ['password' => 'password'])
+            ->assertSessionHasErrorsIn('userDeletion', 'password')
+            ->assertRedirect('/profile');
+        $this->assertNotNull($admin->fresh());
+
+        User::factory()->create()->forceFill(['is_admin' => true])->save();
+
+        $this->actingAs($admin)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
+        $this->assertNull($admin->fresh());
+    }
+
     public function test_a_phone_saved_before_the_format_check_does_not_block_saving_the_profile(): void
     {
         $user = User::factory()->create(['phone' => '091-234']);

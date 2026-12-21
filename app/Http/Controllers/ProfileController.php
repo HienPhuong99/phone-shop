@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Address;
 use App\Models\Order;
+use App\Models\User;
 use App\Notifications\EmailChanged;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -63,6 +65,13 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // The last admin deleting themself would lock everyone out of the shop's back office.
+        if ($user->is_admin && User::where('is_admin', true)->count() === 1) {
+            throw ValidationException::withMessages([
+                'password' => 'Đây là tài khoản quản trị duy nhất nên không thể xoá.',
+            ])->errorBag('userDeletion');
+        }
 
         Auth::logout();
 
