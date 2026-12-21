@@ -62,7 +62,7 @@
                     @endphp
                     <a
                         href="{{ $action }}?{{ http_build_query(array_merge(request()->except(['min_price', 'max_price', 'page']), array_filter(['min_price' => $range['min'], 'max_price' => $range['max']]))) }}"
-                        class="px-2.5 py-1 rounded-full border text-xs font-medium transition {{ $isActive ? 'border-brand bg-brand/5 text-brand' : 'border-line text-ink-soft hover:border-brand hover:text-brand' }}"
+                        class="inline-flex items-center min-h-[36px] px-3 rounded-full border text-sm transition {{ $isActive ? 'border-brand bg-brand/5 text-brand' : 'border-line text-ink hover:border-brand hover:text-brand' }}"
                     >{{ $range['label'] }}</a>
                 @endforeach
             </div>
