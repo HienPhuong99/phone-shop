@@ -181,4 +181,13 @@ class ProfileTest extends TestCase
         $this->assertSame('0912345678', User::normalizePhone('+84 912 345 678'));
         $this->assertSame('0912345678', User::normalizePhone('0912.345.678'));
     }
+
+    public function test_an_email_sent_as_a_list_is_refused_not_a_server_error(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->from('/profile')->patch('/profile', ['name' => 'Test', 'email' => ['a@b.com']])
+            ->assertSessionHasErrors('email');
+        $this->assertNotEquals('a@b.com', $user->fresh()->email);
+    }
 }
