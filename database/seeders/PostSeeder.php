@@ -907,11 +907,11 @@ BODY,
                 'status' => 'published',
                 'published_at' => now()->addDays(56),
                 'focus_keyword' => 'thanh toán mua iphone',
-                'excerpt' => 'Phí giao hàng đồng giá, thời gian giao theo khu vực, ba cách thanh toán và điều kiện của từng cách, cùng cách tra cứu đơn hàng và nhận hoàn tiền nếu cần.',
+                'excerpt' => 'Phí giao hàng theo khu vực, thời gian giao theo khu vực, ba cách thanh toán và điều kiện của từng cách, cùng cách tra cứu đơn hàng và nhận hoàn tiền nếu cần.',
                 'body' => <<<'BODY'
-Mua iPhone tại phuonghihi, bạn có ba cách trả tiền: thanh toán khi nhận hàng, thanh toán online qua VNPay, hoặc trả góp cho đơn từ 3 triệu đồng. Phí giao hàng đồng giá 30.000đ toàn quốc, hiện rõ trước khi đặt. Nội thành nhận máy trong 2 đến 4 giờ làm việc, tỉnh thành khác trong 1 đến 3 ngày.
+Mua iPhone tại phuonghihi, bạn có ba cách trả tiền: thanh toán khi nhận hàng, thanh toán online qua VNPay, hoặc trả góp cho đơn từ 3 triệu đồng. Phí giao hàng từ 20.000đ đến 35.000đ tuỳ khu vực, hiện rõ trước khi đặt. Nội thành nhận máy trong 2 đến 4 giờ làm việc, tỉnh thành khác trong 1 đến 3 ngày.
 ## Phí giao hàng bao nhiêu?
-Đồng giá 30.000đ cho mọi địa chỉ trên toàn quốc. Phí này hiện ở bước thanh toán trước khi bạn bấm đặt hàng, và không phát sinh thêm bất kỳ khoản nào khi nhận máy.
+Hà Nội và TP. Hồ Chí Minh 20.000đ; Đà Nẵng, Hải Phòng, Cần Thơ, Huế 25.000đ; các tỉnh thành khác 35.000đ. Phí này hiện ở bước thanh toán trước khi bạn bấm đặt hàng, và không phát sinh thêm bất kỳ khoản nào khi nhận máy.
 ## Bao lâu thì nhận được máy?
 - **Nội thành**: 2 đến 4 giờ làm việc kể từ khi cửa hàng xác nhận đơn.
 - **Tỉnh thành khác**: 1 đến 3 ngày làm việc qua đối tác vận chuyển.
@@ -935,7 +935,7 @@ Máy còn nguyên seal, đủ hộp, phụ kiện và hoá đơn được đổi
 Chọn máy, màu và dung lượng tại [trang sản phẩm](/san-pham), thêm vào giỏ và chọn cách thanh toán phù hợp ở bước cuối. Nếu còn phân vân, bạn có thể gọi hotline hoặc ghé cửa hàng để được tư vấn trực tiếp trước khi đặt.
 BODY,
                 'faqs' => [
-                    ['question' => 'Phí giao iPhone tại phuonghihi là bao nhiêu?', 'answer' => 'Đồng giá 30.000đ toàn quốc. Phí hiện rõ ở bước thanh toán trước khi đặt hàng và không phát sinh thêm khi nhận máy.'],
+                    ['question' => 'Phí giao iPhone tại phuonghihi là bao nhiêu?', 'answer' => 'Từ 20.000đ đến 35.000đ tuỳ khu vực: Hà Nội và TP. Hồ Chí Minh 20.000đ, Đà Nẵng, Hải Phòng, Cần Thơ, Huế 25.000đ, nơi khác 35.000đ. Phí hiện rõ ở bước thanh toán trước khi đặt hàng và không phát sinh thêm khi nhận máy.'],
                     ['question' => 'Mua iPhone COD có được kiểm tra máy trước khi trả tiền không?', 'answer' => 'Có. Với đơn thanh toán khi nhận hàng, bạn được mở hộp kiểm tra ngoại hình và phụ kiện đi kèm trước khi trả tiền cho nhân viên giao hàng.'],
                     ['question' => 'Thanh toán VNPay rồi huỷ đơn thì hoàn tiền thế nào?', 'answer' => 'Nếu đơn bị huỷ trước khi giao, tiền được hoàn 100% về đúng phương thức đã thanh toán trong 3 đến 7 ngày làm việc.'],
                 ],

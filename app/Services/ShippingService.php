@@ -21,7 +21,7 @@ class ShippingService
         'Thành phố Cần Thơ', 'Thành phố Huế', 'Thành phố Hồ Chí Minh',
     ];
 
-    private const TIER_1_FEE = 20000;
+    public const TIER_1_FEE = 20000;
 
     /**
      * The two largest metro areas — fastest and cheapest to ship to.
@@ -33,14 +33,14 @@ class ShippingService
     /**
      * Other centrally-controlled cities — still well-served, slightly more.
      */
-    private const TIER_2_FEE = 25000;
+    public const TIER_2_FEE = 25000;
 
     private const TIER_2_PROVINCES = ['Thành phố Đà Nẵng', 'Thành phố Hải Phòng', 'Thành phố Cần Thơ', 'Thành phố Huế'];
 
     /**
      * Everywhere else.
      */
-    private const TIER_3_FEE = 35000;
+    public const TIER_3_FEE = 35000;
 
     /**
      * Shipping fee in VND for an address in $province. Falls back to the
