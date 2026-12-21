@@ -29,6 +29,14 @@ class AccountPagesTest extends TestCase
             ->assertDontSee("You're logged in!");
     }
 
+    public function test_a_customer_cannot_open_someone_elses_order(): void
+    {
+        $owner = User::factory()->create();
+        $order = Order::create(['user_id' => $owner->id, 'order_code' => 'DHKHAC0001', 'total_amount' => 1000000, 'shipping_fee' => 0, 'status' => Order::STATUS_PENDING, 'payment_method' => 'cod']);
+
+        $this->actingAs(User::factory()->create())->get(route('orders.show', $order))->assertForbidden();
+    }
+
     public function test_order_page_thanks_the_customer_only_right_after_checkout(): void
     {
         $customer = User::factory()->create();
