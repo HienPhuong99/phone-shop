@@ -114,7 +114,7 @@
                             @break
 
                         @case ('list')
-                            <ul class="space-y-2 pl-5 list-disc text-sm text-ink-soft leading-relaxed marker:text-brand">
+                            <ul class="space-y-2 pl-5 list-disc text-base text-ink leading-relaxed marker:text-brand">
                                 @foreach ($block['items'] as $item)
                                     <li>{!! App\Models\Post::inlineHtml($item) !!}</li>
                                 @endforeach
@@ -122,11 +122,11 @@
                             @break
 
                         @case ('note')
-                            <p class="rounded-2xl border border-line bg-paper px-5 py-4 text-sm text-ink leading-relaxed">{!! App\Models\Post::inlineHtml($block['text']) !!}</p>
+                            <p class="rounded-2xl border border-line bg-paper px-5 py-4 text-base text-ink leading-relaxed">{!! App\Models\Post::inlineHtml($block['text']) !!}</p>
                             @break
 
                         @default
-                            <p class="text-sm text-ink-soft leading-relaxed">{!! App\Models\Post::inlineHtml($block['text']) !!}</p>
+                            <p class="text-base text-ink leading-relaxed">{!! App\Models\Post::inlineHtml($block['text']) !!}</p>
                     @endswitch
                 @endforeach
             </div>
