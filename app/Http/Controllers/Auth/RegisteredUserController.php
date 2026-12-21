@@ -31,6 +31,12 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request, CartService $cartService): RedirectResponse
     {
+        // "Khach@Gmail.com" from autofill or a paste is the same address: store
+        // it lowercased instead of refusing it.
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => mb_strtolower($request->input('email'))]);
+        }
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],

@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -28,6 +29,28 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_an_email_typed_with_capitals_is_stored_lowercase_and_works_everywhere(): void
+    {
+        Notification::fake();
+
+        $this->post('/register', [
+            'name' => 'Khách', 'email' => 'Khach.Moi@Gmail.COM',
+            'password' => 'password', 'password_confirmation' => 'password',
+        ])->assertSessionHasNoErrors();
+
+        $user = User::firstWhere('email', 'khach.moi@gmail.com');
+        $this->assertNotNull($user);
+        $this->post('/logout');
+
+        $this->post('/login', ['email' => 'KHACH.MOI@gmail.com', 'password' => 'password'])->assertSessionHasNoErrors();
+        $this->assertAuthenticatedAs($user);
+
+        // Saving the profile with the address as autofill wrote it is no change.
+        $this->patch('/profile', ['name' => 'Khách Mới', 'email' => 'Khach.Moi@Gmail.com'])->assertSessionHasNoErrors();
+        $this->assertSame('khach.moi@gmail.com', $user->fresh()->email);
+        Notification::assertNothingSent();
     }
 
     public function test_the_phone_must_look_like_a_phone_number_and_can_be_changed_on_the_profile(): void
