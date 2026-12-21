@@ -218,7 +218,7 @@
             <!-- Ảnh sản phẩm -->
             <div>
                 <div class="relative aspect-square bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
-                    <span class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur text-[11px] font-bold tracking-wide uppercase text-brand px-2.5 py-1 rounded-full shadow-xs">Chính hãng VN/A</span>
+                    <span class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur text-[11px] font-bold tracking-wide uppercase text-brand px-2.5 py-1 rounded-full shadow-xs">{{ $product->brand?->slug === 'apple' ? 'Chính hãng VN/A' : 'Chính hãng' }}</span>
 
                     @if ($galleryImages->isNotEmpty())
                         <img

@@ -87,7 +87,10 @@ class SeoTest extends TestCase
         $this->get(route('products.show', $product->slug))
             ->assertSee('"brand":{"@type":"Brand","name":"Samsung"}', false)
             ->assertSee('"price":"24990000"', false)
-            ->assertSee('giá 24.990.000đ', false);
+            ->assertSee('giá 24.990.000đ', false)
+            // VN/A is Apple's Vietnam model code: a Samsung is just "Chính hãng".
+            ->assertDontSee('VN/A');
+        $this->get(route('products.show', $this->product('iPhone 16', 'iphone-16')->slug))->assertSee('Chính hãng VN/A');
     }
 
     public function test_product_schema_reports_the_rating_only_once_the_product_has_reviews(): void
