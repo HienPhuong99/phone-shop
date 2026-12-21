@@ -51,6 +51,19 @@ class SearchTest extends TestCase
         $this->get(route('search', ['q' => 'iphone 15']))->assertSee('iPhone 15 Pro Max');
     }
 
+    public function test_a_model_typed_as_one_word_and_a_capacity_find_the_phone(): void
+    {
+        $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max')->variants()->create(['color' => 'Đen', 'storage' => '256GB', 'price' => 30000000, 'sku' => 'IP15PM-256', 'stock_quantity' => 2]);
+        $this->makeProduct('iPhone 15 Plus', 'iphone-15-plus')->variants()->create(['color' => 'Hồng', 'storage' => '128GB', 'price' => 25000000, 'sku' => 'IP15P-128', 'stock_quantity' => 2]);
+
+        foreach (['iphone15', 'iPhone15 pro max', 'iphone 15 256gb', 'iphone 15 256 GB'] as $typed) {
+            $this->get(route('search', ['q' => $typed]))->assertSee('iPhone 15 Pro Max');
+        }
+
+        $this->get(route('search', ['q' => 'iphone 15 256gb']))->assertDontSee('iPhone 15 Plus');
+        $this->getJson(route('search.suggest', ['q' => 'iphone15 128gb']))->assertJsonPath('total', 1);
+    }
+
     public function test_the_reindex_command_rebuilds_search_text_for_rows_saved_without_it(): void
     {
         $product = $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max-reindex');

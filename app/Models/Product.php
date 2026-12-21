@@ -152,10 +152,16 @@ class Product extends Model
      */
     public function scopeSearch(Builder $query, string $term): Builder
     {
-        $words = array_filter(explode(' ', Str::lower(Str::ascii(trim($term)))));
+        $text = Str::lower(Str::ascii(trim($term)));
+        // "256 gb" is one storage word; "iphone15" is "iphone 15".
+        $text = preg_replace('/(\d)\s+(gb|tb)\b/', '$1$2', $text);
+        $text = preg_replace('/([a-z])(\d)/', '$1 $2', $text);
 
-        foreach ($words as $word) {
-            $query->whereContains('search_text', $word);
+        foreach (array_filter(explode(' ', $text)) as $word) {
+            preg_match('/^\d+(gb|tb)$/', $word)
+                // The capacity is a version's, not in the name.
+                ? $query->whereHas('variants', fn (Builder $v) => $v->whereContains('storage', $word))
+                : $query->whereContains('search_text', $word);
         }
 
         return $query;
