@@ -48,9 +48,7 @@
                                 <th class="text-left px-4 py-3 min-w-[200px]">
                                     <a href="{{ route('products.show', $product->slug) }}" class="block hover:text-brand transition">
                                         <div class="aspect-square w-20 bg-gray-50 rounded-xl flex items-center justify-center overflow-hidden mb-2">
-                                            @if ($product->thumbnail)
-                                                <img src="{{ $product->thumbnail_thumb ?? $product->thumbnail }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
-                                            @endif
+                                            <img src="{{ $product->picture() }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
                                         </div>
                                         <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">{{ $product->series->name }}</p>
                                         <p class="font-bold text-ink">{{ $product->name }}</p>

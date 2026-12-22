@@ -8,6 +8,8 @@
 
         <title>{{ $title ? $title.' - ' : '' }}{{ config('app.name', 'phuonghihi') }}</title>
 
+        @include('layouts.icons')
+
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-ink antialiased bg-paper">

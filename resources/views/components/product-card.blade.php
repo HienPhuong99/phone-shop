@@ -3,6 +3,7 @@
 @php
     // The version on offer: the filtered one, else the cheapest still in stock.
     $shown = $product->listed_variant ?? $product->cheapestMatchingVariant([]);
+    $picture = $product->picture($shown?->color);
     // The "was" price and its badge belong to the cheapest version only.
     $onSale = $product->discount_percent && (! $shown || (float) $shown->price === (float) $product->base_price);
     $stockToneClasses = match ($product->stock_status) {
@@ -19,15 +20,9 @@
                 <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-[#C2410C] text-white text-[11px] font-bold">Giảm {{ $product->discount_percent }}%</span>
             @endif
 
-            @if ($product->thumbnail)
-                <img src="{{ $product->thumbnail_thumb ?? $product->thumbnail }}" alt="{{ $product->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" />
-            @else
-                <div class="w-full h-full flex items-center justify-center bg-[repeating-linear-gradient(45deg,theme(colors.line),theme(colors.line)_8px,transparent_8px,transparent_16px)]">
-                    <span class="font-mono text-xs text-ink-soft bg-white px-2 py-0.5 rounded shadow-xs">ảnh sản phẩm</span>
-                </div>
-            @endif
+            <img src="{{ $picture }}" alt="{{ $product->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" />
         </div>
-        <div class="p-4 pb-10">
+        <div class="p-4 pb-12">
             <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">{{ $product->series->name }}</p>
             <h3 class="mt-1 text-sm font-semibold text-ink group-hover:text-brand transition truncate">{{ $product->name }}</h3>
 
@@ -67,7 +62,7 @@
         @click="$store.compare.toggle({
             slug: {{ Illuminate\Support\Js::from($product->slug) }},
             name: {{ Illuminate\Support\Js::from($product->name) }},
-            thumbnail: {{ Illuminate\Support\Js::from($product->thumbnail_thumb ?? $product->thumbnail) }},
+            thumbnail: {{ Illuminate\Support\Js::from($picture) }},
         })"
         :aria-pressed="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}).toString()"
         :class="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}) ? 'border-brand bg-brand/5 text-brand' : 'border-line bg-white text-ink-soft'"

@@ -11,7 +11,7 @@
         <div class="hidden sm:flex -space-x-2 shrink-0">
             <template x-for="item in $store.compare.items" :key="item.slug">
                 <span class="w-9 h-9 rounded-lg bg-white/10 border-2 border-ink flex items-center justify-center overflow-hidden">
-                    <img :src="item.thumbnail" :alt="item.name" class="w-full h-full object-contain p-1">
+                    <img :src="item.thumbnail || '/images/products/placeholder.svg'" :alt="item.name" class="w-full h-full object-contain p-1">
                 </span>
             </template>
         </div>

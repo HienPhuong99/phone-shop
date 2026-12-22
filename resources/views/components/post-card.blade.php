@@ -3,13 +3,7 @@
 <article class="group bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
     <a href="{{ route('posts.show', $post->slug) }}" class="block">
         <div class="relative aspect-[16/9] bg-gray-50 flex items-center justify-center overflow-hidden">
-            @if ($post->thumbnail)
-                <img src="{{ $post->thumbnail_thumb ?? $post->thumbnail }}" alt="{{ $post->title }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" />
-            @else
-                <div class="w-full h-full flex items-center justify-center bg-[repeating-linear-gradient(45deg,theme(colors.line),theme(colors.line)_8px,transparent_8px,transparent_16px)]">
-                    <span class="font-mono text-xs text-ink-soft bg-white px-2 py-0.5 rounded shadow-xs">ảnh bài viết</span>
-                </div>
-            @endif
+            <img src="{{ $post->cover_thumb_url }}" alt="{{ $post->title }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" />
             <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-brand text-white text-[11px] font-bold">{{ $post->topic_label }}</span>
         </div>
     </a>

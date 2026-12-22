@@ -96,6 +96,30 @@ class Post extends Model
     }
 
     /**
+     * The uploaded picture, else the cover drawn for this article, else the
+     * one for its topic.
+     */
+    public function getCoverUrlAttribute(): string
+    {
+        if ($this->thumbnail) {
+            return $this->thumbnail;
+        }
+
+        $cover = "/images/posts/{$this->slug}.jpg";
+
+        if (preg_match('/^[a-z0-9-]+$/D', (string) $this->slug) && is_file(public_path($cover))) {
+            return $cover;
+        }
+
+        return '/images/posts/topic-'.(array_key_exists($this->topic, self::TOPICS) ? $this->topic : 'tin-moi').'.jpg';
+    }
+
+    public function getCoverThumbUrlAttribute(): string
+    {
+        return $this->thumbnail_thumb ?: $this->cover_url;
+    }
+
+    /**
      * Where this post stands right now, for the admin list — a post can be
      * marked published and still be scheduled for later.
      */

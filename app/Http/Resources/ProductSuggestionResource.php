@@ -24,7 +24,7 @@ class ProductSuggestionResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'series' => $this->series?->name,
-            'thumbnail' => $this->thumbnail_thumb ?? $this->thumbnail,
+            'thumbnail' => $this->picture(),
             'price' => (float) ($cheapestVariant?->price ?? $this->base_price),
             'in_stock' => $this->variants->sum('stock_quantity') > 0,
             'url' => route('products.show', $this->slug),

@@ -12,14 +12,8 @@
             @if ($index > 0) x-cloak @endif
             class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 pb-12 group"
         >
-            <div class="h-44 sm:h-64 w-full flex items-center justify-center">
-                @if ($product->thumbnail)
-                    <img src="{{ $product->thumbnail_thumb ?? $product->thumbnail }}" alt="{{ $product->name }}" class="max-h-full max-w-[70%] object-contain group-hover:scale-105 transition" />
-                @else
-                    <div class="w-40 h-full rounded-2xl bg-[repeating-linear-gradient(45deg,theme(colors.line),theme(colors.line)_8px,transparent_8px,transparent_16px)] flex items-end justify-center pb-3">
-                        <span class="font-mono text-xs text-ink-soft bg-white px-2 py-0.5 rounded shadow-xs">ảnh sản phẩm</span>
-                    </div>
-                @endif
+            <div class="h-44 sm:h-64 xl:h-80 w-full flex items-center justify-center">
+                <img src="{{ $product->picture() }}" alt="{{ $product->name }}" class="h-full max-w-full object-contain group-hover:scale-105 transition" />
             </div>
 
             <p class="mt-5 text-xs font-bold tracking-wide uppercase text-ink-soft">{{ $product->series->name }}</p>

@@ -178,7 +178,7 @@
                             :class="highlighted === index ? 'bg-brand/10 border-brand' : 'border-transparent'"
                         >
                             <span class="w-11 h-14 rounded-xl bg-paper flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
-                                <img :src="item.thumbnail" :alt="item.name" class="max-w-full max-h-full object-contain">
+                                <img :src="item.thumbnail" :alt="item.name" class="w-full h-full object-contain">
                             </span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-sm font-semibold text-ink truncate" x-text="item.name"></span>
@@ -322,7 +322,7 @@
                     <template x-for="item in results" :key="item.slug">
                         <a :href="item.url" @click="addRecent(q)" class="flex items-center gap-3 px-4 min-h-[60px] py-3 border-b border-line">
                             <span class="w-11 h-14 rounded-xl bg-paper flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
-                                <img :src="item.thumbnail" :alt="item.name" class="max-w-full max-h-full object-contain">
+                                <img :src="item.thumbnail" :alt="item.name" class="w-full h-full object-contain">
                             </span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-sm font-semibold text-ink truncate" x-text="item.name"></span>

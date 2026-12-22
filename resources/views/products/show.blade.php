@@ -8,16 +8,36 @@
         'sku' => $variant->sku,
     ]);
 
-    $galleryImages = collect()
-        ->when($product->thumbnail, fn ($c) => $c->push([
+    // ?phien-ban= from a filtered list opens the version the card showed.
+    $initialVariant = $product->variants->firstWhere('id', (int) request()->query('phien-ban')) ?? $product->cheapestMatchingVariant([]);
+
+    // Our own render of the phone in each colour; none when the shop
+    // uploaded a photo, which picking a colour never replaces.
+    $renders = $product->illustration
+        ? $product->variants->pluck('color')->unique()->mapWithKeys(fn (string $color) => [$color => $product->illustrationIn($color)])
+        : collect();
+
+    $photos = collect()
+        ->when($product->thumbnail && ! $product->illustration, fn ($c) => $c->push([
             'url' => $product->thumbnail,
             'thumb' => $product->thumbnail_thumb ?? $product->thumbnail,
+            'alt' => $product->name,
         ]))
         ->merge($product->images->map(fn ($image) => [
             'url' => $image->url,
             'thumb' => $image->thumb_url ?? $image->url,
-        ]))
-        ->values();
+            'alt' => $product->name,
+        ]));
+
+    // concat(), not prepend(): $photos must stay the uploaded ones only.
+    $galleryImages = collect($product->illustration ? [$product->illustrationIn($initialVariant?->color)] : [])
+        ->concat($photos)
+        ->whenEmpty(fn ($c) => $c->push(['url' => $product->picture(), 'thumb' => $product->picture(), 'alt' => $product->name]));
+
+    // Real photos first. The shared link needs a JPG of the render; without
+    // one the layout falls back to the shop's own picture.
+    $shareImage = $photos->first()['url'] ?? $product->share_image;
+    $schemaImages = $photos->isEmpty() ? collect([$shareImage ?? $product->thumbnail])->filter() : $photos->pluck('url');
 
     // Only specs both products actually have, so the table never shows a
     // blank cell.
@@ -43,7 +63,7 @@
         '@type' => 'Product',
         'name' => $product->name,
         'description' => $metaDescription,
-        'image' => $galleryImages->pluck('url')->map(fn ($u) => url($u))->values()->all(),
+        'image' => $schemaImages->map(fn ($u) => url($u))->values()->all(),
         'brand' => ['@type' => 'Brand', 'name' => $product->brand?->name ?? 'Apple'],
         'offers' => [
             '@type' => 'Offer',
@@ -89,7 +109,7 @@
     :title="$product->name.' - phuonghihi'"
     :hide-bottom-nav="true"
     :description="$metaDescription"
-    :og-image="isset($galleryImages->first()['url']) ? url($galleryImages->first()['url']) : null"
+    :og-image="$shareImage ? url($shareImage) : null"
     :canonical="$canonical"
     og-type="product"
 >
@@ -110,11 +130,11 @@
         x-data="{
             variants: {{ Illuminate\Support\Js::from($variantsData) }},
             gallery: {{ Illuminate\Support\Js::from($galleryImages) }},
+            renders: {{ Illuminate\Support\Js::from($renders) }},
             compareAtPrice: {{ $product->compare_at_price ? (float) $product->compare_at_price : 'null' }},
             activeImage: 0,
             fading: false,
-            {{-- ?phien-ban= from a filtered list opens the version the card showed. --}}
-            selectedId: {{ ($product->variants->firstWhere('id', (int) request()->query('phien-ban')) ?? $product->cheapestMatchingVariant([]))?->id ?? 'null' }},
+            selectedId: {{ $initialVariant?->id ?? 'null' }},
             quantity: 1,
             pulse: false,
             init() {
@@ -124,7 +144,18 @@
                     }
                     this.pulse = true;
                     setTimeout(() => { this.pulse = false; }, 220);
+                    this.showColor();
                 });
+            },
+            // Our render takes the picked colour; it is always the first picture.
+            showColor() {
+                const render = this.renders[this.selected?.color];
+                if (!render || render.url === this.gallery[0].url) return;
+                this.fading = this.activeImage === 0;
+                setTimeout(() => {
+                    this.gallery[0] = this.renders[this.selected.color];
+                    this.fading = false;
+                }, 150);
             },
             switchImage(index) {
                 if (index === this.activeImage) return;
@@ -174,7 +205,11 @@
                 const match = this.variants.find(v => v.color === this.selected?.color && v.storage === storage);
                 return match?.price ?? 0;
             },
+            // The exact tone of this model (the renders use the same one); the
+            // list below is for phones the shop added itself.
+            dots: {{ Illuminate\Support\Js::from((object) $product->colorTones()) }},
             colorDot(color) {
+                if (this.dots[color]) return this.dots[color];
                 const c = (color || '').toLowerCase();
                 const map = [
                     [['titan sa mạc', 'desert'], '#c5a68a'],
@@ -182,24 +217,27 @@
                     [['titan xanh'], '#3d4a4d'],
                     [['titan trắng'], '#e6e2da'],
                     [['titan đen'], '#3a3a3c'],
+                    [['midnight green'], '#4e5850'],
                     [['midnight'], '#1d1d20'],
                     [['starlight'], '#f0e6d5'],
                     [['space black'], '#2b2a29'],
-                    [['deep purple', 'tím'], '#5f5470'],
+                    [['deep purple'], '#5f5470'],
+                    [['tím'], '#d9cfe3'],
                     [['sierra blue'], '#a6c2d8'],
                     [['pacific blue'], '#37535e'],
                     [['than chì'], '#54524f'],
                     [['xanh mòng két', 'teal'], '#adc8bf'],
-                    [['xanh lưu ly', 'ultramarine'], '#4a5ba6'],
-                    [['xanh lục bảo'], '#0f6b4f'],
+                    [['xanh lưu ly', 'ultramarine'], '#94a6f3'],
+                    [['xanh lục bảo'], '#394c38'],
                     [['xanh dương'], '#4a6fa5'],
-                    [['xanh lá'], '#6a7d5c'],
+                    [['xanh lá'], '#c9d5c2'],
                     [['xanh'], '#5a7d9a'],
                     [['hồng pastel'], '#e8c6c6'],
                     [['hồng'], '#e0b8bf'],
-                    [['đỏ'], '#a53030'],
+                    [['đỏ', '(product)red'], '#b01e2e'],
                     [['vàng'], '#e8d9a0'],
                     [['bạc'], '#d6d6d6'],
+                    [['xám', 'gray'], '#6e6e73'],
                     [['đen'], '#1c1c1e'],
                     [['trắng'], '#f5f5f0'],
                 ];
@@ -223,22 +261,24 @@
                 <div class="relative aspect-square bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
                     <span class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur text-[11px] font-bold tracking-wide uppercase text-brand px-2.5 py-1 rounded-full shadow-xs">{{ $product->brand?->slug === 'apple' ? 'Chính hãng VN/A' : 'Chính hãng' }}</span>
 
-                    @if ($galleryImages->isNotEmpty())
-                        <img
-                            src="{{ $galleryImages->first()['url'] }}"
-                            :src="gallery[activeImage]?.url"
-                            alt="{{ $product->name }}"
-                            fetchpriority="high"
-                            decoding="async"
-                            class="w-full h-full object-cover transition-opacity duration-150"
-                            :class="fading ? 'opacity-0' : 'opacity-100'"
-                        >
-                    @else
-                        <div class="w-full h-full flex items-center justify-center bg-[repeating-linear-gradient(45deg,theme(colors.line),theme(colors.line)_8px,transparent_8px,transparent_16px)]">
-                            <span class="font-mono text-xs text-ink-soft bg-white px-2 py-0.5 rounded shadow-xs">ảnh sản phẩm</span>
-                        </div>
-                    @endif
+                    <img
+                        src="{{ $galleryImages->first()['url'] }}"
+                        :src="gallery[activeImage]?.url"
+                        alt="{{ $galleryImages->first()['alt'] }}"
+                        :alt="gallery[activeImage]?.alt"
+                        fetchpriority="high"
+                        decoding="async"
+                        class="w-full h-full object-cover transition-opacity duration-150"
+                        :class="fading ? 'opacity-0' : 'opacity-100'"
+                    >
                 </div>
+
+                @if ($product->illustration)
+                    {{-- invisible, not hidden, on a real photo: the small pictures below stay put. --}}
+                    <p :class="activeImage === 0 ? '' : 'invisible'" class="mt-3 text-sm text-center text-ink-soft">
+                        Ảnh dựng 3D minh hoạ. <a href="{{ route('pages.contact') }}" class="underline underline-offset-2 hover:text-brand transition">Liên hệ shop để xem ảnh thật của máy.</a>
+                    </p>
+                @endif
 
                 @if ($galleryImages->count() > 1)
                     <div class="mt-4 grid grid-cols-5 gap-3">
@@ -251,7 +291,7 @@
                                 :class="activeImage === {{ $index }} ? 'border-brand ring-1 ring-brand' : 'border-line hover:border-brand/60'"
                                 class="aspect-square bg-gray-50 border-[1.5px] rounded-xl overflow-hidden transition"
                             >
-                                <img src="{{ $image['thumb'] }}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                                <img src="{{ $image['thumb'] }}" :src="gallery[{{ $index }}].thumb" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover">
                             </button>
                         @endforeach
                     </div>
@@ -429,7 +469,7 @@
                         @click="$store.compare.toggle({
                             slug: {{ Illuminate\Support\Js::from($product->slug) }},
                             name: {{ Illuminate\Support\Js::from($product->name) }},
-                            thumbnail: {{ Illuminate\Support\Js::from($product->thumbnail_thumb ?? $product->thumbnail) }},
+                            thumbnail: {{ Illuminate\Support\Js::from($product->picture()) }},
                         })"
                         :aria-pressed="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}).toString()"
                         :class="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}) ? 'border-brand text-brand bg-brand/5' : 'border-line text-ink hover:border-brand hover:text-brand'"

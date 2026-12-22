@@ -66,7 +66,8 @@ class ProductSeeder extends Seeder
                     'specifications' => $model['specifications'],
                     'spec_highlights' => $model['spec_highlights'],
                     'base_price' => min(array_column($model['storages'], 'price')),
-                    'thumbnail' => $model['thumbnail'] ?? null,
+                    'thumbnail' => $model['thumbnail'],
+                    'thumbnail_thumb' => str_replace('.webp', '-thumb.webp', $model['thumbnail']),
                     'status' => in_array($model['name'], self::ACTIVE_MODELS, true) ? 'active' : 'inactive',
                     // DatabaseSeeder disables model events (WithoutModelEvents),
                     // so Product::booted()'s saving hook never runs here —
@@ -100,7 +101,7 @@ class ProductSeeder extends Seeder
      * @return list<array{
      *     name: string,
      *     series: string,
-     *     thumbnail?: string,
+     *     thumbnail: string,
      *     specifications: array<string, string>,
      *     description: string,
      *     colors: list<string>,
@@ -116,7 +117,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone (2G)',
                 'series' => 'iphone-co-dien',
-                'thumbnail' => '/images/products/iphone-2g.svg',
+                'thumbnail' => '/images/products/iphone-2g.webp',
                 'specifications' => [
                     'Màn hình' => '3.5 inch, TFT cảm ứng điện dung đa điểm, 320 x 480 pixels (165 ppi)',
                     'Vi xử lý (CPU)' => 'Samsung 32-bit RISC ARM 412 MHz',
@@ -159,7 +160,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 3G',
                 'series' => 'iphone-co-dien',
-                'thumbnail' => '/images/products/iphone-3g.svg',
+                'thumbnail' => '/images/products/iphone-3g.webp',
                 'specifications' => [
                     'Màn hình' => '3.5 inch, TFT 16 triệu màu, 320 x 480 pixels (165 ppi)',
                     'Vi xử lý (CPU)' => 'Samsung ARM 11 412 MHz',
@@ -201,7 +202,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 3GS',
                 'series' => 'iphone-co-dien',
-                'thumbnail' => '/images/products/iphone-3gs.svg',
+                'thumbnail' => '/images/products/iphone-3gs.webp',
                 'specifications' => [
                     'Màn hình' => '3.5 inch TFT, 320 x 480 pixels, phủ lớp Oleophobic chống vân tay',
                     'Vi xử lý (CPU)' => 'Samsung Cortex-A8 600 MHz, GPU PowerVR SGX535',
@@ -248,7 +249,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 4',
                 'series' => 'iphone-4-series',
-                'thumbnail' => '/images/products/iphone-4.svg',
+                'thumbnail' => '/images/products/iphone-4.webp',
                 'specifications' => [
                     'Màn hình' => '3.5 inch Retina Display (IPS LCD), 960 x 640 pixels (326 ppi)',
                     'Vi xử lý (CPU)' => 'Apple A4 (1 nhân Cortex-A8 1.0 GHz)',
@@ -291,7 +292,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 4s',
                 'series' => 'iphone-4-series',
-                'thumbnail' => '/images/products/iphone-4s.svg',
+                'thumbnail' => '/images/products/iphone-4s.webp',
                 'specifications' => [
                     'Màn hình' => '3.5 inch Retina IPS LCD, 960 x 640 pixels, tương phản 800:1',
                     'Vi xử lý (CPU)' => 'Apple A5 lõi kép (Dual-core Cortex-A9), đồ họa 2 nhân',
@@ -339,7 +340,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 5',
                 'series' => 'iphone-5-series',
-                'thumbnail' => '/images/products/iphone-5.svg',
+                'thumbnail' => '/images/products/iphone-5.webp',
                 'specifications' => [
                     'Màn hình' => '4.0 inch Retina IPS LCD, 1136 x 640 pixels (tỉ lệ 16:9, 326 ppi)',
                     'Vi xử lý (CPU)' => 'Apple A6 (2 nhân 1.3 GHz nền tảng ARMv7)',
@@ -382,7 +383,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 5c',
                 'series' => 'iphone-5-series',
-                'thumbnail' => '/images/products/iphone-5c.svg',
+                'thumbnail' => '/images/products/iphone-5c.webp',
                 'specifications' => [
                     'Màn hình' => '4.0 inch Retina IPS LCD, 1136 x 640 pixels (326 ppi)',
                     'Vi xử lý (CPU)' => 'Apple A6 (2 nhân 1.3 GHz)',
@@ -425,7 +426,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 5s',
                 'series' => 'iphone-5-series',
-                'thumbnail' => '/images/products/iphone-5s.svg',
+                'thumbnail' => '/images/products/iphone-5s.webp',
                 'specifications' => [
                     'Màn hình' => '4.0 inch Retina IPS LCD, 1136 x 640 pixels (326 ppi)',
                     'Vi xử lý (CPU)' => 'Apple A7 (64-bit đầu tiên thế giới) + Chip đo chuyển động M7',
@@ -472,7 +473,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 6',
                 'series' => 'iphone-6-series',
-                'thumbnail' => '/images/products/iphone-6.svg',
+                'thumbnail' => '/images/products/iphone-6.webp',
                 'specifications' => [
                     'Màn hình' => '4.7 inch Retina HD (IPS LCD), 1334 x 750 pixels (326 ppi)',
                     'Vi xử lý (CPU)' => 'Apple A8 (tiến trình 20nm, 2 nhân 1.4 GHz)',
@@ -515,7 +516,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 6 Plus',
                 'series' => 'iphone-6-series',
-                'thumbnail' => '/images/products/iphone-6-plus.svg',
+                'thumbnail' => '/images/products/iphone-6-plus.webp',
                 'specifications' => [
                     'Màn hình' => '5.5 inch Retina HD Full HD, 1920 x 1080 pixels (401 ppi)',
                     'Vi xử lý (CPU)' => 'Apple A8 (2 nhân 1.4 GHz, 20nm)',
@@ -557,7 +558,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 6s',
                 'series' => 'iphone-6-series',
-                'thumbnail' => '/images/products/iphone-6s.svg',
+                'thumbnail' => '/images/products/iphone-6s.webp',
                 'specifications' => [
                     'Màn hình' => '4.7 inch Retina HD, tích hợp công nghệ cảm ứng lực 3D Touch',
                     'Vi xử lý (CPU)' => 'Apple A9 (2 nhân 1.84 GHz, kiến trúc Twister)',
@@ -599,7 +600,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 6s Plus',
                 'series' => 'iphone-6-series',
-                'thumbnail' => '/images/products/iphone-6s-plus.svg',
+                'thumbnail' => '/images/products/iphone-6s-plus.webp',
                 'specifications' => [
                     'Màn hình' => '5.5 inch Retina HD Full HD (1920 x 1080), 3D Touch',
                     'Vi xử lý (CPU)' => 'Apple A9 (2 nhân 1.84 GHz)',
@@ -645,7 +646,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone SE (2016)',
                 'series' => 'iphone-se-series',
-                'thumbnail' => '/images/products/iphone-se-2016.svg',
+                'thumbnail' => '/images/products/iphone-se-2016.webp',
                 'specifications' => [
                     'Màn hình' => '4.0 inch Retina IPS LCD, 1136 x 640 pixels (326 ppi)',
                     'Vi xử lý (CPU)' => 'Apple A9 (mạnh tương đương iPhone 6s)',
@@ -692,7 +693,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 7',
                 'series' => 'iphone-7-series',
-                'thumbnail' => '/images/products/iphone-7.svg',
+                'thumbnail' => '/images/products/iphone-7.webp',
                 'specifications' => [
                     'Màn hình' => '4.7 inch Retina HD, dải màu rộng DCI-P3, độ sáng 625 nits',
                     'Vi xử lý (CPU)' => 'Apple A10 Fusion (4 nhân: 2 nhân hiệu năng + 2 nhân tiết kiệm điện)',
@@ -735,7 +736,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 7 Plus',
                 'series' => 'iphone-7-series',
-                'thumbnail' => '/images/products/iphone-7-plus.svg',
+                'thumbnail' => '/images/products/iphone-7-plus.webp',
                 'specifications' => [
                     'Màn hình' => '5.5 inch Retina HD Full HD (1920 x 1080), dải màu rộng DCI-P3',
                     'Vi xử lý (CPU)' => 'Apple A10 Fusion (4 nhân)',
@@ -783,7 +784,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 8',
                 'series' => 'iphone-8-series',
-                'thumbnail' => '/images/products/iphone-8.svg',
+                'thumbnail' => '/images/products/iphone-8.webp',
                 'specifications' => [
                     'Màn hình' => '4.7 inch Retina HD, bổ sung công nghệ hiển thị True Tone',
                     'Vi xử lý (CPU)' => 'Apple A11 Bionic (6 nhân, 10nm, có bộ xử lý mạng thần kinh)',
@@ -826,7 +827,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 8 Plus',
                 'series' => 'iphone-8-series',
-                'thumbnail' => '/images/products/iphone-8-plus.svg',
+                'thumbnail' => '/images/products/iphone-8-plus.webp',
                 'specifications' => [
                     'Màn hình' => '5.5 inch Retina HD Full HD, công nghệ True Tone',
                     'Vi xử lý (CPU)' => 'Apple A11 Bionic (6 nhân 10nm)',
@@ -873,7 +874,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone X',
                 'series' => 'iphone-x-series',
-                'thumbnail' => '/images/products/iphone-x.svg',
+                'thumbnail' => '/images/products/iphone-x.webp',
                 'specifications' => [
                     'Màn hình' => '5.8 inch Super Retina OLED, 2436 x 1125 pixels (458 ppi), HDR10, Dolby Vision',
                     'Vi xử lý (CPU)' => 'Apple A11 Bionic (6 nhân, 10nm)',
@@ -915,7 +916,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone XR',
                 'series' => 'iphone-x-series',
-                'thumbnail' => '/images/products/iphone-xr.svg',
+                'thumbnail' => '/images/products/iphone-xr.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Liquid Retina (IPS LCD), 1792 x 828 pixels (326 ppi), True Tone',
                     'Vi xử lý (CPU)' => 'Apple A12 Bionic (tiến trình 7nm đầu tiên thế giới)',
@@ -959,7 +960,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone XS',
                 'series' => 'iphone-x-series',
-                'thumbnail' => '/images/products/iphone-xs.svg',
+                'thumbnail' => '/images/products/iphone-xs.webp',
                 'specifications' => [
                     'Màn hình' => '5.8 inch Super Retina OLED, 2436 x 1125 pixels, HDR10, Dolby Vision',
                     'Vi xử lý (CPU)' => 'Apple A12 Bionic (7nm, 6 nhân CPU, 4 nhân GPU)',
@@ -1004,7 +1005,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone XS Max',
                 'series' => 'iphone-x-series',
-                'thumbnail' => '/images/products/iphone-xs-max.svg',
+                'thumbnail' => '/images/products/iphone-xs-max.webp',
                 'specifications' => [
                     'Màn hình' => '6.5 inch Super Retina OLED khổng lồ, 2688 x 1242 pixels (458 ppi)',
                     'Vi xử lý (CPU)' => 'Apple A12 Bionic (7nm)',
@@ -1052,7 +1053,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 11',
                 'series' => 'iphone-11-series',
-                'thumbnail' => '/images/products/iphone-11.svg',
+                'thumbnail' => '/images/products/iphone-11.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Liquid Retina IPS LCD, 1792 x 828 pixels, True Tone',
                     'Vi xử lý (CPU)' => 'Apple A13 Bionic (tiến trình 7nm+ thế hệ 2)',
@@ -1096,7 +1097,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 11 Pro',
                 'series' => 'iphone-11-series',
-                'thumbnail' => '/images/products/iphone-11-pro.svg',
+                'thumbnail' => '/images/products/iphone-11-pro.webp',
                 'specifications' => [
                     'Màn hình' => '5.8 inch Super Retina XDR OLED, độ sáng 800 nits (tối đa 1.200 nits)',
                     'Vi xử lý (CPU)' => 'Apple A13 Bionic (7nm+)',
@@ -1139,7 +1140,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 11 Pro Max',
                 'series' => 'iphone-11-series',
-                'thumbnail' => '/images/products/iphone-11-pro-max.svg',
+                'thumbnail' => '/images/products/iphone-11-pro-max.webp',
                 'specifications' => [
                     'Màn hình' => '6.5 inch Super Retina XDR OLED, 2688 x 1242 pixels, 1.200 nits',
                     'Vi xử lý (CPU)' => 'Apple A13 Bionic (7nm+)',
@@ -1187,7 +1188,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone SE 2 (2020)',
                 'series' => 'iphone-se-series',
-                'thumbnail' => '/images/products/iphone-se-2-2020.svg',
+                'thumbnail' => '/images/products/iphone-se-2-2020.webp',
                 'specifications' => [
                     'Màn hình' => '4.7 inch Retina HD (IPS LCD), 1334 x 750 pixels, True Tone',
                     'Vi xử lý (CPU)' => 'Apple A13 Bionic (ngang ngửa dòng iPhone 11)',
@@ -1234,7 +1235,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 12 mini',
                 'series' => 'iphone-12-series',
-                'thumbnail' => '/images/products/iphone-12-mini.svg',
+                'thumbnail' => '/images/products/iphone-12-mini.webp',
                 'specifications' => [
                     'Màn hình' => '5.4 inch Super Retina XDR OLED, 2340 x 1080 pixels (476 ppi siêu nét)',
                     'Vi xử lý (CPU)' => 'Apple A14 Bionic (tiến trình 5nm đầu tiên thế giới)',
@@ -1279,7 +1280,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 12',
                 'series' => 'iphone-12-series',
-                'thumbnail' => '/images/products/iphone-12.svg',
+                'thumbnail' => '/images/products/iphone-12.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, 2532 x 1170 pixels, HDR10, Dolby Vision',
                     'Vi xử lý (CPU)' => 'Apple A14 Bionic (5nm, 6 nhân CPU, 4 nhân GPU)',
@@ -1323,7 +1324,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 12 Pro',
                 'series' => 'iphone-12-series',
-                'thumbnail' => '/images/products/iphone-12-pro.svg',
+                'thumbnail' => '/images/products/iphone-12-pro.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, 800 nits (tối đa 1.200 nits)',
                     'Vi xử lý (CPU)' => 'Apple A14 Bionic (5nm)',
@@ -1367,7 +1368,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 12 Pro Max',
                 'series' => 'iphone-12-series',
-                'thumbnail' => '/images/products/iphone-12-pro-max.svg',
+                'thumbnail' => '/images/products/iphone-12-pro-max.webp',
                 'specifications' => [
                     'Màn hình' => '6.7 inch Super Retina XDR OLED rộng rãi, 2778 x 1284 pixels',
                     'Vi xử lý (CPU)' => 'Apple A14 Bionic (5nm)',
@@ -1414,7 +1415,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 13 mini',
                 'series' => 'iphone-13-series',
-                'thumbnail' => '/images/products/iphone-13-mini.svg',
+                'thumbnail' => '/images/products/iphone-13-mini.webp',
                 'specifications' => [
                     'Màn hình' => '5.4 inch Super Retina XDR OLED, độ sáng tăng lên 800 nits, tai thỏ nhỏ hơn 20%',
                     'Vi xử lý (CPU)' => 'Apple A15 Bionic (6 nhân CPU, 4 nhân GPU)',
@@ -1456,7 +1457,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 13',
                 'series' => 'iphone-13-series',
-                'thumbnail' => '/images/products/iphone-13.svg',
+                'thumbnail' => '/images/products/iphone-13.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, độ sáng 800 nits (tối đa 1.200 nits HDR), tai thỏ gọn 20%',
                     'Vi xử lý (CPU)' => 'Apple A15 Bionic (tiến trình 5nm nâng tiến)',
@@ -1499,7 +1500,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 13 Pro',
                 'series' => 'iphone-13-series',
-                'thumbnail' => '/images/products/iphone-13-pro.svg',
+                'thumbnail' => '/images/products/iphone-13-pro.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, tần số quét thích ứng 120Hz ProMotion, Always-On, 1.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A15 Bionic (5 nhân GPU đồ họa cực mạnh)',
@@ -1544,7 +1545,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 13 Pro Max',
                 'series' => 'iphone-13-series',
-                'thumbnail' => '/images/products/iphone-13-pro-max.svg',
+                'thumbnail' => '/images/products/iphone-13-pro-max.webp',
                 'specifications' => [
                     'Màn hình' => '6.7 inch Super Retina XDR OLED, 120Hz ProMotion, 1.000 nits (tối đa 1.200 nits)',
                     'Vi xử lý (CPU)' => 'Apple A15 Bionic (5 nhân GPU đỉnh cao)',
@@ -1591,7 +1592,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone SE 3 (2022)',
                 'series' => 'iphone-se-series',
-                'thumbnail' => '/images/products/iphone-se-3-2022.svg',
+                'thumbnail' => '/images/products/iphone-se-3-2022.webp',
                 'specifications' => [
                     'Màn hình' => '4.7 inch Retina HD IPS LCD, 1334 x 750 pixels, True Tone',
                     'Vi xử lý (CPU)' => 'Apple A15 Bionic (mạnh mẽ tương đương iPhone 13)',
@@ -1639,7 +1640,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 14',
                 'series' => 'iphone-14-series',
-                'thumbnail' => '/images/products/iphone-14.svg',
+                'thumbnail' => '/images/products/iphone-14.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, 60Hz, tai thỏ gọn gàng',
                     'Vi xử lý (CPU)' => 'Apple A15 Bionic (bản 5 nhân GPU mạnh mẽ của 13 Pro)',
@@ -1683,7 +1684,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 14 Plus',
                 'series' => 'iphone-14-series',
-                'thumbnail' => '/images/products/iphone-14-plus.svg',
+                'thumbnail' => '/images/products/iphone-14-plus.webp',
                 'specifications' => [
                     'Màn hình' => '6.7 inch Super Retina XDR OLED rộng rãi, 60Hz',
                     'Vi xử lý (CPU)' => 'Apple A15 Bionic (5 nhân GPU)',
@@ -1726,7 +1727,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 14 Pro',
                 'series' => 'iphone-14-series',
-                'thumbnail' => '/images/products/iphone-14-pro.svg',
+                'thumbnail' => '/images/products/iphone-14-pro.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, 120Hz ProMotion, Dynamic Island, Always-On Display, độ sáng 2.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A16 Bionic (tiến trình 4nm tiên tiến)',
@@ -1771,7 +1772,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 14 Pro Max',
                 'series' => 'iphone-14-series',
-                'thumbnail' => '/images/products/iphone-14-pro-max.svg',
+                'thumbnail' => '/images/products/iphone-14-pro-max.webp',
                 'specifications' => [
                     'Màn hình' => '6.7 inch Super Retina XDR OLED, 120Hz ProMotion, Dynamic Island, Always-On, ngoài trời 2.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A16 Bionic (4nm, 6 nhân CPU, 5 nhân GPU)',
@@ -1819,7 +1820,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 15',
                 'series' => 'iphone-15-series',
-                'thumbnail' => '/images/products/iphone-15.svg',
+                'thumbnail' => '/images/products/iphone-15.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, 60Hz, Dynamic Island, độ sáng ngoài trời 2.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A16 Bionic (4nm)',
@@ -1863,7 +1864,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 15 Plus',
                 'series' => 'iphone-15-series',
-                'thumbnail' => '/images/products/iphone-15-plus.svg',
+                'thumbnail' => '/images/products/iphone-15-plus.webp',
                 'specifications' => [
                     'Màn hình' => '6.7 inch Super Retina XDR OLED, 60Hz, Dynamic Island, đỉnh sáng 2.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A16 Bionic (4nm)',
@@ -1906,7 +1907,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 15 Pro',
                 'series' => 'iphone-15-series',
-                'thumbnail' => '/images/products/iphone-15-pro.svg',
+                'thumbnail' => '/images/products/iphone-15-pro.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, 120Hz ProMotion, Always-On, Dynamic Island, 2.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A17 Pro (tiến trình 3nm, 6 nhân CPU, 6 nhân GPU hỗ trợ Ray Tracing)',
@@ -1951,7 +1952,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 15 Pro Max',
                 'series' => 'iphone-15-series',
-                'thumbnail' => '/images/products/iphone-15-pro-max.svg',
+                'thumbnail' => '/images/products/iphone-15-pro-max.webp',
                 'specifications' => [
                     'Màn hình' => '6.7 inch Super Retina XDR OLED, 120Hz ProMotion, Dynamic Island, viền siêu mỏng',
                     'Vi xử lý (CPU)' => 'Apple A17 Pro (3nm, GPU 6 nhân hỗ trợ Ray Tracing)',
@@ -1998,7 +1999,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 16',
                 'series' => 'iphone-16-series',
-                'thumbnail' => '/images/products/iphone-16.svg',
+                'thumbnail' => '/images/products/iphone-16.webp',
                 'specifications' => [
                     'Màn hình' => '6.1 inch Super Retina XDR OLED, 60Hz, Dynamic Island, độ sáng từ 1 nit đến 2.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A18 (tiến trình 3nm thế hệ thứ 2, 6 nhân CPU, 5 nhân GPU)',
@@ -2041,7 +2042,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 16 Plus',
                 'series' => 'iphone-16-series',
-                'thumbnail' => '/images/products/iphone-16-plus.svg',
+                'thumbnail' => '/images/products/iphone-16-plus.webp',
                 'specifications' => [
                     'Màn hình' => '6.7 inch Super Retina XDR OLED, 60Hz, Dynamic Island, độ sáng 1 - 2.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A18 (3nm thế hệ 2, tích hợp Neural Engine 16 nhân thế hệ mới)',
@@ -2084,7 +2085,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 16 Pro',
                 'series' => 'iphone-16-series',
-                'thumbnail' => '/images/products/iphone-16-pro.svg',
+                'thumbnail' => '/images/products/iphone-16-pro.webp',
                 'specifications' => [
                     'Màn hình' => '6.3 inch Super Retina XDR OLED, 120Hz ProMotion, Always-On, viền mỏng kỷ lục',
                     'Vi xử lý (CPU)' => 'Apple A18 Pro (tiến trình 3nm thế hệ 2, 6 nhân CPU, 6 nhân GPU cực mạnh)',
@@ -2130,7 +2131,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'iPhone 16 Pro Max',
                 'series' => 'iphone-16-series',
-                'thumbnail' => '/images/products/iphone-16-pro-max.svg',
+                'thumbnail' => '/images/products/iphone-16-pro-max.webp',
                 'specifications' => [
                     'Màn hình' => '6.9 inch Super Retina XDR OLED (màn hình lớn nhất lịch sử iPhone), 120Hz ProMotion, viền siêu mỏng',
                     'Vi xử lý (CPU)' => 'Apple A18 Pro (3nm thế hệ 2, băng thông bộ nhớ tăng 17%, hỗ trợ Ray Tracing nhanh gấp đôi)',

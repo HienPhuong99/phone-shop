@@ -23,19 +23,19 @@ class ProductFactory extends Factory
      * @var array<string, array{0: string, 1: string}>
      */
     public const CATALOG = [
-        'iPhone 15' => ['iPhone 15 Series', '/images/products/iphone-15.svg'],
-        'iPhone 15 Pro' => ['iPhone 15 Series', '/images/products/iphone-15-pro.svg'],
-        'iPhone 15 Pro Max' => ['iPhone 15 Series', '/images/products/iphone-15-pro-max.svg'],
-        'iPhone 14' => ['iPhone 14 Series', '/images/products/iphone-14.svg'],
-        'iPhone 14 Pro' => ['iPhone 14 Series', '/images/products/iphone-14-pro.svg'],
-        'iPhone 13' => ['iPhone 13 Series', '/images/products/iphone-13.svg'],
-        'iPhone 13 Pro' => ['iPhone 13 Series', '/images/products/iphone-13-pro.svg'],
-        'iPhone 12' => ['iPhone 12 Series', '/images/products/iphone-12.svg'],
-        'iPhone 12 Pro' => ['iPhone 12 Series', '/images/products/iphone-12-pro.svg'],
-        'iPhone 11' => ['iPhone 11 Series', '/images/products/iphone-11.svg'],
-        'iPhone 11 Pro' => ['iPhone 11 Series', '/images/products/iphone-11-pro.svg'],
-        'iPhone XS' => ['iPhone X Series', '/images/products/iphone-xs.svg'],
-        'iPhone XS Max' => ['iPhone X Series', '/images/products/iphone-xs-max.svg'],
+        'iPhone 15' => ['iPhone 15 Series', '/images/products/iphone-15.webp'],
+        'iPhone 15 Pro' => ['iPhone 15 Series', '/images/products/iphone-15-pro.webp'],
+        'iPhone 15 Pro Max' => ['iPhone 15 Series', '/images/products/iphone-15-pro-max.webp'],
+        'iPhone 14' => ['iPhone 14 Series', '/images/products/iphone-14.webp'],
+        'iPhone 14 Pro' => ['iPhone 14 Series', '/images/products/iphone-14-pro.webp'],
+        'iPhone 13' => ['iPhone 13 Series', '/images/products/iphone-13.webp'],
+        'iPhone 13 Pro' => ['iPhone 13 Series', '/images/products/iphone-13-pro.webp'],
+        'iPhone 12' => ['iPhone 12 Series', '/images/products/iphone-12.webp'],
+        'iPhone 12 Pro' => ['iPhone 12 Series', '/images/products/iphone-12-pro.webp'],
+        'iPhone 11' => ['iPhone 11 Series', '/images/products/iphone-11.webp'],
+        'iPhone 11 Pro' => ['iPhone 11 Series', '/images/products/iphone-11-pro.webp'],
+        'iPhone XS' => ['iPhone X Series', '/images/products/iphone-xs.webp'],
+        'iPhone XS Max' => ['iPhone X Series', '/images/products/iphone-xs-max.webp'],
     ];
 
     public function definition(): array

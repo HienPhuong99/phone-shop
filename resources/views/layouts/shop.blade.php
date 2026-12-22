@@ -37,7 +37,7 @@
         @endif
         <meta name="twitter:image" content="{{ $ogImage }}">
 
-        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
+        @include('layouts.icons')
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 

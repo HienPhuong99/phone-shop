@@ -7,6 +7,7 @@
         '@type' => 'Article',
         'headline' => $post->seo_title,
         'description' => $post->seo_description,
+        'image' => [url($post->cover_url)],
         'datePublished' => $publishedAt->toIso8601String(),
         'dateModified' => $post->updated_at->toIso8601String(),
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $canonical],
@@ -17,10 +18,6 @@
             'logo' => ['@type' => 'ImageObject', 'url' => url('/images/logo-icon.svg')],
         ],
     ];
-
-    if ($post->thumbnail) {
-        $articleSchema['image'] = [url($post->thumbnail)];
-    }
 
     $breadcrumbSchema = [
         '@context' => 'https://schema.org',
@@ -49,7 +46,7 @@
     :title="mb_strlen($post->seo_title) <= 48 ? $post->seo_title.' - phuonghihi' : $post->seo_title"
     :description="$post->seo_description"
     :canonical="$canonical"
-    :og-image="$post->thumbnail ? url($post->thumbnail) : null"
+    :og-image="url($post->cover_url)"
     og-type="article"
 >
     <x-slot:head>
@@ -85,9 +82,8 @@
                 </p>
             </header>
 
-            @if ($post->thumbnail)
-                <img src="{{ $post->thumbnail }}" alt="{{ $post->title }}" class="mt-6 w-full rounded-2xl border border-line" />
-            @endif
+            {{-- Our own covers are all 16:9: reserving the space keeps the text from jumping. --}}
+            <img src="{{ $post->cover_url }}" alt="{{ $post->title }}" class="mt-6 w-full {{ $post->thumbnail ? '' : 'aspect-video' }} rounded-2xl border border-line" />
 
             <p class="mt-6 text-base text-ink leading-relaxed font-medium">{{ $post->excerpt }}</p>
 

@@ -7,7 +7,7 @@
 
         <title>{{ $title ?? 'Admin - phuonghihi' }}</title>
 
-        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-icon.svg') }}">
+        @include('layouts.icons')
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 #[Fillable(['category_id', 'brand_id', 'series_id', 'name', 'slug', 'description', 'specifications', 'spec_highlights', 'base_price', 'compare_at_price', 'thumbnail', 'thumbnail_thumb', 'status', 'is_featured', 'featured_tagline', 'search_text'])]
@@ -302,6 +303,67 @@ class Product extends Model
         $cases = collect($ranked)->map(fn ($id, $rank) => 'WHEN '.(int) $id.' THEN '.$rank)->implode(' ');
 
         return $query->orderByRaw("CASE products.id {$cases} ELSE ".count($ranked).' END')->latest();
+    }
+
+    /**
+     * The name of our own 3D render (public/images/products/<name>.webp), or
+     * null when the shop uploaded a photo or there is no picture at all.
+     */
+    public function getIllustrationAttribute(): ?string
+    {
+        return preg_match('#^/images/products/([a-z0-9-]+)\.webp$#D', (string) $this->thumbnail, $match) ? $match[1] : null;
+    }
+
+    /**
+     * The render in $color, full size and small; the first colour's when that
+     * one was never drawn. Only for a product with an `illustration`.
+     *
+     * @return array{url: string, thumb: string, alt: string}
+     */
+    public function illustrationIn(?string $color): array
+    {
+        $base = "/images/products/{$this->illustration}/".Str::slug((string) $color);
+        $drawn = is_file(public_path("{$base}.webp"));
+        $base = $drawn ? $base : "/images/products/{$this->illustration}";
+
+        return [
+            'url' => "{$base}.webp",
+            'thumb' => "{$base}-thumb.webp",
+            'alt' => $drawn ? "{$this->name} màu {$color}" : $this->name,
+        ];
+    }
+
+    /**
+     * The small picture lists show: the uploaded photo, else our render in
+     * $color (by default the version the product page opens on), else a plain
+     * grey phone. Relies on `variants` being eager-loaded.
+     */
+    public function picture(?string $color = null): string
+    {
+        if (! $this->illustration) {
+            return $this->thumbnail_thumb ?: $this->thumbnail ?: '/images/products/placeholder.svg';
+        }
+
+        return $this->illustrationIn($color ?? $this->cheapestMatchingVariant([])?->color)['thumb'];
+    }
+
+    /**
+     * The real tone of each colour of this model, keyed by colour name, from
+     * the data the renders were made with. Empty for a phone not in it.
+     *
+     * @return array<string, string>
+     */
+    public function colorTones(): array
+    {
+        return array_column(File::json(base_path('scripts/product-art.json'))['models'][$this->slug]['colors'] ?? [], 'back', 'name');
+    }
+
+    /** The render as a wide JPG for links shared on Zalo and Facebook. */
+    public function getShareImageAttribute(): ?string
+    {
+        $image = "/images/products/og/{$this->illustration}.jpg";
+
+        return $this->illustration && is_file(public_path($image)) ? $image : null;
     }
 
     /**
