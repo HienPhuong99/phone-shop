@@ -1,5 +1,6 @@
 {{-- Floating bar for the cross-page "so sánh" selection (Alpine.store('compare') in app.js). --}}
-<div
+<aside
+    aria-label="So sánh sản phẩm"
     x-data
     x-show="$store.compare.items.length > 0"
     x-cloak
@@ -32,4 +33,4 @@
             So sánh ngay
         </a>
     </div>
-</div>
+</aside>
