@@ -112,7 +112,7 @@
 
                     @foreach ($cart->items as $item)
                         <div class="flex justify-between gap-3 text-sm">
-                            <span class="text-ink-soft">{{ $item->variant->product->name }} ({{ $item->variant->label }}) x{{ $item->quantity }}</span>
+                            <span class="text-ink-soft min-w-0 break-words">{{ $item->variant->product->name }} ({{ $item->variant->label }}) x{{ $item->quantity }}</span>
                             <span class="text-ink font-medium shrink-0 whitespace-nowrap">{{ number_format($item->quantity * $item->variant->price, 0, ',', '.') }}đ</span>
                         </div>
                     @endforeach

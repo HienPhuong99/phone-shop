@@ -45,4 +45,10 @@
     [x-cloak] {
         display: none !important;
     }
+
+    /* Names, addresses and titles come from people: a long word with no space
+       (a model code, a pasted link) wraps instead of widening the page. */
+    body {
+        overflow-wrap: break-word;
+    }
 }
