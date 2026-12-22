@@ -24,7 +24,7 @@ class ImageUploadService
      *
      * @var list<string>
      */
-    public const RULE = ['image', 'mimes:jpg,jpeg,png,webp,gif', 'dimensions:max_width=6000,max_height=6000', 'max:4096'];
+    public const RULE = ['image', 'mimes:jpg,jpeg,png,webp,gif', 'dimensions:max_width=6000,max_height=6000', 'max:12288'];
 
     /** @var list<string> */
     private const OPTIMIZABLE_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];

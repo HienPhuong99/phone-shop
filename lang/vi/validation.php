@@ -159,8 +159,8 @@ return [
     'url' => ':Attribute không giống với định dạng một URL.',
     'uuid' => ':Attribute phải là một chuỗi UUID hợp lệ.',
     'custom' => [
-        'image' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.'],
-        'thumbnail' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.'],
+        'image' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.', 'max' => 'Ảnh nặng quá 12 MB, hãy chọn ảnh nhẹ hơn.', 'uploaded' => 'Ảnh chưa tải lên được (có thể nặng quá 12 MB hoặc mạng chập chờn), hãy thử lại.'],
+        'thumbnail' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.', 'max' => 'Ảnh nặng quá 12 MB, hãy chọn ảnh nhẹ hơn.', 'uploaded' => 'Ảnh chưa tải lên được (có thể nặng quá 12 MB hoặc mạng chập chờn), hãy thử lại.'],
         'phone' => [
             'regex' => 'Số điện thoại không hợp lệ, ví dụ 0912 345 678.',
         ],

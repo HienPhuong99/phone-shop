@@ -598,6 +598,14 @@ class ProductManagementTest extends TestCase
             'image' => UploadedFile::fake()->image('huge.png', 7000, 10),
         ])->assertSessionHasErrors(['image' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.']);
 
+        // A phone photo of ~10 MB is fine; past 12 MB the message says so in MB, not kilobytes.
+        $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
+            'image' => UploadedFile::fake()->image('IMG_0002.jpg', 400, 300)->size(10 * 1024),
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
+            'image' => UploadedFile::fake()->image('IMG_0003.jpg', 400, 300)->size(13 * 1024),
+        ])->assertSessionHasErrors(['image' => 'Ảnh nặng quá 12 MB, hãy chọn ảnh nhẹ hơn.']);
+
         // An SVG can carry script; it is refused, and the service never stores a file as uploaded.
         $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
         $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), ['image' => $svg])
