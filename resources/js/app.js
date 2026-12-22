@@ -72,7 +72,17 @@ Alpine.store('compare', {
 
 // On a slow phone network a second tap re-sends a POST: the same photo added
 // twice, a cart line +2, a coupon/brand "already exists". Every POST form sends
-// once and its button shows it is working; reset when the page returns from history.
+// once and its button shows it is working. Unlocked again when the page returns
+// from history, and after a while in case the load was stopped (no event fires).
+const unlockForm = (form) => {
+    delete form.dataset.sending;
+    form.querySelectorAll("button[aria-busy=true]").forEach((button) => {
+        button.removeAttribute("aria-busy");
+        button.style.opacity = "";
+        if (button.dataset.label) button.textContent = button.dataset.label;
+    });
+};
+
 document.addEventListener("submit", (event) => {
     const form = event.target;
     if (event.defaultPrevented || form.method !== "post") return;
@@ -80,27 +90,21 @@ document.addEventListener("submit", (event) => {
         event.preventDefault();
         return;
     }
+    const upload = form.enctype === "multipart/form-data";
     form.dataset.sending = "1";
     form.querySelectorAll("button[type=submit]").forEach((button) => {
         button.setAttribute("aria-busy", "true");
         button.style.opacity = "0.6";
-        if (form.enctype === "multipart/form-data" && button.children.length === 0) {
+        if (upload && button.children.length === 0) {
             button.dataset.label = button.textContent;
             button.textContent = "Đang tải lên…";
         }
     });
+    setTimeout(() => unlockForm(form), upload ? 60000 : 10000);
 });
 
 window.addEventListener("pageshow", (event) => {
-    if (!event.persisted) return;
-    document.querySelectorAll("form[data-sending]").forEach((form) => {
-        delete form.dataset.sending;
-        form.querySelectorAll("button[aria-busy=true]").forEach((button) => {
-            button.removeAttribute("aria-busy");
-            button.style.opacity = "";
-            if (button.dataset.label) button.textContent = button.dataset.label;
-        });
-    });
+    if (event.persisted) document.querySelectorAll("form[data-sending]").forEach(unlockForm);
 });
 
 Alpine.start();
