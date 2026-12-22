@@ -12,6 +12,9 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-gray-100 text-gray-900">
+        <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-gray-900 focus:shadow-lg focus:ring-2 focus:ring-[#FF6B4A] focus:outline-none">
+            Bỏ qua tới nội dung chính
+        </a>
         <div class="min-h-screen md:flex">
             <aside class="md:w-56 bg-gray-900 text-gray-300 md:flex-shrink-0">
                 <div class="px-4 py-4 border-b border-gray-800 flex items-center gap-2.5">
@@ -38,14 +41,15 @@
                         ];
                     @endphp
                     @foreach ($links as $link)
-                        <a href="{{ route($link['route']) }}" class="block shrink-0 whitespace-nowrap px-4 py-2 text-sm {{ request()->routeIs($link['route'].'*') || request()->routeIs(str_replace('.index', '.*', $link['route'])) ? 'bg-gray-800 text-white' : 'hover:bg-gray-800 hover:text-white' }}">
+                        @php($isActive = request()->routeIs($link['route'].'*') || request()->routeIs(str_replace('.index', '.*', $link['route'])))
+                        <a href="{{ route($link['route']) }}" @if ($isActive) aria-current="page" @endif class="block shrink-0 whitespace-nowrap px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF6B4A] {{ $isActive ? 'bg-gray-800 text-white' : 'hover:bg-gray-800 hover:text-white' }}">
                             {{ $link['label'] }}
                         </a>
                     @endforeach
-                    <a href="{{ route('home') }}" class="md:hidden block shrink-0 whitespace-nowrap px-4 py-2 text-sm text-gray-400 hover:text-white">&larr; Về cửa hàng</a>
+                    <a href="{{ route('home') }}" class="md:hidden block shrink-0 whitespace-nowrap px-4 py-2 text-sm text-gray-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF6B4A]">&larr; Về cửa hàng</a>
                 </nav>
                 <div class="hidden md:block mt-8 px-4">
-                    <a href="{{ route('home') }}" class="text-xs text-gray-400 hover:text-white">&larr; Về cửa hàng</a>
+                    <a href="{{ route('home') }}" class="text-xs text-gray-400 hover:text-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B4A]">&larr; Về cửa hàng</a>
                 </div>
             </aside>
 
@@ -55,7 +59,7 @@
                     <div class="text-sm text-gray-500 max-w-[12rem] truncate" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</div>
                 </header>
 
-                <main class="flex-1 p-4 sm:p-6">
+                <main id="admin-main" tabindex="-1" class="flex-1 p-4 sm:p-6 focus:outline-none">
                     @if (session('status'))
                         <div role="status" class="mb-4 bg-green-50 text-green-800 border border-green-200 rounded-md px-4 py-3 text-sm">
                             {{ session('status') }}

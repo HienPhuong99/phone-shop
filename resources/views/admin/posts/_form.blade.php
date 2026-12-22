@@ -105,8 +105,8 @@
 
             @foreach ($faqRows as $index => $faq)
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <x-text-input name="faqs[{{ $index }}][question]" class="block w-full text-sm" :value="$faq['question'] ?? ''" placeholder="Câu hỏi {{ $index + 1 }}" />
-                    <textarea name="faqs[{{ $index }}][answer]" rows="2" class="sm:col-span-2 block w-full rounded-md border-gray-300 text-sm" placeholder="Câu trả lời {{ $index + 1 }}">{{ $faq['answer'] ?? '' }}</textarea>
+                    <x-text-input name="faqs[{{ $index }}][question]" class="block w-full text-sm" :value="$faq['question'] ?? ''" placeholder="Câu hỏi {{ $index + 1 }}" aria-label="Câu hỏi thường gặp {{ $index + 1 }}" />
+                    <textarea name="faqs[{{ $index }}][answer]" rows="2" class="sm:col-span-2 block w-full rounded-md border-gray-300 text-sm" placeholder="Câu trả lời {{ $index + 1 }}" aria-label="Câu trả lời thường gặp {{ $index + 1 }}">{{ $faq['answer'] ?? '' }}</textarea>
                 </div>
             @endforeach
         </div>

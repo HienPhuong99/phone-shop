@@ -206,7 +206,7 @@
                             <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" onsubmit="return confirm('Xoá ảnh này?')" class="absolute top-1 right-1">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" aria-label="Xoá ảnh" class="bg-white/90 text-red-600 text-xs rounded-full w-5 h-5">×</button>
+                                <button type="submit" aria-label="Xoá ảnh" class="relative flex items-center justify-center bg-white/90 text-red-600 text-sm leading-none rounded-full w-7 h-7 before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">×</button>
                             </form>
                         </div>
                     @endforeach

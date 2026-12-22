@@ -30,8 +30,8 @@
                     <form method="POST" action="{{ route('admin.products.toggle-featured', $product) }}">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" title="{{ $product->is_featured ? 'Bỏ nổi bật' : 'Thêm vào nổi bật' }}" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] {{ $product->is_featured ? 'text-amber-400' : 'text-gray-300' }} hover:text-amber-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                        <button type="submit" aria-pressed="{{ $product->is_featured ? 'true' : 'false' }}" title="{{ $product->is_featured ? 'Bỏ nổi bật' : 'Thêm vào nổi bật' }}" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] {{ $product->is_featured ? 'text-amber-400' : 'text-gray-300' }} hover:text-amber-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="w-5 h-5">
                                 <path d="M10 1.5l2.6 5.27 5.82.85-4.21 4.1 1 5.8L10 14.8l-5.21 2.74 1-5.8-4.21-4.1 5.82-.85L10 1.5z" />
                             </svg>
                             {{-- A bare star means nothing on a phone, where the title never shows. --}}

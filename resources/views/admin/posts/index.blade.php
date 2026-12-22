@@ -5,7 +5,7 @@
     </div>
 
     <form method="GET" class="mb-4">
-        <input type="search" name="search" value="{{ request('search') }}" placeholder="Tìm theo tiêu đề..."
+        <input type="search" name="search" value="{{ request('search') }}" placeholder="Tìm theo tiêu đề..." aria-label="Tìm bài viết"
                class="w-full max-w-sm rounded-md border-gray-300 text-sm">
         @if ($activeState)
             <input type="hidden" name="trang-thai" value="{{ $activeState }}">
