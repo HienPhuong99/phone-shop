@@ -16,7 +16,7 @@
 @endphp
 
 <div class="group relative bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
-    <a href="{{ route('products.show', $product->listed_variant ? ['product' => $product->slug, 'phien-ban' => $product->listed_variant->id] : $product->slug) }}" class="block">
+    <a href="{{ route('products.show', $product->listed_variant ? ['product' => $product->slug, 'phien-ban' => $product->listed_variant->id] : $product->slug) }}" class="block focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-20 focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand focus-visible:after:content-['']">
         <div class="relative aspect-square bg-white border-b border-line/60 flex items-center justify-center overflow-hidden p-4 sm:p-5">
             @if ($onSale)
                 <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-[#C2410C] text-white text-[11px] font-bold">Giảm {{ $product->discount_percent }}%</span>
@@ -29,7 +29,7 @@
             <h3 class="mt-1 text-sm font-semibold text-ink group-hover:text-brand transition truncate">{{ $product->name }}</h3>
 
             @if ($cardColors->isNotEmpty())
-                <div class="mt-2 flex items-center gap-1.5" aria-label="Các màu hiện có">
+                <div class="mt-2 flex items-center gap-1.5" role="img" aria-label="Màu sắc: {{ $cardColors->implode(', ') }}">
                     @foreach ($cardColors->take(5) as $color)
                         <span
                             title="{{ $color }}"
@@ -83,7 +83,7 @@
         })"
         :aria-pressed="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}).toString()"
         :class="$store.compare.has({{ Illuminate\Support\Js::from($product->slug) }}) ? 'border-brand bg-brand/5 text-brand' : 'border-line bg-white text-ink-soft'"
-        class="absolute bottom-4 right-4 flex items-center gap-1.5 before:absolute before:-inset-2 before:content-[''] text-[11px] font-semibold border rounded-lg px-2 py-1 transition"
+        class="absolute bottom-4 right-4 flex items-center gap-1.5 before:absolute before:-inset-2 before:content-[''] text-[11px] font-semibold border rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 transition"
     >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <rect x="4" y="4" width="16" height="16" rx="4" />

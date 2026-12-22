@@ -102,14 +102,14 @@
         },
     }"
     @keydown.escape="open = false; closeMobile()"
-    class="relative flex-1 sm:max-w-xl"
+    class="relative flex-1 min-w-0 sm:max-w-xl"
 >
     {{-- Desktop bar --}}
     {{-- Outside handlers sit on the wrapper, not the dropdown: the input is outside the dropdown, so
          clicking it counted as an outside click and closed what its own focus had just opened
          (Safari). Focus leaving with no relatedTarget (Safari mouse clicks) is left to click.outside. --}}
     <div class="hidden sm:block relative" @click.outside="open = false" @focusout="if ($event.relatedTarget && ! $el.contains($event.relatedTarget)) open = false">
-        <div class="flex items-center gap-2.5 h-[46px] px-4 bg-white rounded-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.28)] focus-within:shadow-[0_0_0_2px_rgba(255,255,255,0.6)] transition">
+        <div class="flex items-center gap-2.5 h-[46px] px-4 bg-white rounded-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.28)] focus-within:shadow-none focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-brand transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-[19px] w-[19px] shrink-0 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="7" />
                 <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
@@ -118,8 +118,10 @@
                 type="text"
                 name="q"
                 x-model="q"
+                @input="open = true"
                 @input.debounce.250ms="search()"
                 @focus="open = true"
+                @click="open = true"
                 role="combobox"
                 aria-label="Tìm sản phẩm"
                 aria-autocomplete="list"
@@ -182,7 +184,7 @@
                             </span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-sm font-semibold text-ink truncate" x-text="item.name"></span>
-                                <span class="block text-xs text-ink-soft mt-0.5" x-text="item.series"></span>
+                                <span class="block text-xs mt-0.5" :class="highlighted === index ? 'text-slate-700' : 'text-ink-soft'" x-text="item.series"></span>
                             </span>
                             <span class="text-right shrink-0">
                                 <span class="block text-sm font-bold text-brand" x-text="new Intl.NumberFormat('vi-VN').format(item.price) + 'đ'"></span>

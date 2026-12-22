@@ -10,7 +10,7 @@
             href="{{ route('products.show', $product->slug) }}"
             x-show="active === {{ $index }}"
             @if ($index > 0) x-cloak @endif
-            class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 pb-12 group"
+            class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 pb-12 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand group"
         >
             <div class="h-44 sm:h-64 xl:h-80 w-full flex items-center justify-center">
                 <img src="{{ $product->picture() }}" alt="{{ $product->name }}" class="h-full max-w-full object-contain group-hover:scale-105 transition" />
@@ -31,7 +31,7 @@
         <button
             type="button"
             @click.prevent="active = (active - 1 + count) % count"
-            class="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-line shadow-sm flex items-center justify-center text-ink hover:border-brand hover:text-brand transition"
+            class="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-line shadow-sm flex items-center justify-center text-ink hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 transition"
             aria-label="Sản phẩm trước"
         >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6" /></svg>
@@ -39,7 +39,7 @@
         <button
             type="button"
             @click.prevent="active = (active + 1) % count"
-            class="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-line shadow-sm flex items-center justify-center text-ink hover:border-brand hover:text-brand transition"
+            class="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-line shadow-sm flex items-center justify-center text-ink hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 transition"
             aria-label="Sản phẩm tiếp theo"
         >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6" /></svg>
@@ -51,7 +51,7 @@
                     type="button"
                     @click.prevent="active = {{ $index }}"
                     :class="active === {{ $index }} ? 'w-5 bg-brand' : 'w-1.5 bg-line'"
-                    class="box-content h-1.5 p-[9px] bg-clip-content rounded-full transition-all"
+                    class="box-content h-1.5 p-[9px] bg-clip-content rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all"
                     aria-label="Xem sản phẩm {{ $index + 1 }}"
                 ></button>
             @endforeach

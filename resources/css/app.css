@@ -32,6 +32,10 @@
  * layer, the text-sm on each field always won and this never applied.
  */
 @media (max-width: 639.98px) {
+    html {
+        scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+    }
+
     input,
     select,
     textarea {
