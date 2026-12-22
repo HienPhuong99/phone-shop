@@ -148,8 +148,9 @@
             </template>
 
             <template x-if="q.trim().length >= 2 && !loading && results.length > 0">
-                <div role="listbox" aria-label="Sản phẩm phù hợp">
+                <div>
                     <p class="px-4 pt-3 pb-1 text-xs font-bold tracking-wide uppercase text-ink-soft">Sản phẩm phù hợp</p>
+                    <div role="listbox" aria-label="Sản phẩm phù hợp">
                     <template x-for="(item, index) in results" :key="item.slug">
                         <a
                             :href="item.url"
@@ -178,6 +179,7 @@
                             </span>
                         </a>
                     </template>
+                    </div>
                     <button
                         type="button"
                         @click="submit()"

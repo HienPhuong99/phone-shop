@@ -54,15 +54,6 @@ class CompareTest extends TestCase
         $response->assertSee('Chọn ít nhất 2 sản phẩm');
     }
 
-    public function test_the_floating_compare_bar_is_a_named_landmark(): void
-    {
-        $this->makeProduct();
-
-        // Screen reader users jump between landmarks; a bare <div> would be skipped.
-        $this->get(route('products.index'))->assertOk()
-            ->assertSee('<aside'."\n".'    aria-label="So sánh sản phẩm"', false);
-    }
-
     public function test_compares_the_union_of_spec_labels_showing_a_dash_for_missing_ones(): void
     {
         $a = $this->makeProduct(['name' => 'iPhone A', 'slug' => 'iphone-a']);

@@ -1,0 +1,56 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductSeries;
+use App\Models\ProductVariant;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Pieces that only show in some states (a filled cart, an open sheet, a
+ * suggestion list), so a page-load accessibility scan never sees them.
+ */
+class ScreenReaderMarkupTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_floating_and_sheet_pieces_sit_in_named_landmarks(): void
+    {
+        $html = $this->get(route('products.index'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<aside\s+aria-label="So sánh sản phẩm"/', $html);
+        $this->assertMatchesRegularExpression('/id="account-sheet"\s+role="dialog"\s+aria-label="Tài khoản"/', $html);
+    }
+
+    public function test_the_suggestion_listbox_holds_only_its_options(): void
+    {
+        $html = $this->get(route('home'))->assertOk()->getContent();
+
+        // Heading and "see all" button outside the listbox, options inside.
+        $this->assertMatchesRegularExpression('#<div role="listbox" aria-label="Sản phẩm phù hợp">\s*<template x-for="\(item, index\) in results"#', $html);
+    }
+
+    public function test_the_cart_links_say_the_count_once_in_their_visible_label(): void
+    {
+        $product = Product::create([
+            'category_id' => Category::create(['name' => 'Điện thoại', 'slug' => 'dien-thoai'])->id,
+            'brand_id' => Brand::create(['name' => 'Apple', 'slug' => 'apple'])->id,
+            'series_id' => ProductSeries::create(['name' => 'iPhone 15 Series', 'slug' => 'iphone-15-series'])->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 15000000, 'status' => 'active',
+        ]);
+        $variant = ProductVariant::create(['product_id' => $product->id, 'color' => 'Đen', 'storage' => '128GB', 'price' => 15000000, 'sku' => 'SKU-A11Y', 'stock_quantity' => 5]);
+        $this->post(route('cart.store'), ['variant_id' => $variant->id, 'quantity' => 2]);
+
+        $html = $this->get(route('home'))->assertOk()->getContent();
+
+        // An aria-label would hide the visible badge from voice control; the
+        // badge itself is aria-hidden so the count is not read twice.
+        $this->assertSame(2, substr_count($html, 'sr-only">Giỏ hàng (2 sản phẩm)') + substr_count($html, 'Giỏ hàng<span class="sr-only"> (2 sản phẩm)'));
+        $this->assertSame(2, preg_match_all('/<span aria-hidden="true" class="absolute[^"]*">2<\/span>/', $html));
+        $this->assertStringNotContainsString('aria-label="Giỏ hàng', $html);
+    }
+}
