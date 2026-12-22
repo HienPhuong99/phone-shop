@@ -110,6 +110,7 @@
                 aria-label="Tìm sản phẩm"
                 aria-autocomplete="list"
                 aria-controls="search-suggestions"
+                aria-expanded="false"
                 :aria-expanded="open.toString()"
                 :aria-activedescendant="highlighted >= 0 && results.length ? 'search-option-' + highlighted : null"
                 @keydown.down.prevent="moveHighlight(1)"

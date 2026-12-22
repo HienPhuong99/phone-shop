@@ -31,6 +31,8 @@ class ScreenReaderMarkupTest extends TestCase
     {
         $html = $this->get(route('home'))->assertOk()->getContent();
 
+        // A combobox states it is closed before Alpine runs, not only once it does.
+        $this->assertMatchesRegularExpression('/role="combobox"[^>]*\saria-expanded="false"/', $html);
         // Heading and "see all" button outside the listbox, options inside.
         $this->assertMatchesRegularExpression('#<div role="listbox" aria-label="Sản phẩm phù hợp">\s*<template x-for="\(item, index\) in results"#', $html);
     }

@@ -19,6 +19,7 @@
                     <div>
                         <x-input-label for="category_id" value="Danh mục" />
                         <select id="category_id" name="category_id" class="block mt-1 w-full rounded-md border-gray-300" required>
+                            <option value="">— Chọn —</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}" {{ old('category_id', $product->category_id) == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                             @endforeach
@@ -27,6 +28,7 @@
                     <div>
                         <x-input-label for="brand_id" value="Thương hiệu" />
                         <select id="brand_id" name="brand_id" class="block mt-1 w-full rounded-md border-gray-300" required>
+                            <option value="">— Chọn —</option>
                             @foreach ($brands as $brand)
                                 <option value="{{ $brand->id }}" {{ old('brand_id', $product->brand_id) == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
                             @endforeach
@@ -35,6 +37,7 @@
                     <div>
                         <x-input-label for="series_id" value="Dòng sản phẩm" />
                         <select id="series_id" name="series_id" class="block mt-1 w-full rounded-md border-gray-300" required>
+                            <option value="">— Chọn —</option>
                             @foreach ($allSeries as $item)
                                 <option value="{{ $item->id }}" {{ old('series_id', $product->series_id) == $item->id ? 'selected' : '' }}>{{ $item->name }}</option>
                             @endforeach

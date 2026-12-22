@@ -74,7 +74,7 @@
                             </div>
                             <div>
                                 <x-input-label for="address_line" value="Địa chỉ (số nhà, đường, phường/xã)" />
-                                <x-text-input id="address_line" name="address_line" autocomplete="street-address" @focus="selectedAddressId = null" class="block mt-1 w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand" :value="old('address_line')" />
+                                <x-text-input id="address_line" name="address_line" autocomplete="address-line1" @focus="selectedAddressId = null" class="block mt-1 w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand" :value="old('address_line')" />
                             </div>
                             <div>
                                 <x-input-label for="province" value="Tỉnh / Thành phố" />

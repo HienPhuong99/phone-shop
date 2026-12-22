@@ -42,6 +42,7 @@
                     <x-input-label for="topic" value="3. Chủ đề" />
                     <p class="text-xs text-gray-600 mt-0.5">Quyết định bài nằm ở tab nào ngoài trang tin tức.</p>
                     <select id="topic" name="topic" class="block mt-1.5 w-full rounded-md border-gray-300 text-sm" required>
+                        <option value="">— Chọn —</option>
                         @foreach (App\Models\Post::TOPICS as $value => $label)
                             <option value="{{ $value }}" @selected(old('topic', $post->topic ?? 'tu-van') === $value)>{{ $label }}</option>
                         @endforeach
