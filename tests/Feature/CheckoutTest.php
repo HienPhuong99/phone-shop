@@ -266,7 +266,7 @@ class CheckoutTest extends TestCase
         // looked for it and found none.
         $raced = false;
         DB::listen(function ($query) use (&$raced) {
-            if (! $raced && str_starts_with($query->sql, 'select') && str_contains($query->sql, '"carts"')) {
+            if (! $raced && str_starts_with($query->sql, 'select') && preg_match('/["`]carts["`]/', $query->sql)) {
                 $raced = true;
                 Cart::create(['user_id' => $this->user->id]);
             }
@@ -276,6 +276,7 @@ class CheckoutTest extends TestCase
             ->post('/gio-hang', ['variant_id' => $this->variant->id, 'quantity' => 1])
             ->assertSessionHas('status', 'Đã thêm vào giỏ hàng.');
 
+        $this->assertTrue($raced);
         $this->assertSame(1, Cart::where('user_id', $this->user->id)->count());
         $this->assertSame(1, (int) Cart::firstWhere('user_id', $this->user->id)->items()->sum('quantity'));
     }
