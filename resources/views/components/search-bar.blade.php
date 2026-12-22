@@ -83,8 +83,22 @@
             this.$nextTick(() => this.$refs.mobileInput?.focus());
         },
         closeMobile() {
+            if (this.mobileOpen) this.$nextTick(() => this.$refs.mobileButton.focus());
             this.mobileOpen = false;
             this.open = false;
+        },
+        // The overlay covers the whole page: Tab cycles inside it, never onto what is hidden behind.
+        trapMobile(event) {
+            const items = [...this.$refs.mobileOverlay.querySelectorAll('button, a[href], input')].filter((el) => el.offsetParent !== null);
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (! this.$refs.mobileOverlay.contains(document.activeElement) || (! event.shiftKey && document.activeElement === last)) {
+                event.preventDefault();
+                first.focus();
+            } else if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            }
         },
     }"
     @keydown.escape="open = false; closeMobile()"
@@ -203,7 +217,7 @@
     </div>
 
     {{-- Mobile trigger --}}
-    <button type="button" @click="openMobile()" class="sm:hidden text-white/80 hover:text-white transition" aria-label="Tìm kiếm">
+    <button type="button" x-ref="mobileButton" @click="openMobile()" class="sm:hidden text-white/80 hover:text-white transition" aria-label="Tìm kiếm">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
             <circle cx="11" cy="11" r="7" />
             <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
@@ -214,6 +228,11 @@
     <div
         x-show="mobileOpen"
         x-cloak
+        x-ref="mobileOverlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tìm kiếm"
+        @keydown.tab.window="mobileOpen && trapMobile($event)"
         class="sm:hidden fixed inset-0 z-50 bg-white flex flex-col [padding-top:env(safe-area-inset-top)]"
     >
         <div class="bg-brand px-3 pt-2.5 pb-3 flex items-center gap-2.5 shrink-0">

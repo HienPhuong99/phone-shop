@@ -31,6 +31,8 @@ class ScreenReaderMarkupTest extends TestCase
     {
         $html = $this->get(route('home'))->assertOk()->getContent();
 
+        // The phone search covers the page: a modal dialog, so Tab stays inside it.
+        $this->assertMatchesRegularExpression('/x-ref="mobileOverlay"\s+role="dialog"\s+aria-modal="true"/', $html);
         // A combobox states it is closed before Alpine runs, not only once it does.
         $this->assertMatchesRegularExpression('/role="combobox"[^>]*\saria-expanded="false"/', $html);
         // Heading and "see all" button outside the listbox, options inside.
