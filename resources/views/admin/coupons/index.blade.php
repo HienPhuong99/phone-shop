@@ -7,7 +7,7 @@
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
         @forelse ($coupons as $coupon)
             <div class="flex items-center justify-between p-4">
-                <div>
+                <div class="min-w-0">
                     <p class="font-medium text-gray-900 font-mono">{{ $coupon->code }}</p>
                     <p class="text-sm text-gray-500">
                         {{ $coupon->type === 'percent' ? 'Giảm '.rtrim(rtrim(number_format($coupon->value, 2), '0'), '.').'%' : 'Giảm '.number_format($coupon->value, 0, ',', '.').'đ' }}
