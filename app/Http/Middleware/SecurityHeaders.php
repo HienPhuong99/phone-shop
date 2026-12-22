@@ -33,9 +33,10 @@ class SecurityHeaders
         // because checkout redirects the form to VNPay.
         $response->headers->set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
 
-        // A signed-in page (orders, addresses, profile) or a guest order link must not be
-        // kept by the browser: on a shared phone, Back after logout would show it again.
-        if ($request->user() || $request->routeIs('orders.guest-show')) {
+        // A signed-in page (orders, addresses, profile), a guest order or VNPay result, or a
+        // password-reset page (token in it) must not be kept by the browser: on a
+        // shared phone, Back after logout would show it again.
+        if ($request->user() || $request->routeIs('orders.guest-show', 'vnpay.return', 'password.reset')) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
 

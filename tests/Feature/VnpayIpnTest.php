@@ -123,7 +123,8 @@ class VnpayIpnTest extends TestCase
         $this->get('/vnpay/ipn?'.http_build_query($params, '', '&', PHP_QUERY_RFC1738))->assertJson(['RspCode' => '00']);
         $this->assertSame(Order::STATUS_PAID, $this->order->fresh()->status);
 
-        $this->get('/vnpay/return?'.http_build_query($params, '', '&', PHP_QUERY_RFC1738))->assertOk()->assertSee($this->order->order_code);
+        $this->get('/vnpay/return?'.http_build_query($params, '', '&', PHP_QUERY_RFC1738))->assertOk()->assertSee($this->order->order_code)
+            ->assertHeader('Cache-Control', 'no-store, private');
     }
 
     public function test_ipn_rejects_tampered_signature(): void

@@ -42,6 +42,8 @@ class PasswordResetTest extends TestCase
             $response = $this->get('/reset-password/'.$notification->token);
 
             $response->assertStatus(200);
+            // The token is in the page: not kept in the browser cache.
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
 
             return true;
         });
