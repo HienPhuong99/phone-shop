@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Notifications\OrderStatusChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -211,6 +212,27 @@ class OrderManagementTest extends TestCase
         $this->artisan('orders:expire-unpaid')->assertSuccessful();
 
         $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
+        $this->assertSame(3, $this->variant->fresh()->stock_quantity);
+    }
+
+    public function test_an_order_paid_after_the_expiry_list_was_read_is_left_alone(): void
+    {
+        $this->order->update(['payment_method' => 'vnpay']);
+        $this->order->forceFill(['created_at' => now()->subMinutes(ExpireUnpaidOrders::MINUTES + 1)])->save();
+
+        // VNPay's IPN settles the order right after the command picked it.
+        $paid = false;
+        DB::listen(function ($query) use (&$paid) {
+            if (! $paid && str_starts_with($query->sql, 'select "id" from "orders"')) {
+                $paid = true;
+                DB::table('orders')->where('id', $this->order->id)->update(['status' => Order::STATUS_PAID]);
+            }
+        });
+
+        $this->artisan('orders:expire-unpaid')->assertSuccessful();
+
+        $this->assertTrue($paid);
+        $this->assertSame(Order::STATUS_PAID, $this->order->fresh()->status);
         $this->assertSame(3, $this->variant->fresh()->stock_quantity);
     }
 

@@ -119,6 +119,24 @@ class ReviewTest extends TestCase
         $this->assertDatabaseHas('reviews', ['rating' => 5]);
     }
 
+    public function test_a_double_submit_that_passes_the_check_together_keeps_one_review(): void
+    {
+        $this->createOrder(Order::STATUS_COMPLETED);
+
+        // The other click's insert lands between this request's check and its save.
+        Review::creating(function () {
+            Review::withoutEvents(fn () => Review::forceCreate([
+                'product_id' => $this->product->id, 'user_id' => $this->user->id, 'rating' => 5,
+            ]));
+        });
+
+        $this->actingAs($this->user)->post(route('reviews.store', $this->product), ['rating' => 3])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Bạn đã đánh giá sản phẩm này rồi.');
+        $this->assertDatabaseCount('reviews', 1);
+        $this->assertDatabaseHas('reviews', ['rating' => 5]);
+    }
+
     public function test_rating_must_be_between_one_and_five(): void
     {
         $this->createOrder(Order::STATUS_COMPLETED);

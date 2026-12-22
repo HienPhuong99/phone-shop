@@ -393,6 +393,18 @@ class CheckoutTest extends TestCase
         $this->assertNull(Cart::find($guest->id));
     }
 
+    public function test_logging_in_with_a_guest_cart_that_is_already_gone_changes_nothing(): void
+    {
+        // The session still names a cart that was cleaned up or merged meanwhile.
+        $this->withSession(['cart_session_id' => 'guest-session-gone'])
+            ->post('/login', ['email' => $this->user->email, 'password' => 'password'])
+            ->assertRedirect()
+            ->assertSessionMissing('status');
+
+        $this->assertAuthenticatedAs($this->user);
+        $this->assertSame(0, Cart::count());
+    }
+
     public function test_the_second_of_a_double_submit_lands_on_the_order_the_first_one_placed(): void
     {
         $data = [
