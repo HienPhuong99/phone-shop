@@ -25,6 +25,9 @@ ol,
 blockquote {
     line-height: 1.4;
     text-align: start;
+    /* A model code or pasted map link with no space wraps instead of widening the mail. */
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 
 a {

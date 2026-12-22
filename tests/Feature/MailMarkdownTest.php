@@ -30,6 +30,8 @@ class MailMarkdownTest extends TestCase
         foreach ([$orderMail, $changedMail] as $html) {
             $this->assertStringNotContainsString('href="http://evil.test', $html);
             $this->assertStringContainsString('[Bấm](http://evil.test)', $html);
+            // A long word (model code, pasted link) wraps on a phone instead of widening the mail.
+            $this->assertMatchesRegularExpression('/<p[^>]*word-break: break-word/', $html);
         }
     }
 }
