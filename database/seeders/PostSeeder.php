@@ -83,7 +83,7 @@ BODY,
                 'body' => <<<'BODY'
 Kiểm tra một chiếc iPhone mất khoảng năm phút và chỉ cần chính chiếc máy đó cùng kết nối mạng. Sáu bước dưới đây đi từ thứ dễ làm giả nhất đến thứ khó làm giả nhất, làm đủ cả sáu bước trước khi chuyển tiền.
 ## Bước 1: So số IMEI ở ba nơi
-Bấm gọi **\*#06#** để máy hiện số IMEI, rồi so với số in trên khay SIM và số trong Cài đặt > Cài đặt chung > Giới thiệu. Ba số phải trùng nhau. Lệch một chữ số nghĩa là máy đã bị can thiệp phần cứng.
+Bấm gọi **\*#06#** để máy hiện số IMEI, rồi so với số trong Cài đặt > Cài đặt chung > Giới thiệu và số in trên hộp máy. Cả ba phải trùng nhau; máy hai SIM có hai số IMEI thì so từng số. Lệch một chữ số nghĩa là hộp không đi cùng máy, hoặc máy đã bị can thiệp. Nhiều đời iPhone 13 trở về trước còn khắc số này trên khay SIM; iPhone 14 trở đi thì không, nên không thấy số trên khay là bình thường.
 ## Bước 2: Tra bảo hành trên trang của Apple
 Nhập số IMEI vào trang kiểm tra bảo hành của Apple. Trang này cho bạn biết máy có tồn tại thật không, đã kích hoạt chưa và còn bao nhiêu ngày bảo hành. Máy mới nguyên seal mà đã kích hoạt từ lâu là dấu hiệu cần hỏi lại người bán.
 ## Bước 3: Xem tình trạng pin
@@ -99,7 +99,7 @@ Thử đăng ký một khuôn mặt mới để chắc chắn Face ID còn hoạ
 Khi mua máy tại [phuonghihi](/san-pham), toàn bộ các bước trên đã được kiểm tra trước khi máy lên kệ, và bạn vẫn được kiểm tra lại khi nhận hàng theo [chính sách đổi trả](/chinh-sach/doi-tra).
 BODY,
                 'faqs' => [
-                    ['question' => 'Bấm gì để xem số IMEI trên iPhone?', 'answer' => 'Mở ứng dụng Điện thoại và bấm *#06#, số IMEI sẽ hiện ra ngay. So số này với số in trên khay SIM và số trong Cài đặt > Giới thiệu.'],
+                    ['question' => 'Bấm gì để xem số IMEI trên iPhone?', 'answer' => 'Mở ứng dụng Điện thoại và bấm *#06#, số IMEI sẽ hiện ra ngay. So số này với số trong Cài đặt > Cài đặt chung > Giới thiệu và số in trên hộp máy.'],
                     ['question' => 'Làm sao biết iPhone đã bị thay màn hình hay pin?', 'answer' => 'Vào Cài đặt > Cài đặt chung > Giới thiệu, kéo xuống mục Lịch sử linh kiện và dịch vụ. Linh kiện không chính hãng sẽ được báo tại đây.'],
                     ['question' => 'Máy dính iCloud của người khác có dùng được không?', 'answer' => 'Không. Máy còn bị khoá vào tài khoản iCloud của chủ cũ sẽ không kích hoạt được, và chỉ chủ tài khoản đó mới gỡ được.'],
                 ],
@@ -173,7 +173,7 @@ BODY,
                 'focus_keyword' => 'mua iphone trả góp',
                 'excerpt' => 'Hai hình thức trả góp phổ biến, giấy tờ cần chuẩn bị cho từng hình thức, cách tự tính số tiền mỗi tháng và những khoản phí cần hỏi trước khi ký.',
                 'body' => <<<'BODY'
-Có hai đường trả góp: qua thẻ tín dụng và qua công ty tài chính. Trả góp qua thẻ tín dụng chỉ cần chiếc thẻ đang có hạn mức, duyệt ngay tại quầy. Trả góp qua công ty tài chính cần căn cước công dân, thường thêm một giấy tờ chứng minh thu nhập, và chờ duyệt khoảng 15 đến 30 phút.
+Có hai đường trả góp: qua thẻ tín dụng và qua công ty tài chính. Trả góp qua thẻ tín dụng chỉ cần chiếc thẻ đang có hạn mức, duyệt ngay tại quầy. Trả góp qua công ty tài chính cần căn cước công dân, thường thêm một giấy tờ tuỳ thân thứ hai, và được duyệt trong ngày.
 ## Trả góp qua thẻ tín dụng
 Ngân hàng chuyển khoản tiền máy thành các kỳ trả đều trên thẻ. Bạn cần thẻ tín dụng còn đủ hạn mức bằng giá máy. Hình thức này thường có kỳ 3, 6, 9 hoặc 12 tháng và là đường nhanh nhất.
 ## Trả góp qua công ty tài chính
@@ -196,7 +196,7 @@ BODY,
                 'faqs' => [
                     ['question' => 'Mua iPhone trả góp cần giấy tờ gì?', 'answer' => 'Qua thẻ tín dụng thì chỉ cần thẻ còn đủ hạn mức. Qua công ty tài chính thì cần căn cước công dân, thường thêm một giấy tờ tuỳ thân thứ hai và số điện thoại chính chủ.'],
                     ['question' => 'Trả góp 0% có thật sự không mất thêm đồng nào không?', 'answer' => 'Lãi suất 0% nghĩa là không tính lãi, nhưng vẫn có thể có phí chuyển đổi trả góp hoặc phí hồ sơ. Hãy hỏi tổng số tiền phải trả đến hết kỳ để biết chính xác.'],
-                    ['question' => 'Không có thẻ tín dụng thì trả góp được không?', 'answer' => 'Được, qua công ty tài chính. Hình thức này cần trả trước một phần giá máy và chờ duyệt hồ sơ khoảng 15 đến 30 phút.'],
+                    ['question' => 'Không có thẻ tín dụng thì trả góp được không?', 'answer' => 'Được, qua công ty tài chính. Hình thức này cần trả trước một phần giá máy và được duyệt hồ sơ trong ngày.'],
                 ],
             ],
             [
@@ -553,7 +553,7 @@ BODY,
                 'body' => <<<'BODY'
 Giá iPhone tại phuonghihi được cập nhật trực tiếp trên [trang sản phẩm](/san-pham), nên con số bạn thấy ở đó luôn là giá bán hiện tại. Bài này chia sẵn danh sách theo bốn tầm tiền và giải thích vì sao cùng một đời máy lại có nhiều mức giá khác nhau, để bạn đọc bảng giá mà không bị rối.
 ## Xem giá theo từng tầm tiền
-Bấm vào tầm tiền phù hợp, danh sách sẽ chỉ hiện những máy có giá khởi điểm nằm trong khoảng đó:
+Bấm vào tầm tiền phù hợp, danh sách sẽ chỉ hiện những máy có ít nhất một phiên bản nằm trong khoảng đó:
 - [Dưới 10 triệu](/san-pham?max_price=10000000): các đời cũ hơn, hợp làm máy chính cho nhu cầu cơ bản hoặc máy phụ.
 - [Từ 10 đến 18 triệu](/san-pham?min_price=10000000&max_price=18000000): nhóm bán chạy nhất, cân bằng giữa camera, pin và giá.
 - [Từ 18 đến 25 triệu](/san-pham?min_price=18000000&max_price=25000000): phần lớn là bản Pro đời trước và bản thường đời mới.

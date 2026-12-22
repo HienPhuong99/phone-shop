@@ -53,7 +53,7 @@
             <div class="mt-6 rounded-xl bg-paper border border-line p-5 text-center">
                 <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">Trả hàng tháng (ước tính)</p>
                 <p class="mt-1 text-3xl font-extrabold text-brand" x-text="new Intl.NumberFormat('vi-VN').format(monthly) + 'đ'"></p>
-                <p class="mt-1 text-xs text-ink-soft">0% lãi suất — không phát sinh phí ẩn</p>
+                <p class="mt-1 text-xs text-ink-soft">0% lãi suất, chưa gồm phí chuyển đổi trả góp nếu ngân hàng có thu</p>
             </div>
 
             <a href="{{ route('products.index') }}" class="mt-5 block text-center bg-brand hover:bg-brand-dark text-white font-semibold py-3 rounded-2xl shadow-sm transition">
