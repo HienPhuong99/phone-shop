@@ -142,7 +142,7 @@ erDiagram
 
 ## Cài đặt local
 
-Yêu cầu: PHP 8.3+, Composer, Node.js, MySQL (khuyến nghị dùng [Laragon](https://laragon.org/) trên Windows).
+Yêu cầu: PHP 8.3+, Composer, Node.js 22+, MySQL (khuyến nghị dùng [Laragon](https://laragon.org/) trên Windows).
 
 ```bash
 composer install

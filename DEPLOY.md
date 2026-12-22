@@ -6,7 +6,7 @@ Các bước dưới đây cần thực hiện trên trang railway.app (yêu c�
 
 1. Đăng nhập [railway.app](https://railway.app) (có thể dùng tài khoản GitHub).
 2. **New Project → Deploy from GitHub repo** → chọn `HienPhuong99/phone-shop`.
-3. Railway tự phát hiện `nixpacks.toml` và build theo đó (composer install, npm build, sau đó chạy migrate + serve).
+3. Railway tự phát hiện `nixpacks.toml` và build theo đó (composer install, npm build, sau đó chạy migrate + serve). Phiên bản Node lấy từ `.nvmrc` (22): nixpacks mặc định dùng Node 18, quá cũ cho Vite 8 nên bước `npm run build` sẽ hỏng. Nếu trong Variables có `NIXPACKS_NODE_VERSION` thì biến đó được ưu tiên, phải là 22 trở lên.
 
 ## 2. Thêm MySQL
 
@@ -68,13 +68,10 @@ Trong service web → tab **Settings → Networking → Generate Domain**. Railw
 - Đăng nhập `admin@phoneshop.test` bằng mật khẩu đã đặt ở `ADMIN_PASSWORD` để vào `/admin`. Nếu chưa đặt, `db:seed` in ra một mật khẩu ngẫu nhiên đúng một lần.
 - IP khách: app lấy IP thật từ header `X-Real-IP` mà edge của Railway ghi (middleware `UseRailwayClientIp`), để giới hạn đăng nhập/thanh toán tính riêng từng khách. Kiểm tra: đăng nhập sai 5 lần từ điện thoại dùng 4G, rồi đăng nhập từ máy khác (Wi-Fi khác) vẫn phải vào được.
 
-## 6b. (Nên làm) Bật OPcache: trang nhanh hơn khoảng 4–5 lần
+## 6b. OPcache: không cần bật
 
-`php artisan serve` chạy PHP ở chế độ CLI, nơi OPcache mặc định **tắt** (`opcache.enable_cli=0`). Mỗi request PHP phải biên dịch lại toàn bộ framework. Đo trên MySQL với 20 nghìn đơn: trang chủ ~200 ms, bật OPcache còn ~44 ms; thời gian truy vấn DB chỉ 1–28 ms mỗi trang.
+Đã đo ngày 22/12/2026 trên Linux, dựng bằng nixpacks và chạy đúng lệnh khởi động trong `nixpacks.toml` (MySQL, dữ liệu mẫu): bật `opcache.enable_cli` không nhanh hơn (trang chủ 32 ms so với 33 ms, trang đăng nhập đều 12 ms). Con số "nhanh hơn 4–5 lần" ghi ở đây trước kia đo ở máy khác, không đúng với bản dựng này.
 
-1. Kiểm tra trên Railway: `railway ssh` vào service web, chạy `php -m | grep -i opcache` và `php -i | grep opcache.enable_cli`.
-2. Nếu có module `Zend OPcache` nhưng `enable_cli => Off`: bật nó cho tiến trình `php -S` mà `artisan serve` khởi chạy. Cách ít rủi ro nhất là thêm vào `nixpacks.toml` một file ini của dự án, rồi kiểm lại bằng bước 1 trước khi coi là xong. **Đừng** đổi lệnh thành `php -S ... server.php` chạy từ thư mục gốc: `server.php` tìm `index.php` theo thư mục hiện tại, phải chạy từ `public/`.
-3. Không nên thêm `php artisan optimize` khi chưa có OPcache: đo được gần như không nhanh hơn.
 ## 7. (Khuyến nghị) Thêm Redis cho cache/session/queue
 
 Mặc định `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` đều dùng driver `database` — đơn giản, chạy được ngay không cần thêm gì, nhưng mỗi lần đọc/ghi cache hay session lại tốn thêm một round-trip MySQL. Khi đã có traffic thật, nâng cấp sang Redis rẻ và nhanh hơn đáng kể:
