@@ -5,7 +5,9 @@
 
 @php
     $faqRows = old('faqs', $post->faqs ?? []);
-    $faqRows = array_pad(array_values($faqRows ?: []), 3, ['question' => '', 'answer' => '']);
+    // A refused row comes back exactly as it was sent: print text only.
+    $faqRows = array_map(fn ($row) => array_filter((array) $row, 'is_string'), array_values($faqRows ?: []));
+    $faqRows = array_pad($faqRows, 3, ['question' => '', 'answer' => '']);
 @endphp
 
 <div

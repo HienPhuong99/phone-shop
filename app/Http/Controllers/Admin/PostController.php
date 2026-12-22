@@ -189,7 +189,8 @@ class PostController extends Controller
     private function cleanFaqs(array $faqs): ?array
     {
         $cleaned = array_values(array_map(
-            fn (array $faq) => ['question' => trim($faq['question']), 'answer' => trim($faq['answer'])],
+            // Scrubbed: broken UTF-8 cannot be stored as JSON.
+            fn (array $faq) => ['question' => trim(mb_scrub($faq['question'])), 'answer' => trim(mb_scrub($faq['answer']))],
             array_filter($faqs, fn (array $faq) => filled($faq['question'] ?? null) && filled($faq['answer'] ?? null))
         ));
 

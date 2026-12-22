@@ -74,6 +74,22 @@ class PostManagementTest extends TestCase
             ->assertSessionHasErrors('faqs.0');
     }
 
+    public function test_a_refused_faq_row_does_not_break_the_form_it_comes_back_to(): void
+    {
+        $bad = $this->payload(['faqs' => [['question' => ['x'], 'answer' => ['y' => ['z']]], 'text']]);
+
+        $this->actingAs($this->admin)->from('/admin/posts/create')->post('/admin/posts', $bad)->assertSessionHasErrors('faqs.0.question');
+        $this->get('/admin/posts/create')->assertOk();
+    }
+
+    public function test_an_faq_with_broken_characters_is_saved_not_a_500(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/posts', $this->payload(['faqs' => [['question' => "Pin \xC3(?", 'answer' => 'Có']]]))
+            ->assertRedirect();
+
+        $this->assertSame('Pin ?(?', Post::firstWhere('slug', 'nen-mua-iphone-nao-2026')->faqs[0]['question']);
+    }
+
     public function test_a_draft_is_saved_without_a_publish_time(): void
     {
         $this->actingAs($this->admin)->post('/admin/posts', $this->payload(['status' => 'draft']));
