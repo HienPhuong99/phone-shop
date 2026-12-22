@@ -90,7 +90,8 @@ class Order extends Model
      */
     public function releaseStockAndCoupon(): void
     {
-        foreach ($this->items as $item) {
+        // By id, the order checkout locks them in: two different orders can deadlock.
+        foreach ($this->items->sortBy('variant_id') as $item) {
             if ($item->variant_id) {
                 ProductVariant::whereKey($item->variant_id)->increment('stock_quantity', $item->quantity);
             }

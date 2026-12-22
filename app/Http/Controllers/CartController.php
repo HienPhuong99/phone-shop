@@ -51,8 +51,11 @@ class CartController extends Controller
         }
 
         // Locking the variant row queues concurrent adds of the same phone,
-        // so each one sees the quantity the previous one wrote.
+        // so each one sees the quantity the previous one wrote. The cart comes
+        // first, as in checkout: the other way round, ordering in one tab while
+        // adding in another deadlocks and one of them gets an error page.
         $error = DB::transaction(function () use ($cart, $variant, $request) {
+            Cart::whereKey($cart->id)->lockForUpdate()->first();
             $stock = ProductVariant::whereKey($variant->id)->lockForUpdate()->value('stock_quantity');
             $item = $cart->items()->where('variant_id', $variant->id)->first();
             $newQuantity = ($item?->quantity ?? 0) + $request->integer('quantity');

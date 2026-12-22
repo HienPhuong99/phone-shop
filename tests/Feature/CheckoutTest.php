@@ -281,6 +281,49 @@ class CheckoutTest extends TestCase
         $this->assertSame(1, (int) Cart::firstWhere('user_id', $this->user->id)->items()->sum('quantity'));
     }
 
+    public function test_adding_to_the_cart_locks_the_cart_before_the_phone_as_checkout_does(): void
+    {
+        $this->addToCart(1);
+        $outside = DB::transactionLevel();
+        $inside = [];
+        DB::listen(function ($query) use ($outside, &$inside) {
+            if (DB::transactionLevel() > $outside) {
+                $inside[] = $query->sql;
+            }
+        });
+
+        $this->actingAs($this->user)->post('/gio-hang', ['variant_id' => $this->variant->id, 'quantity' => 1]);
+
+        // The opposite order deadlocks on MySQL when the same customer is ordering in another tab.
+        $this->assertMatchesRegularExpression('/from ["`]carts["`]/', $inside[0]);
+        $this->assertMatchesRegularExpression('/from ["`]product_variants["`]/', $inside[1]);
+    }
+
+    public function test_merging_the_guest_cart_at_login_moves_lines_only_under_a_lock(): void
+    {
+        $this->post('/gio-hang', ['variant_id' => $this->variant->id, 'quantity' => 1]);
+
+        $outside = DB::transactionLevel();
+        $inside = [];
+        DB::listen(function ($query) use ($outside, &$inside) {
+            $moves = preg_match('/^(update|delete from) ["`]cart_items/', $query->sql);
+
+            if (DB::transactionLevel() > $outside) {
+                if (str_starts_with($query->sql, 'select')) {
+                    $inside[] = $query->sql;
+                }
+            } elseif ($moves) {
+                $this->fail('Cart line moved outside the lock: two logins at once lose it.');
+            }
+        });
+
+        $this->post('/login', ['email' => $this->user->email, 'password' => 'password']);
+
+        $this->assertAuthenticatedAs($this->user);
+        $this->assertMatchesRegularExpression('/^select .* from ["`]carts["`]/', $inside[0]);
+        $this->assertSame(1, (int) Cart::firstWhere('user_id', $this->user->id)->items()->sum('quantity'));
+    }
+
     public function test_a_cart_cannot_hold_two_rows_for_the_same_phone(): void
     {
         $cart = $this->addToCart(1);

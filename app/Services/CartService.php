@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CartService
@@ -54,26 +55,39 @@ class CartService
 
         $userCart = Cart::createOrFirst(['user_id' => $user->id]);
 
-        $trimmed = false;
-
-        foreach ($guestCart->items()->with('variant')->get() as $guestItem) {
-            $existing = $userCart->items()->where('variant_id', $guestItem->variant_id)->first();
-
-            if ($existing) {
-                // The same phone in both carts: add up, but not past the stock
-                // (nor below what the account's cart already held).
-                $sum = $existing->quantity + $guestItem->quantity;
-                $quantity = min($sum, max($existing->quantity, (int) $guestItem->variant?->stock_quantity));
-                $trimmed = $trimmed || $quantity < $sum;
-
-                $existing->update(['quantity' => $quantity]);
-                $guestItem->delete();
-            } else {
-                $guestItem->update(['cart_id' => $userCart->id]);
+        // One merge at a time: logging in from two tabs at once, the second
+        // took the lines the first had just moved for duplicates of its own
+        // and deleted them, emptying the cart.
+        $trimmed = DB::transaction(function () use ($guestCart, $userCart) {
+            if (! Cart::whereKey($guestCart->id)->lockForUpdate()->first()) {
+                return false;
             }
-        }
 
-        $guestCart->delete();
+            Cart::whereKey($userCart->id)->lockForUpdate()->first();
+            $trimmed = false;
+
+            foreach ($guestCart->items()->with('variant')->get() as $guestItem) {
+                $existing = $userCart->items()->where('variant_id', $guestItem->variant_id)->first();
+
+                if ($existing) {
+                    // The same phone in both carts: add up, but not past the stock
+                    // (nor below what the account's cart already held).
+                    $sum = $existing->quantity + $guestItem->quantity;
+                    $quantity = min($sum, max($existing->quantity, (int) $guestItem->variant?->stock_quantity));
+                    $trimmed = $trimmed || $quantity < $sum;
+
+                    $existing->update(['quantity' => $quantity]);
+                    $guestItem->delete();
+                } else {
+                    $guestItem->update(['cart_id' => $userCart->id]);
+                }
+            }
+
+            $guestCart->delete();
+
+            return $trimmed;
+        });
+
         $request->session()->forget(self::SESSION_KEY);
 
         if ($trimmed) {
