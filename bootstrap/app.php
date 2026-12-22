@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\UseRailwayClientIp;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -59,6 +60,23 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect()->route('orders.lookup')
                     ->with('error', 'Đường dẫn xem đơn đã hết hạn. Hãy tra cứu đơn bằng mã đơn và số điện thoại.');
             }
+        });
+
+        // The same form sent twice at once (two tabs, a retried request): both
+        // pass the "unique" rule, then the database refuses the second. Show
+        // what the rule would have said instead of an error page.
+        $exceptions->map(function (UniqueConstraintViolationException $e) {
+            foreach (['email', 'sku', 'code'] as $field) {
+                if (request()->has($field) && (in_array($field, $e->columns, true) || str_ends_with((string) $e->index, "_{$field}_unique"))) {
+                    $custom = "validation.custom.{$field}.unique";
+
+                    return ValidationException::withMessages([
+                        $field => trans()->has($custom) ? __($custom) : __('validation.unique', ['attribute' => __("validation.attributes.{$field}")]),
+                    ]);
+                }
+            }
+
+            return $e;
         });
 
         // The framework's own redirect back, minus array values: a text box

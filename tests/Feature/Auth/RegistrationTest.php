@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -70,5 +71,24 @@ class RegistrationTest extends TestCase
         $this->actingAs($user)->get('/profile')->assertSee('value="0912 345 678"', false);
         $this->actingAs($user)->patch('/profile', ['name' => 'Khách', 'email' => 'sdt@example.com', 'phone' => '+84987654321']);
         $this->assertSame('+84987654321', $user->fresh()->phone);
+    }
+
+    public function test_the_same_registration_sent_twice_at_once_gets_a_message_not_an_error_page(): void
+    {
+        // The other request creates the account right after this one found the email free.
+        $raced = false;
+        DB::listen(function ($query) use (&$raced) {
+            if (! $raced && str_contains($query->sql, 'count(*)') && preg_match('/from ["`]users["`]/', $query->sql)) {
+                $raced = true;
+                User::factory()->create(['email' => 'twice@example.com']);
+            }
+        });
+
+        $this->from('/register')->post('/register', [
+            'name' => 'Khách', 'email' => 'twice@example.com', 'password' => 'Password-123', 'password_confirmation' => 'Password-123',
+        ])->assertRedirect('/register')->assertSessionHasErrors(['email' => 'Email này đã có tài khoản. Hãy đăng nhập hoặc dùng email khác.']);
+
+        $this->assertTrue($raced);
+        $this->assertSame(1, User::where('email', 'twice@example.com')->count());
     }
 }
