@@ -68,7 +68,8 @@ class ImageUploadServiceTest extends TestCase
         $before = ini_get('memory_limit');
 
         try {
-            ini_set('memory_limit', '128M');
+            // Below 512M like PHP's 128M default, but above what a long test run already uses.
+            ini_set('memory_limit', '300M');
             (new ImageUploadService)->store(UploadedFile::fake()->image('a.jpg', 400, 400), 'products');
             $this->assertSame('512M', ini_get('memory_limit'));
 
