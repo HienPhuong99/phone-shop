@@ -25,7 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // that exists and 404 for one that does not, and can map hidden
         // products, scheduled posts, orders and customers.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureUserIsAdmin::class);
-        $middleware->append(SecurityHeaders::class);
+        // Outermost, so pages refused early (413 too large, 503 maintenance) get the headers too.
+        $middleware->prepend(SecurityHeaders::class);
 
         // Remembers the password hash in each session and signs the session
         // out once it no longer matches, so changing or resetting the

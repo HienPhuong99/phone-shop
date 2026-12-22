@@ -88,5 +88,7 @@ class ImageUploadServiceTest extends TestCase
 
         $this->assertStringContainsString('PHP_INI_SCAN_DIR="$(php -r "echo getenv(\'PHP_INI_SCAN_DIR\');"):$PWD/deploy/php"', $toml);
         $this->assertFileExists(__DIR__.'/../../deploy/php/uploads.ini');
+        // Without it PHP prints warnings into the page and an oversized upload answers 200.
+        $this->assertSame('', parse_ini_file(__DIR__.'/../../deploy/php/errors.ini')['display_errors']);
     }
 }

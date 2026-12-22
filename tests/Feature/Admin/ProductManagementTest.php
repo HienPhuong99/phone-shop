@@ -628,4 +628,15 @@ class ProductManagementTest extends TestCase
             ->assertDontSee("confirm('Xoá biến thể Đen&#039;", false)
             ->assertSee('\u0027); alert(1);\/\/', false);
     }
+
+    public function test_a_form_over_the_php_limit_explains_the_photo_size(): void
+    {
+        $tooBig = ini_parse_quantity(ini_get('post_max_size')) + 1;
+
+        $this->actingAs($this->admin)->call('POST', route('admin.products.store'), server: ['CONTENT_LENGTH' => $tooBig])
+            ->assertStatus(413)
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertSee('File tải lên quá lớn')
+            ->assertSee('12 MB');
+    }
 }
