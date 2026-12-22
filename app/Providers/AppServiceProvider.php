@@ -7,6 +7,7 @@ use App\Services\CartService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Routing\Middleware\ValidateSignature;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +26,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // A signed link (guest order, email verification) shared through
+        // Facebook, Zalo or an ad comes back with trackers the shop never
+        // signed; they must not void it. The signed fields stay checked.
+        ValidateSignature::except(['fbclid', 'gclid', 'zarsrc', '_gl', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']);
+
         // A page past the end (an old link, or the last row of the last page
         // just deleted) goes to the last page that has rows, instead of an
         // empty list that reads as "nothing found". Keeps the query string.

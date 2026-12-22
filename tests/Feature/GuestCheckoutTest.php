@@ -246,6 +246,9 @@ class GuestCheckoutTest extends TestCase
         // The link checkout hands out lapses after 30 days.
         $guestUrl = $order->guestUrl();
         $this->get($guestUrl)->assertOk();
+        // Shared through Facebook or Zalo, the link comes back with a tracker on it.
+        $this->get($guestUrl.'&fbclid=IwAR0x&utm_source=zalo')->assertOk();
+        $this->get($guestUrl.'&extra=1')->assertRedirect(route('orders.lookup'));
         $this->travel(31)->days();
         $this->get($guestUrl)->assertRedirect(route('orders.lookup'));
     }
