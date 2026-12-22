@@ -50,15 +50,15 @@
                         <x-input-label for="base_price" value="Giá gốc" />
                         @if ($product->variants->isNotEmpty())
                             {{-- The model keeps it at the cheapest version's price. --}}
-                            <x-text-input id="base_price" name="base_price" type="number" step="1000" class="block mt-1 w-full bg-gray-50" :value="$product->base_price + 0" readonly aria-describedby="base_price_hint" />
+                            <x-text-input id="base_price" name="base_price" type="number" inputmode="numeric" step="1000" class="block mt-1 w-full bg-gray-50" :value="$product->base_price + 0" readonly aria-describedby="base_price_hint" />
                             <p id="base_price_hint" class="mt-1 text-xs text-gray-600">Tự lấy theo phiên bản rẻ nhất. Đổi giá ở mục Phiên bản bên dưới.</p>
                         @else
-                            <x-text-input id="base_price" name="base_price" type="number" step="1000" class="block mt-1 w-full" :value="old('base_price', $product->base_price + 0)" required />
+                            <x-text-input id="base_price" name="base_price" type="number" inputmode="numeric" step="1000" class="block mt-1 w-full" :value="old('base_price', $product->base_price + 0)" required />
                         @endif
                     </div>
                     <div>
                         <x-input-label for="compare_at_price" value="Giá trước khi giảm (không bắt buộc)" />
-                        <x-text-input id="compare_at_price" name="compare_at_price" type="number" step="1000" class="block mt-1 w-full" :value="old('compare_at_price', isset($product->compare_at_price) ? $product->compare_at_price + 0 : null)" />
+                        <x-text-input id="compare_at_price" name="compare_at_price" type="number" inputmode="numeric" step="1000" class="block mt-1 w-full" :value="old('compare_at_price', isset($product->compare_at_price) ? $product->compare_at_price + 0 : null)" />
                         <p class="text-xs text-gray-600 mt-1">Để trống nếu không chạy khuyến mãi. Chỉ hiện badge giảm giá khi lớn hơn Giá gốc.</p>
                     </div>
                 </div>
@@ -133,12 +133,12 @@
                             </label>
                             <label class="block">
                                 <span class="block text-xs font-medium text-gray-600">Tồn kho</span>
-                                <input type="number" name="stock_quantity" value="{{ $variant->stock_quantity }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">
+                                <input type="number" inputmode="numeric" name="stock_quantity" value="{{ $variant->stock_quantity }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">
                             </label>
                             <input type="hidden" name="stock_seen" value="{{ $variant->stock_quantity }}">
                             <label class="block col-span-2">
                                 <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
-                                <input type="number" name="price" value="{{ $variant->price + 0 }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000">
+                                <input type="number" inputmode="numeric" name="price" value="{{ $variant->price + 0 }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000">
                             </label>
                             <label class="block col-span-2">
                                 <span class="block text-xs font-medium text-gray-600">SKU</span>
@@ -166,11 +166,11 @@
                         </label>
                         <label class="block">
                             <span class="block text-xs font-medium text-gray-600">Tồn kho</span>
-                            <input type="number" name="stock_quantity" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0" required>
+                            <input type="number" inputmode="numeric" name="stock_quantity" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0" required>
                         </label>
                         <label class="block col-span-2">
                             <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
-                            <input type="number" name="price" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000" required>
+                            <input type="number" inputmode="numeric" name="price" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000" required>
                         </label>
                         <label class="block col-span-2">
                             <span class="block text-xs font-medium text-gray-600">SKU</span>

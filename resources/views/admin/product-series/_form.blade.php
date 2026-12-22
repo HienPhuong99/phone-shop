@@ -16,7 +16,7 @@
 
     <div>
         <x-input-label for="sort_order" value="Thứ tự hiển thị" />
-        <x-text-input id="sort_order" name="sort_order" type="number" min="0" class="block mt-1 w-full" :value="old('sort_order', $productSeries->sort_order ?? '')" placeholder="Để trống = xếp cuối" />
+        <x-text-input id="sort_order" name="sort_order" type="number" inputmode="numeric" min="0" class="block mt-1 w-full" :value="old('sort_order', $productSeries->sort_order ?? '')" placeholder="Để trống = xếp cuối" />
     </div>
 
     <button type="submit" class="bg-brand hover:bg-brand-dark text-white font-medium px-6 py-2 rounded-md">Lưu</button>
