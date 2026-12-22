@@ -70,4 +70,37 @@ Alpine.store('compare', {
     },
 });
 
+// A file upload over a phone network can take many seconds: a second tap would
+// add the same photo twice (or fail on a now-taken slug), so the form sends once
+// and its button says it is working. Reset when the page comes back from history.
+document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || form.enctype !== "multipart/form-data") return;
+    if (form.dataset.sending) {
+        event.preventDefault();
+        return;
+    }
+    form.dataset.sending = "1";
+    form.querySelectorAll("button[type=submit]").forEach((button) => {
+        button.setAttribute("aria-busy", "true");
+        button.style.opacity = "0.6";
+        if (button.children.length === 0) {
+            button.dataset.label = button.textContent;
+            button.textContent = "Đang tải lên…";
+        }
+    });
+});
+
+window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    document.querySelectorAll("form[data-sending]").forEach((form) => {
+        delete form.dataset.sending;
+        form.querySelectorAll("button[aria-busy=true]").forEach((button) => {
+            button.removeAttribute("aria-busy");
+            button.style.opacity = "";
+            if (button.dataset.label) button.textContent = button.dataset.label;
+        });
+    });
+});
+
 Alpine.start();
