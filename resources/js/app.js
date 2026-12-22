@@ -95,9 +95,10 @@ document.addEventListener("submit", (event) => {
     form.querySelectorAll("button[type=submit]").forEach((button) => {
         button.setAttribute("aria-busy", "true");
         button.style.opacity = "0.6";
-        if (upload && button.children.length === 0) {
+        const busyLabel = button.dataset.busyLabel || (upload ? "Đang tải lên…" : "");
+        if (busyLabel && button.children.length === 0) {
             button.dataset.label = button.textContent;
-            button.textContent = "Đang tải lên…";
+            button.textContent = busyLabel;
         }
     });
     setTimeout(() => unlockForm(form), upload ? 60000 : 10000);

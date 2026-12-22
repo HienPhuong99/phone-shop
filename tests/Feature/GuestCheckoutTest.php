@@ -163,6 +163,15 @@ class GuestCheckoutTest extends TestCase
         $this->assertSame(1, Order::count());
     }
 
+    public function test_the_order_button_uses_the_shared_submit_lock_that_lets_go_again(): void
+    {
+        $view = file_get_contents(resource_path('views/checkout/index.blade.php'));
+
+        // Its own Alpine lock never released: stopping a slow load left "Đặt hàng" dead until a refresh.
+        $this->assertStringContainsString('data-busy-label="Đang đặt hàng…"', $view);
+        $this->assertStringNotContainsString('sending', $view);
+    }
+
     public function test_guest_can_complete_a_cod_order_without_an_account(): void
     {
         $this->guestAddToCart();
