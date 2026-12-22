@@ -37,6 +37,7 @@
     </div>
 
     <label class="flex items-center gap-2">
+        <input type="hidden" name="active" value="0">
         <input type="checkbox" name="active" value="1" {{ old('active', $announcement->active ?? true) ? 'checked' : '' }} class="rounded border-gray-300 text-brand">
         <span class="text-sm font-medium text-gray-700">Đang bật</span>
     </label>

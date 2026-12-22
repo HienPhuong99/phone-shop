@@ -40,7 +40,8 @@ class PruneDemoProducts extends Command
         // has added in the admin since (an "iPhone 17 Pro", say).
         $stale = Product::query()->whereNotIn('slug', $realSlugs)->get(['id', 'name', 'slug'])
             ->filter(fn (Product $product) => preg_match('/^(.+)-\d{4}$/', $product->slug, $m) === 1
-                && in_array($m[1], $modelSlugs, true))
+                && in_array($m[1], $modelSlugs, true)
+                && Str::slug($product->name) === $product->slug)
             ->values();
 
         if ($stale->isEmpty()) {

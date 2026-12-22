@@ -83,6 +83,7 @@
 
         <div class="border-t border-gray-100 pt-4">
             <label class="flex items-center gap-2">
+                <input type="hidden" name="is_featured" value="0">
                 <input type="checkbox" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }} class="rounded border-gray-300 text-brand">
                 <span class="text-sm font-medium text-gray-700">Hiển thị trong "Sản phẩm nổi bật" ở trang chủ</span>
             </label>

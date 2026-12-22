@@ -65,6 +65,10 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
+        if ($category->children()->exists()) {
+            return back()->with('error', 'Không thể xoá danh mục vì vẫn còn sản phẩm hoặc danh mục con thuộc danh mục này.');
+        }
+
         try {
             $category->delete();
         } catch (QueryException) {
