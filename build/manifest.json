@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-zO0HmqzG.css",
+    "file": "assets/app-BQhza0x7.css",
     "name": "app",
     "names": [
       "app.css"
@@ -21,13 +21,13 @@
     "src": "resources/fonts/inter-vietnamese.woff2"
   },
   "resources/js/admin-dashboard.js": {
-    "file": "assets/admin-dashboard-Dr2YR1-w.js",
+    "file": "assets/admin-dashboard-D3YQHRci.js",
     "name": "admin-dashboard",
     "src": "resources/js/admin-dashboard.js",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-D2fAG4s6.js",
+    "file": "assets/app-BP6A8U2Q.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

@@ -31,7 +31,7 @@
 <link rel="icon" type="image/svg+xml" href="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg">
 <link rel="apple-touch-icon" href="https://hienphuong99.github.io/phone-shop/apple-touch-icon.png">
 
-        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-zO0HmqzG.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-D2fAG4s6.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-zO0HmqzG.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-D2fAG4s6.js"></script>
+        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BQhza0x7.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BQhza0x7.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js"></script>
         <script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"Article","headline":"Thu cũ đổi mới iPhone: máy của bạn được định giá thế nào?","description":"Năm yếu tố quyết định giá thu máy cũ, cách chuẩn bị máy để không bị trừ giá oan, và các bước đổi máy tại cửa hàng trong một buổi.","image":["https:\/\/hienphuong99.github.io\/phone-shop\/images\/posts\/thu-cu-doi-moi-iphone-dinh-gia-the-nao.jpg"],"datePublished":"2026-10-26T16:41:32+07:00","dateModified":"2026-12-22T16:41:32+07:00","mainEntityOfPage":{"@type":"WebPage","@id":"https:\/\/hienphuong99.github.io\/phone-shop\/tin-tuc\/thu-cu-doi-moi-iphone-dinh-gia-the-nao"},"author":{"@type":"Organization","name":"phuonghihi"},"publisher":{"@type":"Organization","name":"phuonghihi","logo":{"@type":"ImageObject","url":"https:\/\/hienphuong99.github.io\/phone-shop\/images\/logo-icon.svg"}}}</script>
         <script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https:\/\/hienphuong99.github.io\/phone-shop"},{"@type":"ListItem","position":2,"name":"Tin tức","item":"https:\/\/hienphuong99.github.io\/phone-shop\/tin-tuc"},{"@type":"ListItem","position":3,"name":"Thu cũ đổi mới iPhone: máy của bạn được định giá thế nào?","item":"https:\/\/hienphuong99.github.io\/phone-shop\/tin-tuc\/thu-cu-doi-moi-iphone-dinh-gia-the-nao"}]}</script>
                     <script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Máy bị xước có thu được không?","acceptedAnswer":{"@type":"Answer","text":"Được. Xước nhẹ chỉ bị trừ một khoản nhỏ; móp viền, nứt kính hoặc lỗi màn hình mới là những thứ bị trừ nhiều."}},{"@type":"Question","name":"Có bắt buộc đăng xuất iCloud trước khi thu không?","acceptedAnswer":{"@type":"Answer","text":"Có. Máy còn đăng nhập iCloud và bật Tìm iPhone thì cửa hàng không thể nhận, vì máy vẫn bị khoá vào tài khoản của bạn."}},{"@type":"Question","name":"Thu cũ đổi mới có kết hợp trả góp được không?","acceptedAnswer":{"@type":"Answer","text":"Được. Tiền thu máy cũ trừ thẳng vào giá máy mới, phần chênh lệch còn lại có thể trả góp."}}]}</script>
@@ -455,7 +455,7 @@
             </header>
 
             
-            <img src="/phone-shop/images/posts/thu-cu-doi-moi-iphone-dinh-gia-the-nao.jpg" alt="Thu cũ đổi mới iPhone: máy của bạn được định giá thế nào?" class="mt-6 w-full aspect-video rounded-2xl border border-line" />
+            <img src="/phone-shop/images/posts/thu-cu-doi-moi-iphone-dinh-gia-the-nao.jpg" alt="Thu cũ đổi mới iPhone: máy của bạn được định giá thế nào?" class="mt-6 w-full aspect-video object-cover rounded-2xl border border-line" />
 
             <p class="mt-6 text-base text-ink leading-relaxed font-medium">Năm yếu tố quyết định giá thu máy cũ, cách chuẩn bị máy để không bị trừ giá oan, và các bước đổi máy tại cửa hàng trong một buổi.</p>
 
@@ -609,7 +609,7 @@
         <div class="hidden sm:flex -space-x-2 shrink-0">
             <template x-for="item in $store.compare.items" :key="item.slug">
                 <span class="w-9 h-9 rounded-lg bg-white/10 border-2 border-ink flex items-center justify-center overflow-hidden">
-                    <img :src="item.thumbnail || '/phone-shop/images/products/placeholder.svg'" :alt="item.name" class="w-full h-full object-contain p-1">
+                    <img :src="item.thumbnail || '/phone-shop/images/products/placeholder.svg'" x-on:error.once="$el.src = '/phone-shop/images/products/placeholder.svg'" :alt="item.name" class="w-full h-full object-contain p-1">
                 </span>
             </template>
         </div>

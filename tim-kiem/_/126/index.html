@@ -30,7 +30,7 @@
 <link rel="icon" type="image/svg+xml" href="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg">
 <link rel="apple-touch-icon" href="https://hienphuong99.github.io/phone-shop/apple-touch-icon.png">
 
-        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-zO0HmqzG.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-D2fAG4s6.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-zO0HmqzG.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-D2fAG4s6.js"></script>
+        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BQhza0x7.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BQhza0x7.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js"></script>
         
     </head>
     <body class="font-sans antialiased bg-paper text-ink [padding-left:env(safe-area-inset-left)] [padding-right:env(safe-area-inset-right)]">
@@ -1029,7 +1029,7 @@
         <div class="hidden sm:flex -space-x-2 shrink-0">
             <template x-for="item in $store.compare.items" :key="item.slug">
                 <span class="w-9 h-9 rounded-lg bg-white/10 border-2 border-ink flex items-center justify-center overflow-hidden">
-                    <img :src="item.thumbnail || '/phone-shop/images/products/placeholder.svg'" :alt="item.name" class="w-full h-full object-contain p-1">
+                    <img :src="item.thumbnail || '/phone-shop/images/products/placeholder.svg'" x-on:error.once="$el.src = '/phone-shop/images/products/placeholder.svg'" :alt="item.name" class="w-full h-full object-contain p-1">
                 </span>
             </template>
         </div>

@@ -31,7 +31,7 @@
 <link rel="icon" type="image/svg+xml" href="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg">
 <link rel="apple-touch-icon" href="https://hienphuong99.github.io/phone-shop/apple-touch-icon.png">
 
-        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-zO0HmqzG.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-D2fAG4s6.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-zO0HmqzG.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-D2fAG4s6.js"></script>
+        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BQhza0x7.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BQhza0x7.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js"></script>
         <script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"Article","headline":"iPhone cũ có nên mua không? 5 thứ phải kiểm tra trước khi chốt","description":"Máy cũ đáng mua khi bạn kiểm tra đủ 5 thứ và người bán chịu bảo hành. Bài này nói rõ kiểm tra gì, trừ giá bao nhiêu là hợp lý, và khi nào nên bỏ qua máy cũ.","image":["https:\/\/hienphuong99.github.io\/phone-shop\/images\/posts\/iphone-cu-co-nen-mua-khong.jpg"],"datePublished":"2026-10-29T16:41:32+07:00","dateModified":"2026-12-22T16:41:32+07:00","mainEntityOfPage":{"@type":"WebPage","@id":"https:\/\/hienphuong99.github.io\/phone-shop\/tin-tuc\/iphone-cu-co-nen-mua-khong"},"author":{"@type":"Organization","name":"phuonghihi"},"publisher":{"@type":"Organization","name":"phuonghihi","logo":{"@type":"ImageObject","url":"https:\/\/hienphuong99.github.io\/phone-shop\/images\/logo-icon.svg"}}}</script>
         <script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https:\/\/hienphuong99.github.io\/phone-shop"},{"@type":"ListItem","position":2,"name":"Tin tức","item":"https:\/\/hienphuong99.github.io\/phone-shop\/tin-tuc"},{"@type":"ListItem","position":3,"name":"iPhone cũ có nên mua không? 5 thứ phải kiểm tra trước khi chốt","item":"https:\/\/hienphuong99.github.io\/phone-shop\/tin-tuc\/iphone-cu-co-nen-mua-khong"}]}</script>
                     <script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"iPhone cũ dùng được thêm bao lâu?","acceptedAnswer":{"@type":"Answer","text":"Tuỳ tình trạng pin và đời máy. Máy đã dùng hai đến ba năm, pin trên 85%, thường còn dùng tốt thêm hai đến ba năm nữa nếu không va đập."}},{"@type":"Question","name":"Mua iPhone cũ có được bảo hành không?","acceptedAnswer":{"@type":"Answer","text":"Tuỳ nơi bán. Tại phuonghihi máy đã qua sử dụng vẫn có bảo hành của cửa hàng, điều kiện ghi rõ trong chính sách bảo hành trên website."}},{"@type":"Question","name":"Pin còn bao nhiêu phần trăm thì mua được?","acceptedAnswer":{"@type":"Answer","text":"Trên 85% là mua được mà không cần trừ giá. Từ 80 đến 85% nên trả giá thêm. Dưới 80% thì phải trừ đúng chi phí thay pin vào giá máy."}}]}</script>
@@ -455,7 +455,7 @@
             </header>
 
             
-            <img src="/phone-shop/images/posts/iphone-cu-co-nen-mua-khong.jpg" alt="iPhone cũ có nên mua không? 5 thứ phải kiểm tra trước khi chốt" class="mt-6 w-full aspect-video rounded-2xl border border-line" />
+            <img src="/phone-shop/images/posts/iphone-cu-co-nen-mua-khong.jpg" alt="iPhone cũ có nên mua không? 5 thứ phải kiểm tra trước khi chốt" class="mt-6 w-full aspect-video object-cover rounded-2xl border border-line" />
 
             <p class="mt-6 text-base text-ink leading-relaxed font-medium">Máy cũ đáng mua khi bạn kiểm tra đủ 5 thứ và người bán chịu bảo hành. Bài này nói rõ kiểm tra gì, trừ giá bao nhiêu là hợp lý, và khi nào nên bỏ qua máy cũ.</p>
 
@@ -673,7 +673,7 @@
         <div class="hidden sm:flex -space-x-2 shrink-0">
             <template x-for="item in $store.compare.items" :key="item.slug">
                 <span class="w-9 h-9 rounded-lg bg-white/10 border-2 border-ink flex items-center justify-center overflow-hidden">
-                    <img :src="item.thumbnail || '/phone-shop/images/products/placeholder.svg'" :alt="item.name" class="w-full h-full object-contain p-1">
+                    <img :src="item.thumbnail || '/phone-shop/images/products/placeholder.svg'" x-on:error.once="$el.src = '/phone-shop/images/products/placeholder.svg'" :alt="item.name" class="w-full h-full object-contain p-1">
                 </span>
             </template>
         </div>
