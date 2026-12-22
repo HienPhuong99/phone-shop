@@ -33,7 +33,10 @@ class AlpineMarkupTest extends TestCase
         $post = Post::factory()->create(['title' => 'Bài "hay" it\'s']);
         $customer = User::factory()->create();
         $admin = User::factory()->create(['is_admin' => true]);
-        Cart::create(['user_id' => $customer->id])->items()->create(['variant_id' => $product->variants()->firstOrFail()->id, 'quantity' => 1]);
+        // The seeder gives random stock (0 included): checkout sends an out-of-stock cart back.
+        $variant = $product->variants()->firstOrFail();
+        $variant->update(['stock_quantity' => 5]);
+        Cart::create(['user_id' => $customer->id])->items()->create(['variant_id' => $variant->id, 'quantity' => 1]);
 
         $pages = [
             [null, '/'], [null, '/san-pham'], [null, route('products.show', $product->slug)], [null, '/tim-kiem?q=iphone'], [null, '/tim-kiem?q=zebra'],
