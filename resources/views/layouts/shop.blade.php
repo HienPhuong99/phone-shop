@@ -51,15 +51,17 @@
         <div class="min-h-screen flex flex-col pb-16 sm:pb-0" x-data="{ accountSheetOpen: false }" @keydown.escape.window="accountSheetOpen = false">
             <header class="bg-brand [padding-top:env(safe-area-inset-top)]">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-4 sm:gap-6 h-[76px]">
+                    <div class="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 min-h-[76px] py-2">
                         <a href="{{ route('home') }}" aria-label="phuonghihi — Trang chủ" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
                             <img src="{{ asset('images/logo-icon.svg') }}" alt="" class="h-9 w-9 rounded-[11px] shadow-sm">
                             <span class="hidden sm:inline"><span class="text-white">phuong</span><span class="text-[#FF6B4A]">hihi</span></span>
                         </a>
 
-                        <x-search-bar />
+                        <div class="flex-1 min-w-0 sm:max-w-xl lg:min-w-[12rem]">
+                            <x-search-bar />
+                        </div>
 
-                        <nav class="hidden lg:flex lg:space-x-8 shrink-0">
+                        <nav class="hidden lg:flex lg:flex-wrap lg:gap-x-8 lg:gap-y-2 max-w-full shrink-0">
                             <a href="{{ route('home') }}" class="inline-flex items-center px-1 pt-1 text-sm font-semibold border-b-2 {{ request()->routeIs('home') ? 'text-white border-white' : 'text-white/70 hover:text-white border-transparent' }}">
                                 Trang chủ
                             </a>
@@ -71,7 +73,7 @@
                             </a>
                         </nav>
 
-                        <div class="flex items-center gap-4 shrink-0">
+                        <div class="flex items-center gap-4 shrink-0 ms-auto">
                             <a href="{{ route('cart.index') }}" class="hidden sm:block relative text-white/80 hover:text-white transition">
                                 <span class="sr-only">Giỏ hàng{{ ($cartItemCount ?? 0) > 0 ? ' ('.$cartItemCount.' sản phẩm)' : '' }}</span>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
