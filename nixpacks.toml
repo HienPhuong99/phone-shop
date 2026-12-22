@@ -6,8 +6,10 @@ cmds = [
 ]
 
 [start]
-# PHP_INI_SCAN_DIR adds deploy/php/uploads.ini (phone photos up to 16 MB) to PHP's own ini files.
+# PHP_INI_SCAN_DIR: append deploy/php/uploads.ini (phone photos up to 16 MB) to the value PHP
+# already has. Nix loads every extension (pdo_mysql, mbstring, gd...) through this variable, so
+# setting it without the existing value leaves PHP with none and the site does not start.
 # PHP_CLI_SERVER_WORKERS + --no-reload: the built-in server answers 4 requests at once
 # instead of one, so a slow VNPay call or image upload no longer blocks every other visitor.
 # schedule:work runs in the background for orders:expire-unpaid (routes/console.php).
-cmd = "php artisan migrate --force && php artisan storage:link --force && (php artisan schedule:work &) && PHP_INI_SCAN_DIR=:$PWD/deploy/php PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload --host=0.0.0.0 --port=$PORT"
+cmd = '''php artisan migrate --force && php artisan storage:link --force && (php artisan schedule:work &) && PHP_INI_SCAN_DIR="$(php -r "echo getenv('PHP_INI_SCAN_DIR');"):$PWD/deploy/php" PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload --host=0.0.0.0 --port=$PORT'''

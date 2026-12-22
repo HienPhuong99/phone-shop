@@ -80,4 +80,13 @@ class ImageUploadServiceTest extends TestCase
             ini_set('memory_limit', $before);
         }
     }
+
+    /** Nix PHP loads its extensions through PHP_INI_SCAN_DIR: overwriting it stops the site from booting. */
+    public function test_the_deploy_command_keeps_the_ini_dir_php_already_has(): void
+    {
+        $toml = file_get_contents(__DIR__.'/../../nixpacks.toml');
+
+        $this->assertStringContainsString('PHP_INI_SCAN_DIR="$(php -r "echo getenv(\'PHP_INI_SCAN_DIR\');"):$PWD/deploy/php"', $toml);
+        $this->assertFileExists(__DIR__.'/../../deploy/php/uploads.ini');
+    }
 }
