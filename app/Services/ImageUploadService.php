@@ -20,7 +20,7 @@ class ImageUploadService
      * Without the host: saved with it, every photo breaks the day the shop
      * moves to another domain (or APP_URL is corrected).
      */
-    private const URL_PREFIX = '/storage/';
+    public const URL_PREFIX = '/storage/';
 
     /**
      * Validation for every image upload. Only formats GD re-encodes (which also

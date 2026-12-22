@@ -132,8 +132,8 @@ class BadInputNeverCrashesTest extends TestCase
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $broken = fn () => UploadedFile::fake()->createWithContent('anh.png', substr($png, 0, 40));
 
-        $this->actingAs($admin)->postJson(route('admin.products.images.store', $product), ['image' => $broken()])
-            ->assertJsonValidationErrors(['image' => 'Không đọc được ảnh']);
+        $this->actingAs($admin)->postJson(route('admin.products.images.store', $product), ['images' => [UploadedFile::fake()->image('tot.png', 20, 20), $broken()]])
+            ->assertJsonValidationErrors(['images.1' => 'Không đọc được ảnh']);
         $this->actingAs($admin)->putJson(route('admin.products.update', $product), ['thumbnail' => $broken()] + $product->only('name', 'category_id', 'brand_id', 'series_id', 'base_price', 'status'))
             ->assertJsonValidationErrors(['thumbnail' => 'Không đọc được ảnh']);
         $this->actingAs($admin)->putJson(route('admin.posts.update', $post), ['thumbnail' => $broken()] + $post->only('title', 'slug', 'topic', 'status', 'excerpt', 'body'))

@@ -51,4 +51,9 @@
     body {
         overflow-wrap: break-word;
     }
+
+    /* An open <dialog> covers the page: keep the page from scrolling behind it. */
+    html:has(dialog[open]) {
+        overflow: hidden;
+    }
 }

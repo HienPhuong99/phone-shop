@@ -113,8 +113,14 @@ class ImportProductPhotosCommandTest extends TestCase
         imagedestroy($decoded);
 
         $fresh = $product->fresh();
-        $this->assertStringContainsString('/storage/products/real-iphone-16-pro-max.webp', $fresh->thumbnail);
-        $this->assertStringContainsString('/storage/products/real-iphone-16-pro-max-thumb.webp', $fresh->thumbnail_thumb);
+        // No host: the photo must survive the shop moving to another domain.
+        $this->assertSame('/storage/products/real-iphone-16-pro-max.webp', $fresh->thumbnail);
+        $this->assertSame('/storage/products/real-iphone-16-pro-max-thumb.webp', $fresh->thumbnail_thumb);
+
+        // Importing again must not delete the file it has just rewritten.
+        $this->artisan('products:import-photos', ['dir' => $this->rawDir])->assertSuccessful();
+        Storage::disk('public')->assertExists(['products/real-iphone-16-pro-max.webp', 'products/real-iphone-16-pro-max-thumb.webp']);
+
         $this->assertNull($fresh->illustration);
 
         $this->get(route('products.show', $fresh))
@@ -190,7 +196,7 @@ class ImportProductPhotosCommandTest extends TestCase
         $this->assertStringContainsString('real-iphone-16-pro-max.webp', $good->fresh()->thumbnail);
     }
 
-    public function test_admin_gallery_supports_both_single_and_multiple_uploads(): void
+    public function test_admin_gallery_supports_multiple_uploads(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
         $product = $this->makeProduct('iphone-16-pro-max', 'iPhone 16 Pro Max');
@@ -203,11 +209,5 @@ class ImportProductPhotosCommandTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $this->assertSame(2, $product->images()->count());
-
-        $this->actingAs($admin)->post(route('admin.products.images.store', $product), [
-            'image' => UploadedFile::fake()->image('goc-3.webp', 800, 800),
-        ])->assertRedirect()->assertSessionHasNoErrors();
-
-        $this->assertSame(3, $product->images()->count());
     }
 }

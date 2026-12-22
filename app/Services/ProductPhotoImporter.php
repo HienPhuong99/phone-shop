@@ -81,8 +81,8 @@ class ProductPhotoImporter
         Storage::disk('public')->put($fullPath, $fullBinary);
         Storage::disk('public')->put($thumbPath, $thumbBinary);
 
-        $fullUrl = Storage::disk('public')->url($fullPath);
-        $thumbUrl = Storage::disk('public')->url($thumbPath);
+        $fullUrl = ImageUploadService::URL_PREFIX.$fullPath;
+        $thumbUrl = ImageUploadService::URL_PREFIX.$thumbPath;
 
         $oldThumbnails = array_filter([
             $product->thumbnail !== $fullUrl ? $product->thumbnail : null,

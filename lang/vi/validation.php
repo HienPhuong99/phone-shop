@@ -160,6 +160,8 @@ return [
     'uuid' => ':Attribute phải là một chuỗi UUID hợp lệ.',
     'custom' => [
         'image' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.', 'max' => 'Ảnh nặng quá 12 MB, hãy chọn ảnh nhẹ hơn.', 'uploaded' => 'Ảnh chưa tải lên được (có thể nặng quá 12 MB hoặc mạng chập chờn), hãy thử lại.'],
+        'images' => ['required' => 'Hãy chọn ít nhất một ảnh.', 'max' => 'Mỗi lần thêm tối đa :max ảnh.'],
+        'images.*' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.', 'max' => 'Ảnh nặng quá 12 MB, hãy chọn ảnh nhẹ hơn.', 'uploaded' => 'Ảnh chưa tải lên được (có thể nặng quá 12 MB hoặc mạng chập chờn), hãy thử lại.'],
         'thumbnail' => ['mimes' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.', 'dimensions' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.', 'max' => 'Ảnh nặng quá 12 MB, hãy chọn ảnh nhẹ hơn.', 'uploaded' => 'Ảnh chưa tải lên được (có thể nặng quá 12 MB hoặc mạng chập chờn), hãy thử lại.'],
         'phone' => [
             'regex' => 'Số điện thoại không hợp lệ, ví dụ 0912 345 678.',
@@ -260,6 +262,7 @@ return [
         'image_main' => 'hình ảnh chính',
         'image_mobile' => 'hình ảnh di động',
         'images' => 'hình ảnh',
+        'images.*' => 'hình ảnh',
         'is_audience_winner' => 'khán giả là người chiến thắng',
         'is_hidden' => 'bị ẩn',
         'is_subscribed' => 'đã được đăng ký',

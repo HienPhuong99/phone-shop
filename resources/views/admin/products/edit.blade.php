@@ -216,7 +216,7 @@
                     <input type="file" name="images[]" accept="image/*" multiple required aria-label="Chọn ảnh để thêm" class="text-sm max-w-full">
                     <button type="submit" class="min-h-[44px] text-white bg-brand hover:bg-brand-dark px-4 py-2 rounded-md text-sm font-medium">Thêm ảnh</button>
                 </form>
-                <p class="text-xs text-gray-600 mt-2">Có thể chọn tối đa 10 ảnh cùng lúc.</p>
+                <p class="text-xs text-gray-600 mt-2">Chọn được tối đa 5 ảnh mỗi lần, mỗi ảnh không quá 12 MB.</p>
             </section>
         </div>
     </div>

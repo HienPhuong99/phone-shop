@@ -8,6 +8,7 @@ use App\Models\ProductImage;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ProductImageController extends Controller
 {
@@ -15,37 +16,37 @@ class ProductImageController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
-        if ($request->hasFile('images')) {
-            $request->validate([
-                'images' => ['required', 'array', 'max:10'],
-                'images.*' => ['required', ...ImageUploadService::RULE],
-            ]);
+        $request->validate([
+            'images' => ['required', 'array', 'max:5'],
+            'images.*' => ['required', ...ImageUploadService::RULE],
+        ]);
 
-            $files = $request->file('images');
-            $field = 'images.0';
-        } else {
-            $request->validate([
-                'image' => ['required', ...ImageUploadService::RULE],
-            ]);
+        $stored = [];
 
-            $files = [$request->file('image')];
-            $field = 'image';
+        try {
+            foreach ($request->file('images') as $index => $file) {
+                $stored[] = $this->imageUploadService->store($file, 'products', "images.{$index}");
+            }
+        } catch (ValidationException $exception) {
+            // All or nothing: picking the same photos again would double the good ones.
+            foreach ($stored as $image) {
+                $this->imageUploadService->delete($image->url, $image->thumbUrl);
+            }
+
+            throw $exception;
         }
 
         $nextSort = (int) $product->images()->max('sort_order');
 
-        foreach ($files as $index => $file) {
-            $image = $this->imageUploadService->store($file, 'products', $request->hasFile('images') ? "images.{$index}" : $field);
-            $nextSort++;
-
+        foreach ($stored as $image) {
             $product->images()->create([
                 'url' => $image->url,
                 'thumb_url' => $image->thumbUrl,
-                'sort_order' => $nextSort,
+                'sort_order' => ++$nextSort,
             ]);
         }
 
-        $count = count($files);
+        $count = count($stored);
 
         return back()->with('status', $count > 1 ? "Đã thêm {$count} ảnh." : 'Đã thêm ảnh.');
     }

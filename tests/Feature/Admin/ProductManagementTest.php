@@ -150,7 +150,7 @@ class ProductManagementTest extends TestCase
         $image = UploadedFile::fake()->image('gallery.jpg');
 
         $this->actingAs($this->admin)->post("/admin/products/{$product->slug}/images", [
-            'image' => $image,
+            'images' => [$image],
         ])->assertRedirect();
 
         $this->assertSame(1, $product->images()->count());
@@ -413,7 +413,7 @@ class ProductManagementTest extends TestCase
             'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
         ]);
         $upload = fn () => $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
-            'image' => UploadedFile::fake()->image('gallery.jpg'),
+            'images' => [UploadedFile::fake()->image('gallery.jpg')],
         ]);
         $filesOf = fn ($image) => ['products/'.basename($image->url), 'products/'.basename($image->thumb_url)];
 
@@ -576,7 +576,7 @@ class ProductManagementTest extends TestCase
         file_put_contents($path, substr($jpeg, 0, 2).$app1.substr($jpeg, 2));
 
         $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
-            'image' => new UploadedFile($path, 'portrait.jpg', 'image/jpeg', null, true),
+            'images' => [new UploadedFile($path, 'portrait.jpg', 'image/jpeg', null, true)],
         ])->assertSessionHasNoErrors();
 
         [$width, $height] = getimagesizefromstring(Storage::disk('public')->get('products/'.basename($product->images()->first()->url)));
@@ -591,25 +591,25 @@ class ProductManagementTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
-            'image' => UploadedFile::fake()->create('IMG_0001.heic', 100, 'image/heic'),
-        ])->assertSessionHasErrors(['image' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.']);
+            'images' => [UploadedFile::fake()->create('IMG_0001.heic', 100, 'image/heic')],
+        ])->assertSessionHasErrors(['images.0' => 'Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF. Ảnh HEIC từ iPhone: đổi sang JPG trước khi tải lên.']);
 
         $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
-            'image' => UploadedFile::fake()->image('huge.png', 7000, 10),
-        ])->assertSessionHasErrors(['image' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.']);
+            'images' => [UploadedFile::fake()->image('huge.png', 7000, 10)],
+        ])->assertSessionHasErrors(['images.0' => 'Ảnh quá lớn (mỗi cạnh tối đa 6000 điểm ảnh) hoặc file không phải ảnh hợp lệ.']);
 
         // A phone photo of ~10 MB is fine; past 12 MB the message says so in MB, not kilobytes.
         $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
-            'image' => UploadedFile::fake()->image('IMG_0002.jpg', 400, 300)->size(10 * 1024),
+            'images' => [UploadedFile::fake()->image('IMG_0002.jpg', 400, 300)->size(10 * 1024)],
         ])->assertSessionHasNoErrors();
         $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), [
-            'image' => UploadedFile::fake()->image('IMG_0003.jpg', 400, 300)->size(13 * 1024),
-        ])->assertSessionHasErrors(['image' => 'Ảnh nặng quá 12 MB, hãy chọn ảnh nhẹ hơn.']);
+            'images' => [UploadedFile::fake()->image('IMG_0003.jpg', 400, 300)->size(13 * 1024)],
+        ])->assertSessionHasErrors(['images.0' => 'Ảnh nặng quá 12 MB, hãy chọn ảnh nhẹ hơn.']);
 
         // An SVG can carry script; it is refused, and the service never stores a file as uploaded.
         $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
-        $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), ['image' => $svg])
-            ->assertSessionHasErrors('image');
+        $this->actingAs($this->admin)->post(route('admin.products.images.store', $product), ['images' => [$svg]])
+            ->assertSessionHasErrors('images.0');
         $this->expectException(\InvalidArgumentException::class);
         app(ImageUploadService::class)->store($svg, 'products');
     }
