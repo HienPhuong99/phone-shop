@@ -70,12 +70,12 @@ Alpine.store('compare', {
     },
 });
 
-// A file upload over a phone network can take many seconds: a second tap would
-// add the same photo twice (or fail on a now-taken slug), so the form sends once
-// and its button says it is working. Reset when the page comes back from history.
+// On a slow phone network a second tap re-sends a POST: the same photo added
+// twice, a cart line +2, a coupon/brand "already exists". Every POST form sends
+// once and its button shows it is working; reset when the page returns from history.
 document.addEventListener("submit", (event) => {
     const form = event.target;
-    if (event.defaultPrevented || form.enctype !== "multipart/form-data") return;
+    if (event.defaultPrevented || form.method !== "post") return;
     if (form.dataset.sending) {
         event.preventDefault();
         return;
@@ -84,7 +84,7 @@ document.addEventListener("submit", (event) => {
     form.querySelectorAll("button[type=submit]").forEach((button) => {
         button.setAttribute("aria-busy", "true");
         button.style.opacity = "0.6";
-        if (button.children.length === 0) {
+        if (form.enctype === "multipart/form-data" && button.children.length === 0) {
             button.dataset.label = button.textContent;
             button.textContent = "Đang tải lên…";
         }
