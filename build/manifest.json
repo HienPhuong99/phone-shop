@@ -1,0 +1,35 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-zO0HmqzG.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "assets": [
+      "assets/inter-vietnamese-CBcvBZtf.woff2",
+      "assets/inter-latin-Dx4kXJAl.woff2"
+    ]
+  },
+  "resources/fonts/inter-latin.woff2": {
+    "file": "assets/inter-latin-Dx4kXJAl.woff2",
+    "src": "resources/fonts/inter-latin.woff2"
+  },
+  "resources/fonts/inter-vietnamese.woff2": {
+    "file": "assets/inter-vietnamese-CBcvBZtf.woff2",
+    "src": "resources/fonts/inter-vietnamese.woff2"
+  },
+  "resources/js/admin-dashboard.js": {
+    "file": "assets/admin-dashboard-Dr2YR1-w.js",
+    "name": "admin-dashboard",
+    "src": "resources/js/admin-dashboard.js",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-D2fAG4s6.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}
