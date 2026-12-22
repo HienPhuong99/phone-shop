@@ -102,8 +102,15 @@ class CheckoutController extends Controller
                 return redirect()->route('cart.index')->with('error', "Đơn #{$unpaid->order_code} đang chờ thanh toán VNPay. Muốn đổi cách trả tiền, hãy huỷ đơn đó và đặt lại.");
             }
 
-            return $this->alreadyOrdered($request)
-                ?? redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
+            if ($earlier = $this->alreadyOrdered($request)) {
+                return $earlier;
+            }
+
+            if ($this->cartService->cancelledUnpaidOrder($request)) {
+                return redirect()->route('cart.index');
+            }
+
+            return redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
 
         if (! empty($data['address_id'])) {
@@ -290,7 +297,11 @@ class CheckoutController extends Controller
      */
     private function alreadyOrdered(Request $request): ?RedirectResponse
     {
-        $earlier = $request->user()?->orders()->where('created_at', '>=', now()->subMinutes(2))->latest('id')->first();
+        $earlier = $request->user()?->orders()
+            ->where('status', '!=', Order::STATUS_CANCELLED)
+            ->where('created_at', '>=', now()->subMinutes(2))
+            ->latest('id')
+            ->first();
 
         if (! $earlier) {
             return null;

@@ -75,7 +75,11 @@ class VnpayController extends Controller
 
             if (($closedNow || $closedByFailure) && ! $request->session()->has($onceKey)) {
                 $restored = $this->cartService->restoreFromOrder($request, $order) > 0;
-                $request->session()->forget(CartService::UNPAID_ORDER_SESSION_KEY);
+
+                if ($request->session()->get(CartService::UNPAID_ORDER_SESSION_KEY) === $order->id) {
+                    $request->session()->forget(CartService::UNPAID_ORDER_SESSION_KEY);
+                }
+
                 $request->session()->put($onceKey, true);
             }
         }
@@ -202,7 +206,12 @@ class VnpayController extends Controller
                 // by the admin or the expiry job, or marked paid by hand) must
                 // still be recorded with its transaction id; a cancelled one
                 // also needs a refund. The order and its stock stay as they are.
-                if ($isSuccess && $existingPayment?->status !== Payment::STATUS_SUCCESS) {
+                $wasAlreadySuccess = $existingPayment?->status === Payment::STATUS_SUCCESS;
+                $needsTransactionId = $wasAlreadySuccess
+                    && blank($existingPayment?->transaction_id)
+                    && filled($params['vnp_TransactionNo'] ?? null);
+
+                if ($isSuccess && (! $wasAlreadySuccess || $needsTransactionId)) {
                     Payment::updateOrCreate(
                         ['order_id' => $order->id],
                         [
@@ -214,7 +223,7 @@ class VnpayController extends Controller
                         ]
                     );
 
-                    return $order->status === Order::STATUS_CANCELLED ? 'refund' : 'recorded';
+                    return ! $wasAlreadySuccess && $order->status === Order::STATUS_CANCELLED ? 'refund' : 'recorded';
                 }
 
                 return false;

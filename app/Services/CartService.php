@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -143,6 +144,25 @@ class CartService
         $order = $id ? Order::with('payment')->find($id) : null;
 
         return $order?->isAwaitingPayment() ? $order : null;
+    }
+
+    /**
+     * A VNPay order from this browser session that was already closed by a
+     * failed payment or the expiry job and has not yet been restored to the cart.
+     */
+    public function cancelledUnpaidOrder(Request $request): ?Order
+    {
+        $id = $request->session()->get(self::UNPAID_ORDER_SESSION_KEY);
+        $order = $id ? Order::with('payment')->find($id) : null;
+
+        if (! $order
+            || $order->status !== Order::STATUS_CANCELLED
+            || $order->payment?->status !== Payment::STATUS_FAILED
+            || $request->session()->has('vnpay_cart_restored.'.$order->order_code)) {
+            return null;
+        }
+
+        return $order;
     }
 
     /**

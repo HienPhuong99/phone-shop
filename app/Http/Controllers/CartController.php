@@ -18,6 +18,18 @@ class CartController extends Controller
 
     public function index(Request $request): View
     {
+        if ($cancelled = $this->cartService->cancelledUnpaidOrder($request)) {
+            $restored = $this->cartService->restoreFromOrder($request, $cancelled);
+            $request->session()->put('vnpay_cart_restored.'.$cancelled->order_code, true);
+            $request->session()->forget(CartService::UNPAID_ORDER_SESSION_KEY);
+
+            if ($restored > 0) {
+                $request->session()->now('status', "Đơn #{$cancelled->order_code} đã huỷ vì chưa thanh toán, sản phẩm đã quay lại giỏ.");
+            } else {
+                $request->session()->now('error', "Đơn #{$cancelled->order_code} đã huỷ vì chưa thanh toán, nhưng sản phẩm vừa hết hàng.");
+            }
+        }
+
         $cart = $this->cartService->currentCart($request);
         $cart->load(['items.variant.product']);
 
@@ -50,6 +62,7 @@ class CartController extends Controller
         }
 
         $request->session()->forget(CartService::UNPAID_ORDER_SESSION_KEY);
+        $request->session()->put('vnpay_cart_restored.'.$order->order_code, true);
 
         return $this->cartService->restoreFromOrder($request, $order) > 0
             ? redirect()->route('cart.index')->with('status', "Đã huỷ đơn #{$order->order_code} và đưa sản phẩm lại vào giỏ.")

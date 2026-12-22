@@ -78,6 +78,13 @@ class OrderController extends Controller
             }
 
             $changed = $order->status !== $data['status'];
+
+            // Marking a VNPay order paid by hand confirms the payment as well,
+            // so revenue, review flags, and later refund prompts stay in sync.
+            if ($changed && $data['status'] === Order::STATUS_PAID && $order->payment_method === 'vnpay' && $order->payment?->status === Payment::STATUS_PENDING) {
+                $order->payment->update(['status' => Payment::STATUS_SUCCESS]);
+            }
+
             $order->update($data);
 
             if ($changed) {
