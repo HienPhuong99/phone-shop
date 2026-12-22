@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -109,6 +110,11 @@ class HomeTest extends TestCase
     public function test_pages_carry_browser_security_headers(): void
     {
         $response = $this->get(route('home'));
+        // A public page may be cached; a signed-in one (orders, addresses) may not,
+        // or Back after logout on a shared phone shows it again.
+        $this->assertStringNotContainsString('no-store', $response->headers->get('Cache-Control'));
+        $user = User::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'password']);
+        $this->assertStringContainsString('no-store', $this->actingAs($user)->get(route('orders.index'))->headers->get('Cache-Control'));
 
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'self'");

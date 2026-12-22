@@ -242,6 +242,8 @@ class GuestCheckoutTest extends TestCase
 
         $response->assertOk();
         $response->assertSee($order->order_code);
+        // Name, phone and address: on a shared phone, Back must not bring it back from cache.
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
 
         // The link checkout hands out lapses after 30 days.
         $guestUrl = $order->guestUrl();
