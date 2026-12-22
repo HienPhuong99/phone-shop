@@ -83,7 +83,7 @@ BODY,
                 'body' => <<<'BODY'
 Kiểm tra một chiếc iPhone mất khoảng năm phút và chỉ cần chính chiếc máy đó cùng kết nối mạng. Sáu bước dưới đây đi từ thứ dễ làm giả nhất đến thứ khó làm giả nhất, làm đủ cả sáu bước trước khi chuyển tiền.
 ## Bước 1: So số IMEI ở ba nơi
-Bấm gọi **\*#06#** để máy hiện số IMEI, rồi so với số trong Cài đặt > Cài đặt chung > Giới thiệu và số in trên hộp máy. Cả ba phải trùng nhau; máy hai SIM có hai số IMEI thì so từng số. Lệch một chữ số nghĩa là hộp không đi cùng máy, hoặc máy đã bị can thiệp. Nhiều đời iPhone 13 trở về trước còn khắc số này trên khay SIM; iPhone 14 trở đi thì không, nên không thấy số trên khay là bình thường.
+Bấm gọi *#06# để máy hiện số IMEI, rồi so với số trong Cài đặt > Cài đặt chung > Giới thiệu và số in trên hộp máy. Cả ba phải trùng nhau; máy hai SIM có hai số IMEI thì so từng số. Lệch một chữ số nghĩa là hộp không đi cùng máy, hoặc máy đã bị can thiệp. Nhiều đời iPhone 13 trở về trước còn khắc số này trên khay SIM; iPhone 14 trở đi thì không, nên không thấy số trên khay là bình thường.
 ## Bước 2: Tra bảo hành trên trang của Apple
 Nhập số IMEI vào trang kiểm tra bảo hành của Apple. Trang này cho bạn biết máy có tồn tại thật không, đã kích hoạt chưa và còn bao nhiêu ngày bảo hành. Máy mới nguyên seal mà đã kích hoạt từ lâu là dấu hiệu cần hỏi lại người bán.
 ## Bước 3: Xem tình trạng pin

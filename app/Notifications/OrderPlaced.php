@@ -26,8 +26,8 @@ class OrderPlaced extends Notification
     {
         $order = $this->order->loadMissing('items', 'address');
         $money = fn ($amount) => number_format((float) $amount, 0, ',', '.').'đ';
-        // Mail lines are Markdown: a name typed as "[x](http://…)" would turn into a link.
-        $text = fn (?string $value) => addcslashes((string) $value, '\\`*_{}[]()#+-.!|~');
+        // Mail lines are Markdown: escape only syntax characters so links and emphasis cannot be injected.
+        $text = fn (?string $value) => addcslashes((string) $value, '\\`*_[]');
 
         $mail = (new MailMessage)
             ->subject("Xác nhận đơn hàng #{$order->order_code}")
