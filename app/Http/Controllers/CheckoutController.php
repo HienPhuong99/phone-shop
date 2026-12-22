@@ -66,7 +66,7 @@ class CheckoutController extends Controller
         $shippingFees = collect($provinces)->mapWithKeys(fn ($p) => [$p => $this->shipping->feeFor($p)]);
 
         $vnpayEnabled = $this->vnpay->isEnabled();
-        $cartFingerprint = $this->fingerprint($cart->items, fn ($item) => $item->variant->price);
+        $cartFingerprint = $this->fingerprint($cart->items, fn ($item) => $item->variant->price, $discount);
 
         return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'shippingFees', 'vnpayEnabled', 'cartFingerprint'));
     }
@@ -96,6 +96,12 @@ class CheckoutController extends Controller
         $cart->load('items.variant');
 
         if ($cart->items->isEmpty()) {
+            // Back from VNPay's page to pay on delivery instead: sending them to
+            // VNPay again (alreadyOrdered) would ignore what they just chose.
+            if ($data['payment_method'] !== 'vnpay' && $unpaid = $this->cartService->unpaidOrder($request)) {
+                return redirect()->route('cart.index')->with('error', "Đơn #{$unpaid->order_code} đang chờ thanh toán VNPay. Muốn đổi cách trả tiền, hãy huỷ đơn đó và đặt lại.");
+            }
+
             return $this->alreadyOrdered($request)
                 ?? redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
@@ -118,8 +124,10 @@ class CheckoutController extends Controller
             ];
 
             // The same address typed again is the saved one, not a second copy
-            // in the "saved addresses" list.
-            $address = $user?->addresses()->where($fields)->first()
+            // in the "saved addresses" list. Compared here, not in SQL: MySQL takes
+            // "Tran Thi Hoa" for "Trần Thị Hòa" and would ship to the old spelling.
+            $address = $user?->addresses()->where('phone', $fields['phone'])->get()
+                ->first(fn (Address $saved) => $saved->only(array_keys($fields)) === $fields)
                 ?? new Address($fields + [
                     'user_id' => $user?->id,
                     'is_default' => $user ? $user->addresses()->doesntExist() : false,
@@ -149,17 +157,6 @@ class CheckoutController extends Controller
                     ->lockForUpdate()
                     ->get()
                     ->keyBy('id');
-
-                // A price changed or a line vanished (variant deleted, cart_item
-                // cascaded away) since the page showed the total: the customer
-                // must see the new one first, as with a coupon that stopped
-                // working. Pages rendered before this field existed send none.
-                if (filled($data['cart_fingerprint'] ?? null)
-                    && ! hash_equals($data['cart_fingerprint'], $this->fingerprint($items, fn ($item) => $variants->get($item->variant_id)?->price))) {
-                    throw ValidationException::withMessages([
-                        'cart' => 'Giá hoặc giỏ hàng vừa thay đổi. Vui lòng xem lại tổng tiền rồi đặt hàng.',
-                    ]);
-                }
 
                 foreach ($items as $item) {
                     $variant = $variants->get($item->variant_id);
@@ -203,6 +200,17 @@ class CheckoutController extends Controller
                 }
 
                 $discount = $coupon?->discountFor($subtotal) ?? 0.0;
+
+                // A price or the coupon's worth changed since the page showed the
+                // total: the customer must see the new one first, as with a
+                // coupon that stopped working. Pages rendered before this field
+                // existed send none.
+                if (filled($data['cart_fingerprint'] ?? null)
+                    && ! hash_equals($data['cart_fingerprint'], $this->fingerprint($items, fn ($item) => $variants->get($item->variant_id)->price, $discount))) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'Giá, mã giảm giá hoặc giỏ hàng vừa thay đổi. Vui lòng xem lại tổng tiền rồi đặt hàng.',
+                    ]);
+                }
 
                 $order = Order::create([
                     'user_id' => $user?->id,
@@ -255,6 +263,7 @@ class CheckoutController extends Controller
                 'amount' => $order->total_amount,
                 'status' => Payment::STATUS_PENDING,
             ]);
+            $request->session()->put(CartService::UNPAID_ORDER_SESSION_KEY, $order->id);
 
             return redirect()->away($this->vnpay->buildPaymentUrl($order, $request->ip()));
         }
@@ -287,8 +296,7 @@ class CheckoutController extends Controller
             return null;
         }
 
-        if ($earlier->payment_method === 'vnpay' && $earlier->status === Order::STATUS_PENDING
-            && $earlier->payment?->status !== Payment::STATUS_SUCCESS) {
+        if ($earlier->isAwaitingPayment()) {
             return redirect()->away($this->vnpay->buildPaymentUrl($earlier, $request->ip()));
         }
 
@@ -296,15 +304,17 @@ class CheckoutController extends Controller
     }
 
     /**
-     * What the customer was shown: each line's variant, quantity and price.
+     * What the customer was shown: each line's variant, quantity and price,
+     * and the discount.
      *
      * @param  Collection<int, CartItem>  $items
      */
-    private function fingerprint(Collection $items, callable $priceOf): string
+    private function fingerprint(Collection $items, callable $priceOf, float $discount): string
     {
         return hash('sha256', $items
             ->map(fn ($item) => $item->variant_id.':'.$item->quantity.':'.number_format((float) $priceOf($item), 2, '.', ''))
             ->sort()
+            ->push('-'.number_format($discount, 2, '.', ''))
             ->implode('|'));
     }
 

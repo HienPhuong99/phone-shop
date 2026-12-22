@@ -70,6 +70,18 @@
             <p class="mt-4 text-sm text-ink-soft">
                 Phương thức thanh toán: {{ $order->payment_method === 'cod' ? 'Thanh toán khi nhận hàng (COD)' : 'Thanh toán qua VNPay' }}
             </p>
+
+            @php
+                $paymentNote = match (true) {
+                    $order->status === App\Models\Order::STATUS_CANCELLED && $order->payment?->status === App\Models\Payment::STATUS_SUCCESS => 'Shop đã nhận tiền của đơn này nhưng đơn đã huỷ. Shop sẽ liên hệ để hoàn tiền cho bạn.',
+                    in_array($order->status, [App\Models\Order::STATUS_PENDING, App\Models\Order::STATUS_CANCELLED], true) && $order->payment?->needsReview() => 'Giao dịch VNPay của đơn này đang được kiểm tra. Vui lòng đừng thanh toán lại, shop sẽ liên hệ với bạn.',
+                    $order->isAwaitingPayment() => 'Chưa thanh toán. Đơn tự huỷ sau '.App\Console\Commands\ExpireUnpaidOrders::MINUTES.' phút kể từ lúc đặt nếu chưa nhận được tiền.',
+                    default => null,
+                };
+            @endphp
+            @if ($paymentNote)
+                <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ $paymentNote }} Cần hỏi gấp, gọi <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('shop.phone')) }}" class="font-semibold text-brand hover:underline whitespace-nowrap">{{ config('shop.phone') }}</a>.</p>
+            @endif
         </div>
 
         @if ($isGuestView ?? false)

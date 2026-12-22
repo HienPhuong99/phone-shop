@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminListFilterRequest;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,6 +69,12 @@ class OrderController extends Controller
             // cancel, or "back to pending, then cancel" gets round it.
             if ($order->status === Order::STATUS_COMPLETED && $data['status'] !== Order::STATUS_COMPLETED) {
                 return 'completed';
+            }
+
+            // Cancelling an order whose VNPay money was in doubt is the shop's
+            // answer: it looked, and no money came.
+            if ($order->status === Order::STATUS_PENDING && $data['status'] === Order::STATUS_CANCELLED && $order->payment?->needsReview()) {
+                $order->payment->update(['status' => Payment::STATUS_FAILED]);
             }
 
             $changed = $order->status !== $data['status'];

@@ -16,6 +16,9 @@ class CartService
 
     private const COUPON_SESSION_KEY = 'coupon_code';
 
+    /** The VNPay order this browser last left for the payment page with. */
+    public const UNPAID_ORDER_SESSION_KEY = 'vnpay_unpaid_order';
+
     /**
      * Not saved until something is added (see CartController::store): viewing
      * the cart or checkout must not insert a row per visitor or crawler hit.
@@ -121,7 +124,25 @@ class CartService
             $restored++;
         }
 
+        // The order's coupon use was handed back with its stock; without this
+        // the second try would quietly cost the full price.
+        if ($restored > 0 && $order->coupon_code) {
+            $this->applyCoupon($request, $order->coupon_code);
+        }
+
         return $restored;
+    }
+
+    /**
+     * The order this visitor went to VNPay with and has not paid: pressing Back
+     * there leads to an empty cart, its phones held by that order.
+     */
+    public function unpaidOrder(Request $request): ?Order
+    {
+        $id = $request->session()->get(self::UNPAID_ORDER_SESSION_KEY);
+        $order = $id ? Order::with('payment')->find($id) : null;
+
+        return $order?->isAwaitingPayment() ? $order : null;
     }
 
     /**

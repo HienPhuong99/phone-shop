@@ -17,6 +17,12 @@ class ImageUploadService
     private const WEBP_QUALITY = 80;
 
     /**
+     * Without the host: saved with it, every photo breaks the day the shop
+     * moves to another domain (or APP_URL is corrected).
+     */
+    private const URL_PREFIX = '/storage/';
+
+    /**
      * Validation for every image upload. Only formats GD re-encodes (which also
      * drops EXIF, GPS included): Laravel's 'image' alone lets HEIC/AVIF/BMP
      * through, stored as-is and broken in most browsers. The pixel cap keeps a
@@ -81,11 +87,9 @@ class ImageUploadService
      */
     public function delete(?string ...$urls): void
     {
-        $prefix = Storage::disk('public')->url('');
-
         $paths = collect($urls)
-            ->filter(fn (?string $url) => $url !== null && str_starts_with($url, $prefix))
-            ->map(fn (string $url) => substr($url, strlen($prefix)))
+            ->filter(fn (?string $url) => $url !== null && str_starts_with($url, self::URL_PREFIX))
+            ->map(fn (string $url) => substr($url, strlen(self::URL_PREFIX)))
             ->unique()
             ->all();
 
@@ -107,7 +111,7 @@ class ImageUploadService
         Storage::disk('public')->put($path, ob_get_clean());
         imagedestroy($canvas);
 
-        return Storage::disk('public')->url($path);
+        return self::URL_PREFIX.$path;
     }
 
     private function readSource(UploadedFile $file): GdImage|false

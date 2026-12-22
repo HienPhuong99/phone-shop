@@ -45,10 +45,17 @@ class VnpayController extends Controller
         $params = $this->signedParams($request);
         $isValid = $this->vnpay->isValidSignature($params);
         $order = $isValid ? Order::where('order_code', $params['vnp_TxnRef'] ?? null)->first() : null;
-        // Same rule as the IPN: paid only when both codes are 00.
-        $success = $isValid
-            && ($params['vnp_ResponseCode'] ?? null) === '00'
-            && ($params['vnp_TransactionStatus'] ?? null) === '00';
+        $success = $isValid && $this->isPaid($params);
+        $held = $isValid && $this->moneyMayBeTaken($params);
+
+        // The IPN alone marks an order paid. But if it never arrives (its
+        // address not registered with VNPay, say), this signed message is the
+        // only trace of the money: keep it, so the order is checked by hand
+        // instead of being cancelled as unpaid half an hour later.
+        if ($order && ($success || $held) && $this->amountMatches($order, $params)) {
+            $this->flagForReview($order, $params);
+            $order->refresh();
+        }
 
         // A failed or cancelled payment, signed by VNPay, cannot succeed later
         // under the same order code. Close the order now (as a failed IPN
@@ -59,8 +66,8 @@ class VnpayController extends Controller
         // per browser (a reload must not refill what was removed since).
         $restored = false;
 
-        if ($isValid && ! $success && $order) {
-            $closedNow = $this->cancelUnpaid($order);
+        if ($isValid && ! $success && ! $held && $order) {
+            $closedNow = $order->cancelUnpaid();
             $order->refresh();
             $closedByFailure = $order->status === Order::STATUS_CANCELLED
                 && $order->payment?->status === Payment::STATUS_FAILED;
@@ -68,6 +75,7 @@ class VnpayController extends Controller
 
             if (($closedNow || $closedByFailure) && ! $request->session()->has($onceKey)) {
                 $restored = $this->cartService->restoreFromOrder($request, $order) > 0;
+                $request->session()->forget(CartService::UNPAID_ORDER_SESSION_KEY);
                 $request->session()->put($onceKey, true);
             }
         }
@@ -82,6 +90,7 @@ class VnpayController extends Controller
 
         return view('vnpay.return', [
             'success' => $success,
+            'held' => $held,
             'isValid' => $isValid,
             'order' => $order,
             'orderUrl' => $orderUrl,
@@ -89,22 +98,50 @@ class VnpayController extends Controller
         ]);
     }
 
-    /**
-     * Same locked check as the IPN, so whichever of the two arrives first
-     * closes the order and the other changes nothing.
-     */
-    private function cancelUnpaid(Order $order): bool
+    /** VNPay counts a payment as successful only when both codes are 00. */
+    private function isPaid(array $params): bool
     {
-        return DB::transaction(function () use ($order) {
-            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+        return ($params['vnp_ResponseCode'] ?? null) === '00'
+            && ($params['vnp_TransactionStatus'] ?? null) === '00';
+    }
 
-            if ($order->status !== Order::STATUS_PENDING || $order->payment?->status === Payment::STATUS_SUCCESS) {
+    /**
+     * Not a success, yet the bank did charge the customer: 07 is money taken
+     * but held on suspicion of fraud, status 04 a charge being reversed.
+     */
+    private function moneyMayBeTaken(array $params): bool
+    {
+        return ($params['vnp_ResponseCode'] ?? null) === '07'
+            || in_array($params['vnp_TransactionStatus'] ?? null, ['04', '07'], true);
+    }
+
+    private function amountMatches(Order $order, array $params): bool
+    {
+        return (int) ($params['vnp_Amount'] ?? 0) === (int) round($order->total_amount * 100);
+    }
+
+    /** Records the transaction on a payment not known to have succeeded; the order and its stock stay as they are. */
+    private function flagForReview(Order $order, array $params): bool
+    {
+        return DB::transaction(function () use ($order, $params) {
+            Order::whereKey($order->id)->lockForUpdate()->first();
+            $payment = $order->payment()->first();
+
+            $transactionId = ($params['vnp_TransactionNo'] ?? null) ?: 'không rõ';
+
+            // Known already, maybe even checked and closed by the shop:
+            // reloading the result page must not raise it again.
+            if ($payment?->status === Payment::STATUS_SUCCESS || $payment?->transaction_id === $transactionId) {
                 return false;
             }
 
-            $order->payment?->update(['status' => Payment::STATUS_FAILED]);
-            $order->update(['status' => Order::STATUS_CANCELLED]);
-            $order->releaseStockAndCoupon();
+            Payment::updateOrCreate(['order_id' => $order->id], [
+                'gateway' => 'vnpay',
+                'transaction_id' => $transactionId,
+                'amount' => $order->total_amount,
+                'status' => Payment::STATUS_PENDING,
+                'raw_response' => json_encode($params),
+            ]);
 
             return true;
         });
@@ -132,15 +169,22 @@ class VnpayController extends Controller
             return response()->json(['RspCode' => '01', 'Message' => 'Order not found']);
         }
 
-        $expectedAmount = (int) round($order->total_amount * 100);
-
-        if ((int) ($params['vnp_Amount'] ?? 0) !== $expectedAmount) {
+        if (! $this->amountMatches($order, $params)) {
             return response()->json(['RspCode' => '04', 'Message' => 'Invalid amount']);
         }
 
-        // VNPay counts a payment as successful only when both codes are 00.
-        $isSuccess = ($params['vnp_ResponseCode'] ?? null) === '00'
-            && ($params['vnp_TransactionStatus'] ?? null) === '00';
+        $isSuccess = $this->isPaid($params);
+
+        if ($this->moneyMayBeTaken($params)) {
+            if ($this->flagForReview($order, $params)) {
+                Log::warning('VNPay charged the customer but holds the transaction: check by hand', [
+                    'order_code' => $order->order_code,
+                    'transaction_id' => $params['vnp_TransactionNo'] ?? null,
+                ]);
+            }
+
+            return response()->json(['RspCode' => '00', 'Message' => 'Confirm Success']);
+        }
 
         // The check and the update share one locked transaction: VNPay
         // retries an IPN it got no answer to, and two copies arriving

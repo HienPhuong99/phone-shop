@@ -91,4 +91,11 @@ class RegistrationTest extends TestCase
         $this->assertTrue($raced);
         $this->assertSame(1, User::where('email', 'twice@example.com')->count());
     }
+
+    public function test_registering_on_the_way_to_a_page_returns_there(): void
+    {
+        $this->withSession(['url.intended' => route('checkout.index')])->post('/register', [
+            'name' => 'Test User', 'email' => 'test@example.com', 'password' => 'password', 'password_confirmation' => 'password',
+        ])->assertRedirect(route('checkout.index'));
+    }
 }

@@ -82,8 +82,8 @@
                 </p>
             </header>
 
-            {{-- Our own covers are all 16:9: reserving the space keeps the text from jumping. --}}
-            <img src="{{ $post->cover_url }}" alt="{{ $post->title }}" class="mt-6 w-full {{ $post->thumbnail ? '' : 'aspect-video' }} rounded-2xl border border-line" />
+            {{-- A fixed 16:9 box: reserving the space keeps the text from jumping. --}}
+            <img src="{{ $post->cover_url }}" alt="{{ $post->title }}" class="mt-6 w-full aspect-video object-cover rounded-2xl border border-line" />
 
             <p class="mt-6 text-base text-ink leading-relaxed font-medium">{{ $post->excerpt }}</p>
 

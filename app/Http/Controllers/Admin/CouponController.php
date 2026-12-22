@@ -70,7 +70,8 @@ class CouponController extends Controller
             ],
             'min_order_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
             'max_uses' => ['nullable', 'integer', 'min:1', 'max:1000000'],
-            'expires_at' => ['nullable', 'date'],
+            // A MySQL TIMESTAMP ends in January 2038; later is a 500, not a date.
+            'expires_at' => ['nullable', 'date', 'before:2038-01-01'],
             'active' => ['sometimes', 'boolean'],
         ]);
 

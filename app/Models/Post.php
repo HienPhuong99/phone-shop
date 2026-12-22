@@ -170,7 +170,7 @@ class Post extends Model
         $blocks = [];
         $ids = [];
 
-        foreach (preg_split('/\R/', (string) $this->body) ?: [] as $line) {
+        foreach (preg_split('/\R/u', (string) $this->body) ?: [] as $line) {
             $line = trim($line);
 
             if ($line === '') {

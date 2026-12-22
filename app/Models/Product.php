@@ -170,6 +170,14 @@ class Product extends Model
                 continue;
             }
 
+            if (in_array($word, ['64', '128', '256', '512'], true)) {
+                // "iphone 15 128": sizes no model is named after, typed bare.
+                $query->where(fn (Builder $q) => $q->whereContains('search_text', $word)
+                    ->orWhereHas('variants', fn (Builder $v) => $v->where('storage', "{$word}GB")));
+
+                continue;
+            }
+
             $matching = $colors->filter(fn ($color) => str_contains(Str::lower(Str::ascii($color)), $word))->values();
 
             $query->where(fn (Builder $q) => $q->whereContains('search_text', $word)
@@ -251,23 +259,48 @@ class Product extends Model
         $versionFilters = self::versionFilters($filters);
 
         if ($versionFilters !== []) {
-            $query->whereHas('variants', fn (Builder $v) => $v
-                ->when($versionFilters['min_price'] ?? null, fn ($v, $min) => $v->where('price', '>=', (float) $min))
-                ->when($versionFilters['max_price'] ?? null, fn ($v, $max) => $v->where('price', '<=', (float) $max))
-                ->when($versionFilters['storage'] ?? null, fn ($v, $storage) => $v->whereIn('storage', Arr::wrap($storage)))
-                ->when($versionFilters['color'] ?? null, fn ($v, $color) => $v->whereIn('color', Arr::wrap($color)))
-                ->when($versionFilters['in_stock'] ?? null, fn ($v) => $v->where('stock_quantity', '>', 0)));
+            $query->whereHas('variants', fn (Builder $v) => self::whereVersionFits($v, $versionFilters));
         }
 
         return $query;
     }
 
-    public function scopeSorted(Builder $query, ?string $sort): Builder
+    /** @param  array<string, mixed>  $versionFilters  from versionFilters() */
+    private static function whereVersionFits(Builder $variants, array $versionFilters): Builder
+    {
+        return $variants
+            ->when($versionFilters['min_price'] ?? null, fn ($v, $min) => $v->where('price', '>=', (float) $min))
+            ->when($versionFilters['max_price'] ?? null, fn ($v, $max) => $v->where('price', '<=', (float) $max))
+            ->when($versionFilters['storage'] ?? null, fn ($v, $storage) => $v->whereIn('storage', Arr::wrap($storage)))
+            ->when($versionFilters['color'] ?? null, fn ($v, $color) => $v->whereIn('color', Arr::wrap($color)))
+            ->when($versionFilters['in_stock'] ?? null, fn ($v) => $v->where('stock_quantity', '>', 0));
+    }
+
+    /**
+     * By the price on the card: the cheapest version in stock (else the
+     * cheapest) among those fitting the list's filters.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function orderByCardPrice(Builder $query, array $filters, string $direction): Builder
+    {
+        $cheapest = fn () => self::whereVersionFits(ProductVariant::query(), self::versionFilters($filters))
+            ->selectRaw('MIN(price)')
+            ->whereColumn('product_variants.product_id', 'products.id');
+        $inStock = $cheapest()->where('stock_quantity', '>', 0);
+
+        return $query->orderByRaw(
+            "COALESCE(({$inStock->toSql()}), ({$cheapest()->toSql()}), base_price) {$direction}",
+            [...$inStock->getBindings(), ...$cheapest()->getBindings()]
+        );
+    }
+
+    /** @param  array<string, mixed>  $filters  the list's own, see scopeFilter() */
+    public function scopeSorted(Builder $query, ?string $sort, array $filters = []): Builder
     {
         return match ($sort) {
-            // The price on the card: the cheapest version still in stock.
-            'price_asc' => $query->orderByRaw(self::OFFER_PRICE_SQL),
-            'price_desc' => $query->orderByRaw(self::OFFER_PRICE_SQL.' DESC'),
+            'price_asc' => $this->orderByCardPrice($query, $filters, 'ASC'),
+            'price_desc' => $this->orderByCardPrice($query, $filters, 'DESC'),
             // "* 1.0" forces floating-point division — on SQLite, dividing
             // two integer columns truncates to 0 for every product whose
             // discount is under 100%, which silently broke this sort.
@@ -318,7 +351,7 @@ class Product extends Model
      * The render in $color, full size and small; the first colour's when that
      * one was never drawn. Only for a product with an `illustration`.
      *
-     * @return array{url: string, thumb: string, alt: string}
+     * @return array{url: string, thumb: string, alt: string, drawn: bool}
      */
     public function illustrationIn(?string $color): array
     {
@@ -330,6 +363,7 @@ class Product extends Model
             'url' => "{$base}.webp",
             'thumb' => "{$base}-thumb.webp",
             'alt' => $drawn ? "{$this->name} màu {$color}" : $this->name,
+            'drawn' => $drawn,
         ];
     }
 
@@ -435,8 +469,9 @@ class Product extends Model
      */
     public function getDescriptionBlocksAttribute(): array
     {
+        // /u: read as bytes, \R also matches the last byte of "ễ" and cuts it in two.
         $lines = array_values(array_filter(
-            array_map('trim', preg_split('/\R/', (string) $this->description) ?: []),
+            array_map('trim', preg_split('/\R/u', (string) $this->description) ?: []),
             fn (string $line) => $line !== ''
         ));
 

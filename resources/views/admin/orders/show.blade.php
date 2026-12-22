@@ -63,7 +63,7 @@
             <p class="mt-4 text-sm text-gray-500">
                 Phương thức: {{ $order->payment_method === 'cod' ? 'COD' : strtoupper($order->payment_method) }}
                 @if ($order->payment)
-                    — Thanh toán: {{ ['pending' => 'Chờ thanh toán', 'success' => 'Đã thanh toán', 'failed' => 'Thất bại'][$order->payment->status] ?? $order->payment->status }}
+                    — Thanh toán: {{ ['pending' => $order->payment->needsReview() ? 'Cần kiểm tra' : 'Chờ thanh toán', 'success' => 'Đã thanh toán', 'failed' => 'Thất bại'][$order->payment->status] ?? $order->payment->status }}
                     @if ($order->payment->transaction_id)
                         (mã GD {{ $order->payment->transaction_id }})
                     @endif
@@ -73,6 +73,11 @@
             @if ($order->status === 'cancelled' && $order->payment?->status === 'success')
                 <p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
                     Đơn đã huỷ nhưng khách đã thanh toán qua VNPay: cần hoàn tiền cho khách.
+                </p>
+            @elseif (in_array($order->status, ['pending', 'cancelled'], true) && $order->payment?->needsReview())
+                <p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
+                    Khách có thể đã bị trừ tiền nhưng VNPay chưa xác nhận. Tìm mã GD này trên trang quản trị VNPay:
+                    {{ $order->status === 'pending' ? 'đã nhận tiền thì chuyển đơn sang "Đã thanh toán", chưa nhận thì huỷ đơn. Đơn này không tự huỷ.' : 'đã nhận tiền thì hoàn lại cho khách, vì đơn đã huỷ.' }}
                 </p>
             @endif
         </div>

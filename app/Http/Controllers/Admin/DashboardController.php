@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\ProductVariant;
 use App\Services\VnpayService;
 use Illuminate\Support\Carbon;
@@ -38,6 +39,8 @@ class DashboardController extends Controller
         $recentOrders = Order::with('user')->latest()->take(5)->get();
 
         $lowStockVariants = ProductVariant::with('product')
+            // Hidden phones are not for sale: they would crowd out the ones that are.
+            ->whereHas('product', fn ($q) => $q->active())
             ->where('stock_quantity', '<=', 5)
             ->orderBy('stock_quantity')
             ->take(5)
@@ -54,7 +57,21 @@ class DashboardController extends Controller
 
         $pendingOrdersCount = Order::where('status', Order::STATUS_PENDING)->count();
 
+        // Money the shop may be holding for an order it is not going to ship:
+        // nothing else on the site would point the owner at these.
+        $moneyToCheck = Order::with('payment')
+            ->where('updated_at', '>=', now()->subDays(30))
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('status', Order::STATUS_CANCELLED)
+                    ->whereHas('payment', fn ($p) => $p->where('status', Payment::STATUS_SUCCESS)))
+                ->orWhere(fn ($q) => $q->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_CANCELLED])
+                    ->whereHas('payment', fn ($p) => $p->where('status', Payment::STATUS_PENDING)->whereNotNull('transaction_id'))))
+            ->latest()
+            ->take(10)
+            ->get();
+
         return view('admin.dashboard', [
+            'moneyToCheck' => $moneyToCheck,
             'totalOrders' => $totalOrders,
             'totalRevenue' => $totalRevenue,
             'ordersToday' => $ordersToday,

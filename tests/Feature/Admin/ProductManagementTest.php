@@ -639,4 +639,50 @@ class ProductManagementTest extends TestCase
             ->assertSee('File tải lên quá lớn')
             ->assertSee('12 MB');
     }
+
+    public function test_a_version_is_saved_in_one_spelling_and_only_once(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Test', 'slug' => 'iphone-test', 'base_price' => 20000000, 'status' => 'active',
+        ]);
+        $url = "/admin/products/{$product->slug}/variants";
+        $form = ['color' => 'Đen', 'storage' => '256 gb', 'price' => 20000000, 'sku' => 'A', 'stock_quantity' => 1];
+
+        $this->actingAs($this->admin)->post($url, $form)->assertSessionHasNoErrors();
+        $first = $product->variants()->sole();
+        $this->assertSame('256GB', $first->storage);
+
+        // Same pair, other capitals: refused, and the form keeps what was typed.
+        $this->from(route('admin.products.edit', $product))->post($url, ['color' => ' đen ', 'sku' => 'GO-LAI'] + $form)->assertSessionHasErrors('storage');
+        $this->get(route('admin.products.edit', $product))->assertSee('value="GO-LAI"', false);
+
+        $this->post($url, ['color' => 'đen', 'storage' => '1 tb', 'sku' => 'B'] + $form)->assertSessionHasNoErrors();
+        $second = $product->variants()->where('sku', 'B')->sole();
+        $this->assertSame(['Đen', '1TB'], [$second->color, $second->storage]);
+
+        // Saving a version as itself is fine; as the other one is not.
+        $this->patch("{$url}/{$first->id}", $form)->assertSessionHasNoErrors();
+        $this->patch("{$url}/{$second->id}", ['sku' => 'B'] + $form)->assertSessionHasErrors('storage');
+    }
+
+    public function test_highlights_can_be_edited_and_uploads_are_saved_without_the_host(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/products', [
+            'category_id' => $this->category->id, 'brand_id' => $this->brand->id, 'series_id' => $this->series->id,
+            'name' => 'iPhone Mới', 'base_price' => 20000000, 'status' => 'active',
+            'spec_highlights' => "Pin: 3.349 mAh\nCamera sau: 48 + 12 MP", 'thumbnail' => UploadedFile::fake()->image('a.jpg'),
+        ])->assertSessionHasNoErrors();
+
+        $product = Product::where('name', 'iPhone Mới')->sole();
+        $this->assertSame(['Pin' => '3.349 mAh', 'Camera sau' => '48 + 12 MP'], $product->spec_highlights);
+        $this->assertStringStartsWith('/storage/products/', $product->thumbnail);
+    }
+
+    public function test_a_date_past_what_the_database_holds_is_refused(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/coupons', ['code' => 'XA', 'type' => 'fixed', 'value' => 1000, 'expires_at' => '2040-01-01'])->assertSessionHasErrors('expires_at');
+        $this->post('/admin/announcements', ['title' => 'Xa', 'starts_at' => '2040-01-01', 'ends_at' => '2041-01-01'])->assertSessionHasErrors(['starts_at', 'ends_at']);
+        $this->post('/admin/posts', ['published_at' => '2040-01-01'])->assertSessionHasErrors('published_at');
+    }
 }

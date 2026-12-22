@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 
 use function Illuminate\Support\defer;
@@ -81,6 +82,37 @@ class Order extends Model
             ->orWhere(fn (Builder $q) => $q
                 ->where('status', self::STATUS_SHIPPING)
                 ->whereHas('payment', fn (Builder $p) => $p->where('status', Payment::STATUS_SUCCESS))));
+    }
+
+    /** Waiting for a VNPay payment that nothing says was ever made. */
+    public function isAwaitingPayment(): bool
+    {
+        return $this->status === self::STATUS_PENDING
+            && $this->payment_method === 'vnpay'
+            && $this->payment?->status !== Payment::STATUS_SUCCESS
+            && ! $this->payment?->needsReview();
+    }
+
+    /**
+     * Closes an order that was never paid and hands its stock and coupon back.
+     * Checked under the same lock as VNPay's callback, so whichever comes
+     * first settles the order and the other changes nothing.
+     */
+    public function cancelUnpaid(): bool
+    {
+        return DB::transaction(function () {
+            $order = self::whereKey($this->id)->lockForUpdate()->first();
+
+            if (! $order?->isAwaitingPayment()) {
+                return false;
+            }
+
+            $order->payment?->update(['status' => Payment::STATUS_FAILED]);
+            $order->update(['status' => self::STATUS_CANCELLED]);
+            $order->releaseStockAndCoupon();
+
+            return true;
+        });
     }
 
     /**

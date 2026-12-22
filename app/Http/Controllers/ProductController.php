@@ -21,7 +21,7 @@ class ProductController extends Controller
             ->with(['series', 'category', 'variants'])
             ->withRatingStats()
             ->filter($request->all())
-            ->sorted($request->string('sort')->toString())
+            ->sorted($request->string('sort')->toString(), $request->all())
             ->paginateToLastPage(12);
 
         if (Product::versionFilters($request->all()) !== []) {

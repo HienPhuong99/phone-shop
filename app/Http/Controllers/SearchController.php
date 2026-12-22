@@ -32,7 +32,7 @@ class SearchController extends Controller
             ->withRatingStats()
             ->when($term !== '', fn ($query) => $query->search($term))
             ->filter($request->all())
-            ->sorted($request->string('sort')->toString())
+            ->sorted($request->string('sort')->toString(), $request->all())
             ->paginateToLastPage(12);
 
         if (Product::versionFilters($request->all()) !== []) {

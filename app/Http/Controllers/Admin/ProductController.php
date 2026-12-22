@@ -136,6 +136,7 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:20000'], // a MySQL TEXT column holds 64 KB; Vietnamese takes up to 3 bytes a letter
             'specifications' => ['nullable', 'string'],
+            'spec_highlights' => ['nullable', 'string', 'max:2000'],
             // decimal(12,2): MySQL refuses anything bigger with a 500.
             'base_price' => ['required', 'numeric', 'min:1000', 'max:9999999999'],
             'compare_at_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999', 'gt:base_price'],
@@ -148,6 +149,11 @@ class ProductController extends Controller
         unset($data['thumbnail']);
         $data['is_featured'] = $request->boolean('is_featured');
         $data['specifications'] = $this->parseSpecifications($data['specifications'] ?? null);
+
+        if (array_key_exists('spec_highlights', $data)) {
+            $data['spec_highlights'] = $this->parseSpecifications($data['spec_highlights']);
+        }
+
         $data['slug'] = $product?->slug ?? (substr(Str::slug($data['name']), 0, 240) ?: 'san-pham').'-'.Str::lower(Str::random(4));
 
         return $data;

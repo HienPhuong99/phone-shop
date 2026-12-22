@@ -98,8 +98,12 @@ class ProductSeriesController extends Controller
         // The slug is the unique key, so two names that slug alike ("iPhone" / "iphone")
         // are refused here instead of surfacing as a database error.
         if (ProductSeries::where('slug', $data['slug'])->whereKeyNot($productSeries?->getKey())->exists()) {
-            throw ValidationException::withMessages(['name' => 'Đã có dòng sản phẩm khác trùng tên này.']);
+            throw ValidationException::withMessages(['name' => 'Đã có dòng sản phẩm khác trùng tên này, hoặc từng mang tên này.']);
         }
+
+        // Renaming keeps the address, as for products: links already shared or
+        // in Google would otherwise open an empty list.
+        $data['slug'] = $productSeries->slug ?? $data['slug'];
 
         return $data;
     }

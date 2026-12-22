@@ -22,6 +22,16 @@ class Payment extends Model
         ];
     }
 
+    /**
+     * VNPay signed a message saying money left (or may have left) the
+     * customer's account, but its server never confirmed the payment. Not
+     * paid, yet not to be cancelled as unpaid: a person has to check it.
+     */
+    public function needsReview(): bool
+    {
+        return $this->status === self::STATUS_PENDING && filled($this->transaction_id);
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

@@ -57,6 +57,7 @@ class RegisteredUserController extends Controller
 
         $cartService->mergeGuestCartIntoUser($request, $user);
 
-        return redirect(route('dashboard', absolute: false));
+        // Back to checkout or the phone they came from, as after a login.
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 }

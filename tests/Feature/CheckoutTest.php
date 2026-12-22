@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
@@ -470,5 +471,63 @@ class CheckoutTest extends TestCase
         $this->actingAs($this->user)->post('/thanh-toan', array_merge($data, ['payment_method' => 'vnpay']))
             ->assertRedirectContains('vnp_TxnRef='.$first->order_code);
         $this->assertSame(1, Order::count());
+    }
+
+    private function form(array $overrides = []): array
+    {
+        return $overrides + [
+            'recipient_name' => 'Trần Thị Hòa', 'phone' => '0900000000', 'address_line' => '123 Lê Lợi',
+            'province' => 'Thành phố Hà Nội', 'payment_method' => 'cod',
+        ];
+    }
+
+    public function test_an_address_retyped_with_accents_ships_to_the_new_spelling(): void
+    {
+        $cart = $this->addToCart();
+        $this->actingAs($this->user)->post('/thanh-toan', $this->form(['recipient_name' => 'Tran Thi Hoa']));
+        $cart->items()->create(['variant_id' => $this->variant->id, 'quantity' => 1]);
+        $this->actingAs($this->user)->post('/thanh-toan', $this->form());
+
+        $this->assertSame('Trần Thị Hòa', Order::latest('id')->first()->address->recipient_name);
+    }
+
+    public function test_a_coupon_worth_less_after_the_checkout_page_loaded_stops_the_order(): void
+    {
+        $coupon = Coupon::create(['code' => 'GIAM10', 'type' => 'percent', 'value' => 10, 'active' => true]);
+        $this->addToCart();
+        $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'GIAM10']);
+        $fingerprint = $this->fingerprintFromCheckoutPage();
+        $coupon->update(['value' => 5]);
+
+        $this->actingAs($this->user)->post('/thanh-toan', $this->form(['cart_fingerprint' => $fingerprint]))->assertSessionHasErrors('cart');
+        $this->assertSame(0, Order::count());
+
+        $this->actingAs($this->user)->post('/thanh-toan', $this->form(['cart_fingerprint' => $this->fingerprintFromCheckoutPage()]))->assertSessionHasNoErrors();
+        $this->assertSame(1, Order::count());
+    }
+
+    public function test_leaving_vnpay_without_paying_offers_the_phones_back_and_only_while_unpaid(): void
+    {
+        $this->addToCart(2);
+        $this->actingAs($this->user)->post('/thanh-toan', $this->form(['payment_method' => 'vnpay']));
+        $order = Order::firstOrFail();
+
+        $this->get(route('orders.show', $order))->assertSee('Chưa thanh toán');
+        $this->get(route('cart.index'))->assertSee('Huỷ đơn và đưa lại vào giỏ');
+        // Choosing cash now must not send them back to VNPay.
+        $this->post('/thanh-toan', $this->form())->assertRedirect(route('cart.index'));
+
+        $this->post(route('cart.reclaim'))->assertRedirect(route('cart.index'));
+        $this->assertSame(Order::STATUS_CANCELLED, $order->fresh()->status);
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+        $this->assertSame([2], $this->user->carts()->first()->items()->pluck('quantity')->all());
+
+        // A second order, paid before the button is pressed: nothing is cancelled.
+        $this->post('/thanh-toan', $this->form(['payment_method' => 'vnpay']));
+        $paid = Order::latest('id')->first();
+        $paid->update(['status' => Order::STATUS_PAID]);
+        $this->post(route('cart.reclaim'))->assertSessionHas('error');
+        $this->assertSame(Order::STATUS_PAID, $paid->fresh()->status);
+        $this->get(route('cart.index'))->assertDontSee('Huỷ đơn và đưa lại vào giỏ');
     }
 }

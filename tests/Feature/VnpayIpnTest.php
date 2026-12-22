@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -350,5 +351,82 @@ class VnpayIpnTest extends TestCase
             ->assertOk()
             ->assertDontSee('sản phẩm đã quay lại giỏ hàng');
         $this->assertSame(0, Cart::firstWhere('user_id', $buyer->id)?->items()->count() ?? 0);
+    }
+
+    private function admin(): User
+    {
+        return User::forceCreate(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'password', 'is_admin' => true]);
+    }
+
+    private function expire(): void
+    {
+        $this->order->forceFill(['created_at' => now()->subHours(2)])->save();
+        $this->artisan('orders:expire-unpaid')->assertSuccessful();
+    }
+
+    public function test_money_held_for_fraud_checks_keeps_the_order_until_the_shop_has_looked(): void
+    {
+        $params = $this->signedIpnParams(['vnp_ResponseCode' => '07', 'vnp_TransactionStatus' => '07']);
+
+        $this->actingAs($this->order->user)->get('/vnpay/return?'.http_build_query($params))
+            ->assertSee('đừng thanh toán lại')
+            ->assertDontSee('chưa bị trừ tiền');
+        $this->get('/vnpay/ipn?'.http_build_query($params))->assertJson(['RspCode' => '00']);
+        $this->expire();
+
+        $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
+        $this->assertSame(4, $this->variant->fresh()->stock_quantity);
+        $this->actingAs($this->order->user)->get(route('orders.show', $this->order))->assertSee('đang được kiểm tra');
+
+        $this->flushSession(); // another browser
+        $admin = $this->admin();
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertSee('cần kiểm tra tiền');
+        $this->actingAs($admin)->get(route('admin.orders.show', $this->order))->assertSee('có thể đã bị trừ tiền');
+
+        // No money came: cancelling settles it, and a reload does not raise it again.
+        $this->actingAs($admin)->patch(route('admin.orders.update', $this->order), ['status' => 'cancelled']);
+        $this->get('/vnpay/return?'.http_build_query($params));
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertDontSee('cần kiểm tra tiền');
+        $this->assertSame(5, $this->variant->fresh()->stock_quantity);
+    }
+
+    public function test_a_payment_vnpay_never_confirmed_is_not_cancelled_as_unpaid(): void
+    {
+        $this->actingAs($this->order->user)->get('/vnpay/return?'.http_build_query($this->signedIpnParams()))->assertOk();
+        $this->assertSame(Payment::STATUS_PENDING, $this->order->payment()->first()->status);
+        $this->expire();
+        $this->assertSame(Order::STATUS_PENDING, $this->order->fresh()->status);
+
+        // The confirmation arriving late still settles it as usual.
+        $this->get('/vnpay/ipn?'.http_build_query($this->signedIpnParams()))->assertJson(['RspCode' => '00']);
+        $this->assertSame(Order::STATUS_PAID, $this->order->fresh()->status);
+    }
+
+    public function test_an_unsigned_or_wrong_amount_return_marks_nothing(): void
+    {
+        $forged = ['vnp_SecureHash' => 'x'] + $this->signedIpnParams();
+        $this->get('/vnpay/return?'.http_build_query($forged));
+        $this->get('/vnpay/return?'.http_build_query($this->signedIpnParams(['vnp_Amount' => 100])));
+
+        $this->assertNull($this->order->payment()->first()->transaction_id);
+    }
+
+    public function test_a_customer_who_paid_for_a_cancelled_order_is_told_about_the_refund(): void
+    {
+        $this->order->update(['status' => Order::STATUS_CANCELLED]);
+        $params = $this->signedIpnParams();
+        $this->get('/vnpay/ipn?'.http_build_query($params));
+
+        $this->actingAs($this->order->user)->get('/vnpay/return?'.http_build_query($params))->assertSee('hoàn tiền cho bạn');
+        $this->actingAs($this->order->user)->get(route('orders.show', $this->order))->assertSee('hoàn tiền cho bạn');
+    }
+
+    public function test_the_coupon_comes_back_to_the_cart_with_the_phone(): void
+    {
+        Coupon::create(['code' => 'GIAM10', 'type' => 'percent', 'value' => 10, 'active' => true, 'used_count' => 1]);
+        $this->order->update(['coupon_code' => 'GIAM10']);
+
+        $this->actingAs($this->order->user)->get('/vnpay/return?'.http_build_query($this->signedIpnParams(['vnp_ResponseCode' => '24', 'vnp_TransactionStatus' => '02'])));
+        $this->actingAs($this->order->user)->get(route('cart.index'))->assertSee('GIAM10');
     }
 }

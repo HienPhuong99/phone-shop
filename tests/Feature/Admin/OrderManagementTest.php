@@ -223,7 +223,7 @@ class OrderManagementTest extends TestCase
         // VNPay's IPN settles the order right after the command picked it.
         $paid = false;
         DB::listen(function ($query) use (&$paid) {
-            if (! $paid && str_starts_with(str_replace(['"', '`'], '', $query->sql), 'select id from orders')) {
+            if (! $paid && str_starts_with(str_replace(['"', '`'], '', $query->sql), 'select * from orders where status')) {
                 $paid = true;
                 DB::table('orders')->where('id', $this->order->id)->update(['status' => Order::STATUS_PAID]);
             }

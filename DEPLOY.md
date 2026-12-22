@@ -47,6 +47,8 @@ Vào service web (chứa code Laravel) → tab **Variables**, thêm:
 | `VNPAY_RETURN_URL` | `https://<domain-railway>/vnpay/return` |
 | `SHOP_PHONE`, `SHOP_EMAIL`, `SHOP_STREET`, `SHOP_DISTRICT`, `SHOP_CITY`, `SHOP_OPENING_HOURS` | thông tin thật của cửa hàng (xem `.env.example`). Không đặt thì trang liên hệ, nút "Gọi đặt mua" và dữ liệu gửi Google dùng số và địa chỉ mẫu |
 
+**Bắt buộc khi bật VNPay:** vào trang quản trị VNPay, khai báo **IPN URL** là `https://<domain-railway>/vnpay/ipn`. Chỉ địa chỉ này mới xác nhận đơn đã thanh toán. Quên khai báo thì khách trả tiền xong đơn vẫn nằm ở "Chờ xử lý", trang quản trị sẽ báo đỏ "cần kiểm tra tiền". Đổi tên miền thì khai báo lại.
+
 Cú pháp `${{MySQL.MYSQLHOST}}` là cách Railway tham chiếu biến từ service MySQL sang service web — gõ đúng như vậy trong ô value.
 
 ## 4. Sinh APP_KEY

@@ -347,4 +347,11 @@ class ProductShowTest extends TestCase
             ->assertSee('aria-label="Xem ảnh 2"', false)
             ->assertSee(':aria-pressed="(selected?.color === color).toString()"', false);
     }
+
+    public function test_a_letter_ending_in_byte_85_does_not_cut_a_sentence_in_two(): void
+    {
+        $product = new Product(['description' => "Mở đầu dễ dàng.\n\nChương\n\nMục dễ\nChữ dễ đọc."]);
+
+        $this->assertStringContainsString('dễ dàng', json_encode($product->description_blocks, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
 }

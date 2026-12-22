@@ -173,4 +173,18 @@ class DashboardTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertDontSee('Cài đặt còn để mặc định');
     }
+
+    public function test_the_low_stock_list_skips_hidden_phones(): void
+    {
+        $make = fn (string $name, string $status) => Product::create([
+            'category_id' => Category::firstOrCreate(['name' => 'Điện thoại', 'slug' => 'dien-thoai'])->id,
+            'brand_id' => Brand::firstOrCreate(['name' => 'Apple', 'slug' => 'apple'])->id,
+            'series_id' => ProductSeries::firstOrCreate(['name' => 'iPhone', 'slug' => 'iphone'])->id,
+            'name' => $name, 'slug' => $name, 'base_price' => 1000, 'status' => $status,
+        ])->variants()->create(['color' => 'Đen', 'storage' => '64GB', 'price' => 1000, 'sku' => $name, 'stock_quantity' => 0]);
+        $make('may-an', 'inactive');
+        $make('may-ban', 'active');
+
+        $this->actingAs($this->admin)->get('/admin')->assertSee('may-ban')->assertDontSee('may-an');
+    }
 }

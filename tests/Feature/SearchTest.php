@@ -203,4 +203,12 @@ class SearchTest extends TestCase
         $this->getJson('/da-xem-gan-day?slugs[]=iphone-15-plus')->assertOk()->assertExactJson(['products' => []]);
         $this->getJson('/da-xem-gan-day')->assertOk()->assertExactJson(['products' => []]);
     }
+
+    public function test_a_capacity_typed_without_gb_finds_the_phone(): void
+    {
+        $this->makeProduct('iPhone 15 Pro Max', 'iphone-15-pro-max')->variants()->create(['color' => 'Đen', 'storage' => '256GB', 'price' => 30000000, 'sku' => 'A', 'stock_quantity' => 2]);
+        $this->makeProduct('iPhone 15 Plus', 'iphone-15-plus')->variants()->create(['color' => 'Hồng', 'storage' => '128GB', 'price' => 25000000, 'sku' => 'B', 'stock_quantity' => 2]);
+
+        $this->get(route('search', ['q' => 'iphone 15 256']))->assertSee('iPhone 15 Pro Max')->assertDontSee('iPhone 15 Plus');
+    }
 }

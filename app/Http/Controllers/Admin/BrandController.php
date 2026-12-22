@@ -70,8 +70,12 @@ class BrandController extends Controller
         // The slug is the unique key, so two names that slug alike ("iPhone" / "iphone")
         // are refused here instead of surfacing as a database error.
         if (Brand::where('slug', $data['slug'])->whereKeyNot($brand?->getKey())->exists()) {
-            throw ValidationException::withMessages(['name' => 'Đã có thương hiệu khác trùng tên này.']);
+            throw ValidationException::withMessages(['name' => 'Đã có thương hiệu khác trùng tên này, hoặc từng mang tên này.']);
         }
+
+        // Renaming keeps the address, as for products: links already shared or
+        // in Google would otherwise open an empty list.
+        $data['slug'] = $brand->slug ?? $data['slug'];
 
         return $data;
     }

@@ -87,6 +87,12 @@
                 </div>
 
                 <div>
+                    <x-input-label for="spec_highlights" value="Thông số nổi bật" />
+                    <p class="text-xs text-gray-600 mt-1">Vài dòng tóm tắt hiện ở đầu trang máy, cùng định dạng "Tên: Giá trị" (ví dụ: Pin: 3.349 mAh). Sửa thông số bên trên thì nhớ sửa cả ở đây.</p>
+                    <textarea id="spec_highlights" name="spec_highlights" rows="6" class="block mt-1 w-full rounded-md border-gray-300 font-mono text-sm">{{ old('spec_highlights', collect($product->spec_highlights ?? [])->map(fn ($value, $label) => "{$label}: {$value}")->implode("\n")) }}</textarea>
+                </div>
+
+                <div>
                     <x-input-label for="description" value="Mô tả" />
                     <textarea id="description" name="description" rows="5" class="block mt-1 w-full rounded-md border-gray-300">{{ old('description', $product->description) }}</textarea>
                 </div>
@@ -115,6 +121,8 @@
 
                 <div class="space-y-3 mb-4">
                     @foreach ($product->variants as $variant)
+                        {{-- A refused save comes back with what was typed, in the form it was typed in. --}}
+                        @php($typed = fn (string $field, $saved) => (string) old('variant_id') === (string) $variant->id ? old($field, $saved) : $saved)
                         {{-- Delete lives in its own form (forms cannot nest); its button sits in this card via form=. --}}
                         <form id="delete-variant-{{ $variant->id }}" method="POST" action="{{ route('admin.products.variants.destroy', [$product, $variant]) }}" onsubmit="return confirm(@js('Xoá biến thể '.$variant->color.' - '.$variant->storage.'?'))">
                             @csrf
@@ -123,26 +131,27 @@
                         <form method="POST" action="{{ route('admin.products.variants.update', [$product, $variant]) }}" class="grid grid-cols-2 gap-2 rounded-md border border-gray-200 p-3">
                             @csrf
                             @method('PATCH')
+                            <input type="hidden" name="variant_id" value="{{ $variant->id }}">
                             <label class="block col-span-2">
                                 <span class="block text-xs font-medium text-gray-600">Màu</span>
-                                <input type="text" name="color" value="{{ $variant->color }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
+                                <input type="text" name="color" value="{{ $typed('color', $variant->color) }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
                             </label>
                             <label class="block">
                                 <span class="block text-xs font-medium text-gray-600">Dung lượng</span>
-                                <input type="text" name="storage" value="{{ $variant->storage }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
+                                <input type="text" name="storage" value="{{ $typed('storage', $variant->storage) }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
                             </label>
                             <label class="block">
                                 <span class="block text-xs font-medium text-gray-600">Tồn kho</span>
-                                <input type="number" inputmode="numeric" name="stock_quantity" value="{{ $variant->stock_quantity }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">
+                                <input type="number" inputmode="numeric" name="stock_quantity" value="{{ $typed('stock_quantity', $variant->stock_quantity) }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0">
                             </label>
-                            <input type="hidden" name="stock_seen" value="{{ $variant->stock_quantity }}">
+                            <input type="hidden" name="stock_seen" value="{{ $typed('stock_seen', $variant->stock_quantity) }}">
                             <label class="block col-span-2">
                                 <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
-                                <input type="number" inputmode="numeric" name="price" value="{{ $variant->price + 0 }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000">
+                                <input type="number" inputmode="numeric" name="price" value="{{ $typed('price', $variant->price + 0) }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000">
                             </label>
                             <label class="block col-span-2">
                                 <span class="block text-xs font-medium text-gray-600">SKU</span>
-                                <input type="text" name="sku" value="{{ $variant->sku }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
+                                <input type="text" name="sku" value="{{ $typed('sku', $variant->sku) }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm">
                             </label>
                             <div class="col-span-2 flex items-center justify-between gap-2">
                                 <button type="submit" class="inline-flex items-center min-h-[44px] px-1 text-sm font-medium text-brand-dark hover:underline">Lưu</button>
@@ -154,27 +163,28 @@
 
                 <div class="border-t border-gray-100 mt-4 pt-4">
                     <p class="text-sm font-medium text-gray-700 mb-2">Thêm biến thể mới</p>
+                    @php($typed = fn (string $field) => old('variant_id') === null ? old($field) : null)
                     <form method="POST" action="{{ route('admin.products.variants.store', $product) }}" class="grid grid-cols-2 gap-2">
                         @csrf
                         <label class="block col-span-2">
                             <span class="block text-xs font-medium text-gray-600">Màu</span>
-                            <input type="text" name="color" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
+                            <input type="text" name="color" value="{{ $typed('color') }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
                         </label>
                         <label class="block">
                             <span class="block text-xs font-medium text-gray-600">Dung lượng</span>
-                            <input type="text" name="storage" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
+                            <input type="text" name="storage" value="{{ $typed('storage') }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
                         </label>
                         <label class="block">
                             <span class="block text-xs font-medium text-gray-600">Tồn kho</span>
-                            <input type="number" inputmode="numeric" name="stock_quantity" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0" required>
+                            <input type="number" inputmode="numeric" name="stock_quantity" value="{{ $typed('stock_quantity') }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="0" required>
                         </label>
                         <label class="block col-span-2">
                             <span class="block text-xs font-medium text-gray-600">Giá (đ)</span>
-                            <input type="number" inputmode="numeric" name="price" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000" required>
+                            <input type="number" inputmode="numeric" name="price" value="{{ $typed('price') }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" min="1000" required>
                         </label>
                         <label class="block col-span-2">
                             <span class="block text-xs font-medium text-gray-600">SKU</span>
-                            <input type="text" name="sku" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
+                            <input type="text" name="sku" value="{{ $typed('sku') }}" class="mt-0.5 w-full rounded-md border-gray-300 text-sm" required>
                         </label>
                         <div class="col-span-2">
                             <button type="submit" class="text-white bg-brand hover:bg-brand-dark px-3 py-1.5 rounded-md text-sm">Thêm</button>

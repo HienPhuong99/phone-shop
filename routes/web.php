@@ -43,6 +43,7 @@ Route::get('/gio-hang', [CartController::class, 'index'])->name('cart.index');
 // box would use up the checkout limit.
 Route::middleware('throttle:60,1,cart')->group(function () {
     Route::post('/gio-hang', [CartController::class, 'store'])->name('cart.store');
+    Route::post('/gio-hang/huy-don-chua-tra', [CartController::class, 'reclaimUnpaid'])->name('cart.reclaim');
     Route::patch('/gio-hang/{cartItem}', [CartController::class, 'update'])->whereNumber('cartItem')->name('cart.update');
     // whereNumber: otherwise DELETE /gio-hang/ma-giam-gia lands here and 404s.
     Route::delete('/gio-hang/{cartItem}', [CartController::class, 'destroy'])->whereNumber('cartItem')->name('cart.destroy');

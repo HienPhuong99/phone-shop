@@ -57,8 +57,9 @@ class AnnouncementController extends Controller
             // A site path or an http(s) URL only — the popup shows on every
             // page, so a javascript: link here would run on all of them.
             'cta_url' => ['nullable', 'string', 'max:255', 'required_with:cta_label', 'regex:~^(/(?![/\\\\])|https?://)[^\x00-\x20\x7F\\\\]*\z~i'],
-            'starts_at' => ['nullable', 'date'],
-            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+            // A MySQL TIMESTAMP ends in January 2038; later is a 500, not a date.
+            'starts_at' => ['nullable', 'date', 'before:2038-01-01'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at', 'before:2038-01-01'],
             'active' => ['sometimes', 'boolean'],
         ], [
             'cta_url.regex' => 'Link phải là đường dẫn trong web (bắt đầu bằng /) hoặc địa chỉ http(s)://.',

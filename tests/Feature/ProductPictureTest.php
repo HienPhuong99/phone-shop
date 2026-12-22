@@ -84,7 +84,8 @@ class ProductPictureTest extends TestCase
         // Never drawn in white: the model's own picture, and no colour claimed.
         $this->get(route('products.show', ['product' => $product, 'phien-ban' => $variant('Trắng')]))
             ->assertSee('src="/images/products/iphone-16.webp"', false)
-            ->assertDontSee('iPhone 16 màu Trắng');
+            ->assertDontSee('iPhone 16 màu Trắng')
+            ->assertSee('drawn\u0022:false', false);
     }
 
     public function test_a_card_shows_the_colour_the_list_was_filtered_by(): void

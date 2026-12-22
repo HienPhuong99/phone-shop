@@ -139,6 +139,10 @@
             pulse: false,
             init() {
                 this.$watch('selectedId', () => {
+                    // Adding to the cart, reloading or coming Back returns to this version.
+                    const url = new URL(location.href);
+                    url.searchParams.set('phien-ban', this.selectedId);
+                    history.replaceState(history.state, '', url);
                     if (this.quantity > this.maxQuantity) {
                         this.quantity = this.maxQuantity;
                     }
@@ -146,6 +150,9 @@
                     setTimeout(() => { this.pulse = false; }, 220);
                     this.showColor();
                 });
+            },
+            get colorNotDrawn() {
+                return this.renders[this.selected?.color]?.drawn === false;
             },
             // Our render takes the picked colour; it is always the first picture.
             showColor() {
@@ -276,7 +283,9 @@
                 @if ($product->illustration)
                     {{-- invisible, not hidden, on a real photo: the small pictures below stay put. --}}
                     <p :class="activeImage === 0 ? '' : 'invisible'" class="mt-3 text-sm text-center text-ink-soft">
-                        Ảnh dựng 3D minh hoạ. <a href="{{ route('pages.contact') }}" class="underline underline-offset-2 hover:text-brand transition">Liên hệ shop để xem ảnh thật của máy.</a>
+                        <span x-show="colorNotDrawn" x-cloak>Chưa có ảnh màu <span x-text="selected?.color"></span>, đây là ảnh máy này màu khác.</span>
+                        <span x-show="! colorNotDrawn">Ảnh dựng 3D minh hoạ.</span>
+                        <a href="{{ route('pages.contact') }}" class="underline underline-offset-2 hover:text-brand transition">Liên hệ shop để xem ảnh thật của máy.</a>
                     </p>
                 @endif
 
@@ -542,8 +551,9 @@
                 <h2 class="font-bold text-lg text-ink mb-4">Mô tả sản phẩm</h2>
 
                 <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-8 items-start">
-                    <div x-data="{ expanded: false }">
+                    <div x-data="{ expanded: false, long: true }" x-init="$nextTick(() => long = $refs.text.scrollHeight > $refs.text.clientHeight + 1)">
                         <div
+                            x-ref="text"
                             class="relative overflow-hidden transition-[max-height] duration-300"
                             :class="expanded ? 'max-h-none' : 'max-h-[365px]'"
                         >
@@ -560,7 +570,7 @@
                             @endforeach
 
                             <div
-                                x-show="! expanded"
+                                x-show="long && ! expanded"
                                 x-cloak
                                 class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-paper pointer-events-none"
                             ></div>
@@ -568,6 +578,7 @@
 
                         <button
                             type="button"
+                            x-show="long"
                             @click="expanded = ! expanded"
                             class="mt-3.5 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white border-[1.5px] border-line hover:border-brand text-sm font-semibold text-brand transition"
                         >

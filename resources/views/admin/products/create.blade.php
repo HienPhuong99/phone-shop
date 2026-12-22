@@ -71,6 +71,12 @@
         </div>
 
         <div>
+            <x-input-label for="spec_highlights" value="Thông số nổi bật" />
+            <p class="text-xs text-gray-600 mt-1">Vài dòng tóm tắt hiện ở đầu trang máy, cùng định dạng "Tên: Giá trị" (ví dụ: Pin: 3.349 mAh). Sửa thông số bên trên thì nhớ sửa cả ở đây.</p>
+            <textarea id="spec_highlights" name="spec_highlights" rows="6" class="block mt-1 w-full rounded-md border-gray-300 font-mono text-sm">{{ old('spec_highlights') }}</textarea>
+        </div>
+
+        <div>
             <x-input-label for="description" value="Mô tả" />
             <textarea id="description" name="description" rows="5" class="block mt-1 w-full rounded-md border-gray-300">{{ old('description') }}</textarea>
         </div>

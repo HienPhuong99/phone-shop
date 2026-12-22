@@ -118,7 +118,7 @@ class ProductSeriesManagementTest extends TestCase
 
         $series->refresh();
         $this->assertSame('iPhone 14 Series Pro', $series->name);
-        $this->assertSame('iphone-14-series-pro', $series->slug);
+        $this->assertSame('iphone-14-series', $series->slug); // shared links keep working
         $this->assertSame(10, $series->sort_order);
     }
 
@@ -222,7 +222,7 @@ class ProductSeriesManagementTest extends TestCase
 
         $this->actingAs($this->admin)->from('/admin/product-series/create')
             ->post('/admin/product-series', ['name' => 'IPHONE 16 series'])
-            ->assertSessionHasErrors(['name' => 'Đã có dòng sản phẩm khác trùng tên này.']);
+            ->assertSessionHasErrors(['name' => 'Đã có dòng sản phẩm khác trùng tên này, hoặc từng mang tên này.']);
         $this->assertSame(1, ProductSeries::where('slug', 'iphone-16-series')->count());
 
         $this->actingAs($this->admin)->put("/admin/product-series/{$series->id}", ['name' => 'iPhone 16 Series'])

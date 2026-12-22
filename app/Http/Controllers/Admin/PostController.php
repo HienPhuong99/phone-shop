@@ -121,7 +121,8 @@ class PostController extends Controller
             'faqs.*.question' => ['nullable', 'string', 'max:200', 'required_with:faqs.*.answer'],
             'faqs.*.answer' => ['nullable', 'string', 'max:600', 'required_with:faqs.*.question'],
             'status' => ['required', 'in:draft,published'],
-            'published_at' => ['nullable', 'date'],
+            // A MySQL TIMESTAMP ends in January 2038; later is a 500, not a date.
+            'published_at' => ['nullable', 'date', 'before:2038-01-01'],
             'thumbnail' => ['nullable', ...ImageUploadService::RULE],
         ]);
 

@@ -11,6 +11,17 @@
         </div>
     @endif
 
+    @if ($moneyToCheck->isNotEmpty())
+        <div role="alert" class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <p class="font-semibold">Đơn VNPay cần kiểm tra tiền</p>
+            <ul class="mt-1">
+                @foreach ($moneyToCheck as $order)
+                    <li><a href="{{ route('admin.orders.show', $order) }}" class="inline-flex min-h-[44px] items-center font-medium underline">#{{ $order->order_code }}: {{ $order->payment->needsReview() ? 'VNPay chưa xác nhận' : 'đã huỷ, cần hoàn tiền (bỏ qua nếu đã hoàn)' }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <!-- Liên kết nhanh -->
     <div class="flex flex-wrap items-center gap-3 mb-6">
         <a href="{{ route('admin.products.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-lg inline-flex items-center gap-1.5 shadow-sm">

@@ -6,6 +6,16 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h1 class="font-bold text-3xl text-ink mb-6">Giỏ hàng</h1>
 
+        @if ($unpaidOrder)
+            <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p>Đơn <strong>#{{ $unpaidOrder->order_code }}</strong> đang chờ thanh toán VNPay và giữ hàng cho bạn. Nếu bạn chưa trả tiền và muốn đặt lại, hãy huỷ đơn đó.</p>
+                <form method="POST" action="{{ route('cart.reclaim') }}" class="mt-3">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-2xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition">Huỷ đơn và đưa lại vào giỏ</button>
+                </form>
+            </div>
+        @endif
+
         @if ($cart->items->isEmpty())
             <div class="border border-line rounded-2xl bg-white shadow-sm p-10 text-center text-ink-soft">
                 <p>Giỏ hàng của bạn đang trống.</p>

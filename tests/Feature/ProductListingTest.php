@@ -438,4 +438,20 @@ class ProductListingTest extends TestCase
         $this->get('/san-pham?tag[x][y]=1')->assertOk();
         $this->get('/tim-kiem?q=iphone&tag[x][y]=1')->assertOk();
     }
+
+    public function test_price_sort_uses_the_version_the_storage_filter_asks_for(): void
+    {
+        // Cheaper overall, dearer at 256GB.
+        $a = $this->makeProduct(['name' => 'iPhone Alpha']);
+        $this->makeVariant($a, ['price' => 10000000]);
+        $this->makeVariant($a, ['price' => 30000000, 'storage' => '256GB']);
+        $b = $this->makeProduct(['name' => 'iPhone Beta']);
+        $this->makeVariant($b, ['price' => 15000000]);
+        $this->makeVariant($b, ['price' => 20000000, 'storage' => '256GB']);
+
+        $filter = ['storage' => ['256GB'], 'color' => ['Đen'], 'min_price' => 1000];
+        $this->get(route('products.index', ['sort' => 'price_asc'] + $filter))->assertSeeInOrder(['iPhone Beta', 'iPhone Alpha']);
+        $this->get(route('products.index', ['sort' => 'price_desc'] + $filter))->assertSeeInOrder(['iPhone Alpha', 'iPhone Beta']);
+        $this->get(route('products.index', ['sort' => 'price_asc']))->assertSeeInOrder(['iPhone Alpha', 'iPhone Beta']);
+    }
 }

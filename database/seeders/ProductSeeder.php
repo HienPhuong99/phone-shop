@@ -718,13 +718,13 @@ class ProductSeeder extends Seeder
                 'description' => <<<'DESC'
                     iPhone 7 ghi dấu bước đột phá với khả năng kháng nước chuẩn IP67, phím Home cảm ứng rung Taptic Engine bền bỉ và hệ thống loa kép sống động. Ống kính khẩu độ lớn f/1.8 hỗ trợ chống rung OIS giúp nâng cao chất lượng ảnh chụp thiếu sáng vượt trội.
 
-                    Kỷ nguyên Camera Kép Chân dung Xóa phông & Kháng nước Chuẩn IP67
+                    Kỷ nguyên Kháng nước IP67, Loa kép Stereo & Nút Home Taptic Engine
 
-                    Chuẩn mực nhiếp ảnh chân dung xóa phông và loa kép Stereo
-                    iPhone 7 Series tiên phong mang cụm camera kép với ống kính Telephoto lên điện thoại, biến tính năng chụp chân dung xóa phông (Portrait Mode) mờ hậu cảnh thành trào lưu nhiếp ảnh di động. Hệ thống loa kép Stereo sống động cùng dải màu rộng DCI-P3 nâng tầm trải nghiệm nghe nhìn lên chuẩn rạp hát.
+                    Camera chống rung quang học OIS và loa kép Stereo
+                    iPhone 7 trang bị camera 12MP khẩu độ lớn f/1.8 kèm chống rung quang học OIS, giúp ảnh chụp thiếu sáng rõ và ít nhòe hơn. Hệ thống loa kép Stereo sống động cùng dải màu rộng DCI-P3 làm cho việc xem phim, nghe nhạc trên màn hình 4.7 inch cuốn hút hơn.
 
                     Kháng nước IP67 bền bỉ và nút Home cảm ứng lực Taptic Engine
-                    Loại bỏ jack 3.5mm giúp máy đạt chuẩn kháng nước, kháng bụi IP67 an toàn trước những cơn mưa bất chợt hay sự cố rơi nước. Phím Home vật lý được thay thế bằng nút cảm ứng lực phản hồi rung Taptic Engine mượt mà, loại bỏ triệt để nguy cơ liệt nút bấm truyền thống.
+                    Máy đạt chuẩn kháng nước, kháng bụi IP67, yên tâm hơn trước những cơn mưa bất chợt. Phím Home vật lý được thay bằng nút cảm ứng lực phản hồi rung Taptic Engine, hạn chế nguy cơ liệt nút bấm như trước.
                     DESC,
                 'colors' => ['Đen nhám', 'Bạc', '(PRODUCT)RED'],
                 'storages' => [
@@ -756,7 +756,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A10 Fusion',
                     'RAM' => '3GB LPDDR4',
                     'Bộ nhớ' => '32GB → 256GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '2.900 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -846,7 +846,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A11 Bionic',
                     'RAM' => '3GB',
                     'Bộ nhớ' => '64GB → 256GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '2.691 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -893,7 +893,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A11 Bionic',
                     'RAM' => '3GB',
                     'Bộ nhớ' => '64GB → 256GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '2.716 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -981,7 +981,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A12 Bionic',
                     'RAM' => '4GB',
                     'Bộ nhớ' => '64GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '2.658 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1025,7 +1025,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A12 Bionic',
                     'RAM' => '4GB',
                     'Bộ nhớ' => '64GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '3.174 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1079,13 +1079,13 @@ class ProductSeeder extends Seeder
                 'description' => <<<'DESC'
                     iPhone 11 được mệnh danh là "chiếc máy quốc dân" với hiệu năng mạnh mẽ từ chip A13 Bionic, camera góc siêu rộng bắt trọn đại cảnh và chế độ chụp đêm Night Mode xuất sắc. Viên pin 3.110 mAh bền bỉ kết hợp bảng màu sắc trẻ trung làm hài lòng mọi người dùng.
 
-                    Kỷ nguyên Ba Mắt Pro, Chế độ Chụp đêm Night Mode & Pin Đột phá
+                    Kỷ nguyên Camera Góc siêu rộng, Chế độ Chụp đêm Night Mode & Pin Bền bỉ
 
-                    Hệ thống ba camera đẳng cấp chuyên nghiệp và Chế độ Chụp đêm Night Mode
-                    iPhone 11 Series khẳng định vị thế dẫn đầu nhiếp ảnh di động với cụm 3 camera "tam giác" độc đáo gồm camera góc siêu rộng 120 độ, góc rộng và tele. Tính năng Night Mode tự động kích hoạt giúp thu sáng ngoạn mục trong bóng tối, cho ra những bức ảnh rõ nét, trong trẻo và giàu chi tiết.
+                    Camera kép góc siêu rộng 120 độ và Chế độ Chụp đêm Night Mode
+                    iPhone 11 có hai camera 12MP: camera chính chống rung quang học OIS và camera góc siêu rộng 120 độ để lấy trọn phong cảnh hay nhóm bạn đông người. Night Mode tự bật khi thiếu sáng, cho ảnh chụp đêm sáng và nhiều chi tiết hơn.
 
-                    Mặt lưng kính nhám sang trọng và bước nhảy vọt về thời lượng pin
-                    Chất liệu kính mờ nhám chống bám vân tay cao cấp lần đầu ra mắt trên dòng Pro phối hợp viền thép tạo nên sự quý phái. Đặc biệt, thời lượng pin được tăng cường ngoạn mục tới hơn 4-5 tiếng so với thế hệ trước, biến chiếc máy thành công cụ làm việc bền bỉ suốt ngày dài cường độ cao.
+                    Khung nhôm, lưng kính nhiều màu và pin dùng trọn ngày
+                    Khung nhôm kết hợp mặt lưng kính bóng với sáu màu trẻ trung. Viên pin 3.110 mAh cùng chip A13 Bionic tiết kiệm điện đáp ứng thoải mái một ngày sử dụng.
                     DESC,
                 'colors' => ['Đen', 'Trắng', 'Tím'],
                 'storages' => [
@@ -1116,7 +1116,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A13 Bionic',
                     'RAM' => '4GB',
                     'Bộ nhớ' => '64GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 + 12 MP',
                     'Pin' => '3.046 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1160,7 +1160,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A13 Bionic',
                     'RAM' => '4GB',
                     'Bộ nhớ' => '64GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 + 12 MP',
                     'Pin' => '3.969 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1300,7 +1300,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A14 Bionic',
                     'RAM' => '4GB',
                     'Bộ nhớ' => '64GB → 256GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '2.815 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1344,7 +1344,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A14 Bionic',
                     'RAM' => '6GB',
                     'Bộ nhớ' => '128GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 + 12 MP',
                     'Pin' => '2.815 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1387,7 +1387,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A14 Bionic',
                     'RAM' => '6GB',
                     'Bộ nhớ' => '128GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 + 12 MP',
                     'Pin' => '3.687 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1433,19 +1433,19 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A15 Bionic',
                     'RAM' => '4GB',
                     'Bộ nhớ' => '128GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '2.438 mAh',
                 ],
                 'description' => <<<'DESC'
                     iPhone 13 mini hoàn thiện trọn vẹn điểm yếu của đời trước khi dung lượng pin tăng đáng kể và bộ nhớ khởi điểm nâng lên 128GB rộng rãi. Cụm camera kép đặt chéo thời thượng tích hợp chống rung cảm biến Sensor-shift và chế độ quay phim điện ảnh Cinematic xóa phông ấn tượng.
 
-                    Kỷ nguyên Màn hình 120Hz ProMotion, Quay phim Điện ảnh & Pin Kỷ lục
+                    Kỷ nguyên Quay phim Điện ảnh Cinematic, Chống rung Sensor-shift & Pin Bền bỉ
 
-                    Màn hình siêu mượt 120Hz ProMotion và cụm tai thỏ thu gọn tinh tế
-                    Dòng Pro của iPhone 13 Series đem lại trải nghiệm thị giác đỉnh cao với tần số quét thích ứng 120Hz ProMotion siêu mượt, biến từng cử chỉ lướt web và chơi game trở nên sống động tức thì. Cụm tai thỏ được thu nhỏ 20% giúp tối ưu hóa diện tích hiển thị màn hình rộng rãi hơn.
+                    Màn hình OLED sáng hơn và cụm tai thỏ thu gọn tinh tế
+                    Tấm nền Super Retina XDR OLED đạt độ sáng 800 nits, dễ nhìn hơn khi dùng ngoài trời. Cụm tai thỏ được thu nhỏ 20% so với thế hệ trước, nhường thêm chỗ cho nội dung hiển thị.
 
-                    Chế độ quay Điện ảnh Cinematic xóa phông và pin bền bỉ không đối thủ
-                    Tính năng Cinematic Mode cho phép lấy nét chuyển chủ thể mượt mà như máy quay Hollywood chuyên nghiệp, cùng khả năng chụp siêu cận cảnh Macro cự ly 2cm. Dung lượng pin toàn dòng được nâng cấp vượt bậc, mang lại thời lượng sử dụng ấn tượng hàng đầu thị trường smartphone.
+                    Chế độ quay Điện ảnh Cinematic xóa phông và chống rung cảm biến
+                    Cinematic Mode tự chuyển nét giữa các chủ thể và xóa phông khi quay phim ở độ phân giải 1080p. Camera chính 12MP có chống rung dịch chuyển cảm biến Sensor-shift, giúp ảnh đêm và video cầm tay ổn định hơn. Dung lượng pin cũng tăng so với thế hệ trước.
                     DESC,
                 'colors' => ['Midnight', 'Starlight', 'Hồng'],
                 'storages' => [
@@ -1476,19 +1476,19 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A15 Bionic',
                     'RAM' => '4GB',
                     'Bộ nhớ' => '128GB → 512GB',
-                    'Camera sau' => '12 + 12 + 12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '3.227 mAh',
                 ],
                 'description' => <<<'DESC'
                     iPhone 13 mang lại bước nhảy vọt về thời lượng pin thực tế với viên pin 3.227 mAh dùng bền bỉ cả ngày dài mà không lo cạn năng lượng. Thiết kế camera đặt chéo nhận diện đặc trưng cùng chip Apple A15 Bionic siêu mượt giúp chiếc máy luôn nằm trong top lựa chọn hàng đầu phân khúc.
 
-                    Kỷ nguyên Màn hình 120Hz ProMotion, Quay phim Điện ảnh & Pin Kỷ lục
+                    Kỷ nguyên Quay phim Điện ảnh Cinematic, Chống rung Sensor-shift & Pin Bền bỉ
 
-                    Màn hình siêu mượt 120Hz ProMotion và cụm tai thỏ thu gọn tinh tế
-                    Dòng Pro của iPhone 13 Series đem lại trải nghiệm thị giác đỉnh cao với tần số quét thích ứng 120Hz ProMotion siêu mượt, biến từng cử chỉ lướt web và chơi game trở nên sống động tức thì. Cụm tai thỏ được thu nhỏ 20% giúp tối ưu hóa diện tích hiển thị màn hình rộng rãi hơn.
+                    Màn hình OLED sáng hơn và cụm tai thỏ thu gọn tinh tế
+                    Tấm nền Super Retina XDR OLED đạt độ sáng 800 nits, dễ nhìn hơn khi dùng ngoài trời. Cụm tai thỏ được thu nhỏ 20% so với thế hệ trước, nhường thêm chỗ cho nội dung hiển thị.
 
-                    Chế độ quay Điện ảnh Cinematic xóa phông và pin bền bỉ không đối thủ
-                    Tính năng Cinematic Mode cho phép lấy nét chuyển chủ thể mượt mà như máy quay Hollywood chuyên nghiệp, cùng khả năng chụp siêu cận cảnh Macro cự ly 2cm. Dung lượng pin toàn dòng được nâng cấp vượt bậc, mang lại thời lượng sử dụng ấn tượng hàng đầu thị trường smartphone.
+                    Chế độ quay Điện ảnh Cinematic xóa phông và chống rung cảm biến
+                    Cinematic Mode tự chuyển nét giữa các chủ thể và xóa phông khi quay phim ở độ phân giải 1080p. Camera chính 12MP có chống rung dịch chuyển cảm biến Sensor-shift, giúp ảnh đêm và video cầm tay ổn định hơn. Dung lượng pin cũng tăng so với thế hệ trước.
                     DESC,
                 'colors' => ['Midnight', 'Starlight', 'Xanh lục bảo'],
                 'storages' => [
@@ -1502,7 +1502,7 @@ class ProductSeeder extends Seeder
                 'series' => 'iphone-13-series',
                 'thumbnail' => '/images/products/iphone-13-pro.webp',
                 'specifications' => [
-                    'Màn hình' => '6.1 inch Super Retina XDR OLED, tần số quét thích ứng 120Hz ProMotion, Always-On, 1.000 nits',
+                    'Màn hình' => '6.1 inch Super Retina XDR OLED, tần số quét thích ứng 120Hz ProMotion, 1.000 nits',
                     'Vi xử lý (CPU)' => 'Apple A15 Bionic (5 nhân GPU đồ họa cực mạnh)',
                     'Dung lượng RAM' => '6GB',
                     'Bộ nhớ trong' => '128GB / 256GB / 512GB / 1TB (lần đầu có tùy chọn 1TB)',
@@ -1520,7 +1520,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A15 Bionic',
                     'RAM' => '6GB',
                     'Bộ nhớ' => '128GB → 1TB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 + 12 MP',
                     'Pin' => '3.095 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1563,7 +1563,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A15 Bionic',
                     'RAM' => '6GB',
                     'Bộ nhớ' => '128GB → 1TB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 + 12 MP',
                     'Pin' => '4.352 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -1660,19 +1660,19 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A15 Bionic',
                     'RAM' => '6GB',
                     'Bộ nhớ' => '128GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '3.279 mAh',
                 ],
                 'description' => <<<'DESC'
                     iPhone 14 tăng cường sức mạnh đa nhiệm với 6GB RAM và chip A15 Bionic bản 5 nhân GPU đồ họa cao cấp. Camera selfie lần đầu được trang bị lấy nét tự động Autofocus cùng thuật toán Photonic Engine và tính năng an toàn phát hiện va chạm xe hơi đem lại sự an tâm tuyệt đối.
 
-                    Kỷ nguyên Dynamic Island Biến ảo, Camera 48MP & Kết nối Vệ tinh
+                    Kỷ nguyên Photonic Engine, Camera trước Tự động lấy nét & Phát hiện Va chạm
 
-                    Giao diện tương tác Dynamic Island linh hoạt và màn hình Always-On Display
-                    iPhone 14 Series loại bỏ hoàn toàn tai thỏ trên dòng Pro, thay thế bằng cụm Dynamic Island hình viên thuốc có khả năng co giãn hiển thị thông báo, chỉ đường, phát nhạc sống động. Tính năng Always-On Display giữ màn hình luôn hiển thị thông tin hữu ích ở tần số 1Hz siêu tiết kiệm điện.
+                    Camera kép 12MP với Photonic Engine và chế độ Hành động
+                    Camera chính 12MP khẩu độ f/1.5 dùng cảm biến lớn hơn, kết hợp thuật toán Photonic Engine để ảnh thiếu sáng rõ và đúng màu hơn. Chế độ Hành động (Action Mode) giữ video ổn định khi bạn vừa chạy vừa quay, còn camera trước lần đầu có tự động lấy nét.
 
-                    Camera chính 48MP cảm biến Quad-Pixel và công nghệ an toàn khẩn cấp
-                    Độ phân giải camera chính nhảy vọt lên 48MP cho phép crop zoom 2x sắc nét quang học và chụp ảnh ProRAW siêu chi tiết. Máy bổ sung các tính năng an toàn mang tính sống còn như Phát hiện va chạm xe hơi nghiêm trọng (Crash Detection) và gửi tin nhắn cứu hộ SOS khẩn cấp qua vệ tinh.
+                    Chip A15 Bionic 5 nhân đồ họa và tính năng an toàn Phát hiện va chạm
+                    Chip A15 Bionic bản 5 nhân GPU cùng 6GB RAM xử lý mượt mà cả game lẫn đa nhiệm. Máy có thể phát hiện va chạm xe hơi nghiêm trọng (Crash Detection) và tự gọi khẩn cấp. SOS khẩn cấp qua vệ tinh chỉ dùng được ở những quốc gia Apple hỗ trợ.
                     DESC,
                 'colors' => ['Midnight', 'Xanh dương', 'Tím'],
                 'storages' => [
@@ -1703,19 +1703,19 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A15 Bionic',
                     'RAM' => '6GB',
                     'Bộ nhớ' => '128GB → 512GB',
-                    'Camera sau' => '12 MP',
+                    'Camera sau' => '12 + 12 MP',
                     'Pin' => '4.323 mAh',
                 ],
                 'description' => <<<'DESC'
                     iPhone 14 Plus hồi sinh phiên bản "Plus" mang đến không gian màn hình cực đại 6.7 inch trong thân máy khung nhôm siêu nhẹ chỉ 203g. Thời lượng pin 4.323 mAh trâu hàng đầu giúp bạn cày phim, chơi game và làm việc cả ngày dài mà không lo tìm ổ cắm sạc.
 
-                    Kỷ nguyên Dynamic Island Biến ảo, Camera 48MP & Kết nối Vệ tinh
+                    Kỷ nguyên Photonic Engine, Camera trước Tự động lấy nét & Phát hiện Va chạm
 
-                    Giao diện tương tác Dynamic Island linh hoạt và màn hình Always-On Display
-                    iPhone 14 Series loại bỏ hoàn toàn tai thỏ trên dòng Pro, thay thế bằng cụm Dynamic Island hình viên thuốc có khả năng co giãn hiển thị thông báo, chỉ đường, phát nhạc sống động. Tính năng Always-On Display giữ màn hình luôn hiển thị thông tin hữu ích ở tần số 1Hz siêu tiết kiệm điện.
+                    Camera kép 12MP với Photonic Engine và chế độ Hành động
+                    Camera chính 12MP khẩu độ f/1.5 dùng cảm biến lớn hơn, kết hợp thuật toán Photonic Engine để ảnh thiếu sáng rõ và đúng màu hơn. Chế độ Hành động (Action Mode) giữ video ổn định khi bạn vừa chạy vừa quay, còn camera trước lần đầu có tự động lấy nét.
 
-                    Camera chính 48MP cảm biến Quad-Pixel và công nghệ an toàn khẩn cấp
-                    Độ phân giải camera chính nhảy vọt lên 48MP cho phép crop zoom 2x sắc nét quang học và chụp ảnh ProRAW siêu chi tiết. Máy bổ sung các tính năng an toàn mang tính sống còn như Phát hiện va chạm xe hơi nghiêm trọng (Crash Detection) và gửi tin nhắn cứu hộ SOS khẩn cấp qua vệ tinh.
+                    Chip A15 Bionic 5 nhân đồ họa và tính năng an toàn Phát hiện va chạm
+                    Chip A15 Bionic bản 5 nhân GPU cùng 6GB RAM xử lý mượt mà cả game lẫn đa nhiệm. Máy có thể phát hiện va chạm xe hơi nghiêm trọng (Crash Detection) và tự gọi khẩn cấp. SOS khẩn cấp qua vệ tinh chỉ dùng được ở những quốc gia Apple hỗ trợ.
                     DESC,
                 'colors' => ['Midnight', 'Xanh dương', 'Vàng'],
                 'storages' => [
@@ -1846,13 +1846,13 @@ class ProductSeeder extends Seeder
                 'description' => <<<'DESC'
                     iPhone 15 lột xác ngoạn mục khi mang giao diện Dynamic Island, camera chính 48MP và cổng sạc USB-C hiện đại xuống phân khúc tiêu chuẩn. Mặt lưng kính nhám pha màu pastel tinh tế phối cùng các cạnh bo cong êm ái chấm dứt hoàn toàn cảm giác cấn tay khi cầm nắm.
 
-                    Kỷ nguyên Khung viền Titanium Siêu nhẹ, Cổng USB-C & Nút Action Button
+                    Kỷ nguyên Dynamic Island, Camera chính 48MP & Cổng USB-C
 
-                    Khung hợp kim Titanium Grade 5 nhẹ êm và mặt lưng kính nhám pha màu
-                    iPhone 15 Series ghi dấu ấn với chất liệu Titanium hàng không vũ trụ trên dòng Pro, giúp giảm trọng lượng máy đáng kể và mang lại cảm giác cầm êm ái nhờ các cạnh viền bo cong nhẹ. Mặt lưng kính nhám mờ sang trọng chấm dứt tình trạng bám dính mồ hôi và dấu vân tay.
+                    Dynamic Island và mặt lưng kính nhám pha màu
+                    Dynamic Island thay cho tai thỏ, hiện cuộc gọi, chỉ đường, nhạc đang phát ngay trên đỉnh màn hình. Khung nhôm bo cong nhẹ ở các cạnh cho cảm giác cầm êm tay, mặt lưng kính nhám pha màu hạn chế bám mồ hôi và dấu vân tay.
 
-                    Đồng bộ hóa cổng USB-C tiện lợi và nâng cấp camera 48MP toàn dòng
-                    Chuyển đổi sang cổng kết nối chuẩn USB-C quốc tế giúp dùng chung cáp sạc với iPad, MacBook và sạc ngược cho tai nghe AirPods. Camera 48MP xuất hiện trên cả dòng thường, đi kèm phím bấm Action Button đa nhiệm thay thế cần gạt rung cũ, nâng tầm trải nghiệm cá nhân hóa.
+                    Camera chính 48MP zoom 2x và cổng USB-C tiện lợi
+                    Camera chính 48MP chụp chi tiết hơn và cho ảnh zoom 2x sắc nét mà không cần ống kính tele riêng. Cổng USB-C dùng chung cáp sạc với iPad, MacBook và sạc được cho tai nghe AirPods.
                     DESC,
                 'colors' => ['Đen', 'Xanh dương', 'Hồng pastel'],
                 'storages' => [
@@ -1889,13 +1889,13 @@ class ProductSeeder extends Seeder
                 'description' => <<<'DESC'
                     iPhone 15 Plus là quán quân về thời lượng pin trong thế giới smartphone với viên pin 4.383 mAh cho phép sử dụng cường độ cao cả ngày mà không cần sạc dự phòng. Màn hình lớn 6.7 inch rực rỡ cùng cổng sạc USB-C và trọng lượng nhẹ chỉ 201g đem lại sự hài lòng tuyệt đối.
 
-                    Kỷ nguyên Khung viền Titanium Siêu nhẹ, Cổng USB-C & Nút Action Button
+                    Kỷ nguyên Dynamic Island, Camera chính 48MP & Cổng USB-C
 
-                    Khung hợp kim Titanium Grade 5 nhẹ êm và mặt lưng kính nhám pha màu
-                    iPhone 15 Series ghi dấu ấn với chất liệu Titanium hàng không vũ trụ trên dòng Pro, giúp giảm trọng lượng máy đáng kể và mang lại cảm giác cầm êm ái nhờ các cạnh viền bo cong nhẹ. Mặt lưng kính nhám mờ sang trọng chấm dứt tình trạng bám dính mồ hôi và dấu vân tay.
+                    Dynamic Island và mặt lưng kính nhám pha màu
+                    Dynamic Island thay cho tai thỏ, hiện cuộc gọi, chỉ đường, nhạc đang phát ngay trên đỉnh màn hình. Khung nhôm bo cong nhẹ ở các cạnh cho cảm giác cầm êm tay, mặt lưng kính nhám pha màu hạn chế bám mồ hôi và dấu vân tay.
 
-                    Đồng bộ hóa cổng USB-C tiện lợi và nâng cấp camera 48MP toàn dòng
-                    Chuyển đổi sang cổng kết nối chuẩn USB-C quốc tế giúp dùng chung cáp sạc với iPad, MacBook và sạc ngược cho tai nghe AirPods. Camera 48MP xuất hiện trên cả dòng thường, đi kèm phím bấm Action Button đa nhiệm thay thế cần gạt rung cũ, nâng tầm trải nghiệm cá nhân hóa.
+                    Camera chính 48MP zoom 2x và cổng USB-C tiện lợi
+                    Camera chính 48MP chụp chi tiết hơn và cho ảnh zoom 2x sắc nét mà không cần ống kính tele riêng. Cổng USB-C dùng chung cáp sạc với iPad, MacBook và sạc được cho tai nghe AirPods.
                     DESC,
                 'colors' => ['Đen', 'Xanh lá', 'Hồng'],
                 'storages' => [
@@ -1971,7 +1971,7 @@ class ProductSeeder extends Seeder
                     'Chip' => 'Apple A17 Pro',
                     'RAM' => '8GB',
                     'Bộ nhớ' => '256GB → 1TB',
-                    'Camera sau' => '48 + 12 MP',
+                    'Camera sau' => '48 + 12 + 12 MP',
                     'Pin' => '4.422 mAh',
                 ],
                 'description' => <<<'DESC'
@@ -2026,11 +2026,11 @@ class ProductSeeder extends Seeder
 
                     Kỷ nguyên Trí tuệ Nhân tạo Apple Intelligence & Phím Chụp Camera Control
 
-                    Tối ưu hóa phần cứng cho Trí tuệ Nhân tạo Apple Intelligence và Chip A18 Series
-                    iPhone 16 Series được thiết kế nguyên bản để vận hành hệ thống trí tuệ nhân tạo cá nhân hóa Apple Intelligence. Toàn bộ dòng máy đều trang bị dung lượng RAM 8GB tối thiểu và thế hệ chip xử lý A18 / A18 Pro tiến trình 3nm thế hệ thứ hai siêu mạnh mẽ và tiết kiệm năng lượng.
+                    Chip A18 và 8GB RAM cho Apple Intelligence
+                    Chip A18 tiến trình 3nm thế hệ thứ hai cùng 8GB RAM đáp ứng yêu cầu của Apple Intelligence, đồng thời chạy mượt game nặng và tiết kiệm năng lượng hơn.
 
-                    Nút bấm cơ học cảm ứng Camera Control và Viền màn hình mỏng kỷ lục
-                    Phím điều khiển Camera Control tích hợp cảm ứng lực và cử chỉ trượt giúp bạn mở máy ảnh, khóa nét, căn chỉnh tiêu cự và chụp hình mượt mà như máy ảnh cơ chuyên nghiệp. Kích thước hiển thị dòng Pro được mở rộng lên 6.3 inch và 6.9 inch với viền bezel siêu mỏng hàng đầu thế giới.
+                    Phím Camera Control và nút Action Button
+                    Phím Camera Control nhận cả lực nhấn lẫn cử chỉ trượt, giúp bạn mở máy ảnh, chỉnh zoom và chụp hình nhanh như trên máy ảnh. Nút Action Button có thể gán cho việc bạn hay dùng như bật đèn pin, ghi âm hay chuyển chế độ im lặng. Camera góc siêu rộng chụp được cả ảnh cận cảnh Macro.
                     DESC,
                 'colors' => ['Đen', 'Xanh Mòng Két (Teal)', 'Xanh Lưu Ly (Ultramarine)'],
                 'storages' => [
@@ -2069,11 +2069,11 @@ class ProductSeeder extends Seeder
 
                     Kỷ nguyên Trí tuệ Nhân tạo Apple Intelligence & Phím Chụp Camera Control
 
-                    Tối ưu hóa phần cứng cho Trí tuệ Nhân tạo Apple Intelligence và Chip A18 Series
-                    iPhone 16 Series được thiết kế nguyên bản để vận hành hệ thống trí tuệ nhân tạo cá nhân hóa Apple Intelligence. Toàn bộ dòng máy đều trang bị dung lượng RAM 8GB tối thiểu và thế hệ chip xử lý A18 / A18 Pro tiến trình 3nm thế hệ thứ hai siêu mạnh mẽ và tiết kiệm năng lượng.
+                    Chip A18 và 8GB RAM cho Apple Intelligence
+                    Chip A18 tiến trình 3nm thế hệ thứ hai cùng 8GB RAM đáp ứng yêu cầu của Apple Intelligence, đồng thời chạy mượt game nặng và tiết kiệm năng lượng hơn.
 
-                    Nút bấm cơ học cảm ứng Camera Control và Viền màn hình mỏng kỷ lục
-                    Phím điều khiển Camera Control tích hợp cảm ứng lực và cử chỉ trượt giúp bạn mở máy ảnh, khóa nét, căn chỉnh tiêu cự và chụp hình mượt mà như máy ảnh cơ chuyên nghiệp. Kích thước hiển thị dòng Pro được mở rộng lên 6.3 inch và 6.9 inch với viền bezel siêu mỏng hàng đầu thế giới.
+                    Phím Camera Control và nút Action Button
+                    Phím Camera Control nhận cả lực nhấn lẫn cử chỉ trượt, giúp bạn mở máy ảnh, chỉnh zoom và chụp hình nhanh như trên máy ảnh. Nút Action Button có thể gán cho việc bạn hay dùng như bật đèn pin, ghi âm hay chuyển chế độ im lặng. Camera góc siêu rộng chụp được cả ảnh cận cảnh Macro.
                     DESC,
                 'colors' => ['Đen', 'Trắng', 'Hồng'],
                 'storages' => [

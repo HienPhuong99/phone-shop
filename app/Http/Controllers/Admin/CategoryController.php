@@ -98,8 +98,12 @@ class CategoryController extends Controller
         // The slug is the unique key, so two names that slug alike ("iPhone" / "iphone")
         // are refused here instead of surfacing as a database error.
         if (Category::where('slug', $data['slug'])->whereKeyNot($category?->getKey())->exists()) {
-            throw ValidationException::withMessages(['name' => 'Đã có danh mục khác trùng tên này.']);
+            throw ValidationException::withMessages(['name' => 'Đã có danh mục khác trùng tên này, hoặc từng mang tên này.']);
         }
+
+        // Renaming keeps the address, as for products: links already shared or
+        // in Google would otherwise open an empty list.
+        $data['slug'] = $category->slug ?? $data['slug'];
 
         return $data;
     }

@@ -31,7 +31,29 @@ class CartController extends Controller
             $request->session()->now('error', $problem);
         }
 
-        return view('cart.index', compact('cart', 'coupon', 'discount'));
+        $unpaidOrder = $this->cartService->unpaidOrder($request);
+
+        return view('cart.index', compact('cart', 'coupon', 'discount', 'unpaidOrder'));
+    }
+
+    /**
+     * "Huỷ đơn và đưa lại vào giỏ" for someone who left VNPay without paying.
+     * Asked for by a button, never done on its own: VNPay's page may still be
+     * open, and being paid on, in another tab.
+     */
+    public function reclaimUnpaid(Request $request): RedirectResponse
+    {
+        $order = $this->cartService->unpaidOrder($request);
+
+        if (! $order?->cancelUnpaid()) {
+            return redirect()->route('cart.index')->with('error', 'Đơn này đã được thanh toán, đang kiểm tra hoặc đã huỷ nên không đưa lại vào giỏ được.');
+        }
+
+        $request->session()->forget(CartService::UNPAID_ORDER_SESSION_KEY);
+
+        return $this->cartService->restoreFromOrder($request, $order) > 0
+            ? redirect()->route('cart.index')->with('status', "Đã huỷ đơn #{$order->order_code} và đưa sản phẩm lại vào giỏ.")
+            : redirect()->route('cart.index')->with('error', "Đã huỷ đơn #{$order->order_code}, nhưng sản phẩm vừa hết hàng.");
     }
 
     public function store(AddToCartRequest $request): RedirectResponse
