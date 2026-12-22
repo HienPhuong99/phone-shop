@@ -2,7 +2,7 @@
     <a href="{{ route('admin.customers.index') }}" class="inline-flex items-center min-h-[44px] text-sm text-brand hover:underline">&larr; Danh sách khách hàng</a>
 
     <div class="bg-white border border-gray-200 rounded-lg p-4 mt-4 mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-3">{{ $customer->name }}</h2>
+        <h1 class="text-lg font-semibold text-gray-900 mb-3">{{ $customer->name }}</h1>
         <dl class="grid grid-cols-2 gap-3 text-sm">
             <div><dt class="text-gray-500">Email</dt><dd>{{ $customer->email }}</dd></div>
             <div><dt class="text-gray-500">Số điện thoại</dt><dd>@if ($customer->phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $customer->phone) }}" class="text-brand underline">{{ $customer->phone }}</a>@else—@endif</dd></div>
@@ -12,7 +12,7 @@
         </dl>
     </div>
 
-    <h3 class="font-semibold text-gray-900 mb-2">Sổ địa chỉ</h3>
+    <h2 class="font-semibold text-gray-900 mb-2">Sổ địa chỉ</h2>
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100 mb-6">
         @forelse ($customer->addresses as $address)
             <div class="p-4 text-sm">
@@ -28,7 +28,7 @@
         @endforelse
     </div>
 
-    <h3 class="font-semibold text-gray-900 mb-2">Đơn hàng gần đây</h3>
+    <h2 class="font-semibold text-gray-900 mb-2">Đơn hàng gần đây</h2>
     <div tabindex="0" role="region" aria-label="Đơn hàng của khách" class="bg-white border border-gray-200 rounded-lg overflow-x-auto mb-6">
         <table class="w-full text-sm text-left">
             <thead class="bg-gray-50 text-gray-500">
@@ -54,7 +54,7 @@
         </table>
     </div>
 
-    <h3 class="font-semibold text-gray-900 mb-2">Đánh giá</h3>
+    <h2 class="font-semibold text-gray-900 mb-2">Đánh giá</h2>
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
         @forelse ($reviews as $review)
             <div class="p-4 text-sm">

@@ -1,6 +1,6 @@
 <x-admin-layout title="Danh mục - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Danh mục</h2>
+        <h1 class="text-lg font-semibold text-gray-900">Danh mục</h1>
         <a href="{{ route('admin.categories.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm danh mục</a>
     </div>
 

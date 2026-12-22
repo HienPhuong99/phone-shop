@@ -1,6 +1,6 @@
 <x-admin-layout title="Tin tức - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Bài viết</h2>
+        <h1 class="text-lg font-semibold text-gray-900">Bài viết</h1>
         <a href="{{ route('admin.posts.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">+ Viết bài mới</a>
     </div>
 

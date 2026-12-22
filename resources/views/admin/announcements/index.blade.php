@@ -1,6 +1,6 @@
 <x-admin-layout title="Thông báo - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Thông báo nghỉ lễ / khuyến mãi</h2>
+        <h1 class="text-lg font-semibold text-gray-900">Thông báo nghỉ lễ / khuyến mãi</h1>
         <a href="{{ route('admin.announcements.create') }}" class="bg-brand hover:bg-brand-dark text-white text-sm font-medium px-4 py-2 rounded-md">+ Thêm thông báo</a>
     </div>
 

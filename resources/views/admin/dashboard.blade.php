@@ -1,4 +1,5 @@
 <x-admin-layout title="Dashboard - Admin">
+    <h1 class="sr-only">Tổng quan cửa hàng</h1>
     @if ($setupWarnings)
         <div role="status" class="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
             <p class="font-semibold">Cài đặt còn để mặc định</p>

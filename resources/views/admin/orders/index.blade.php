@@ -1,6 +1,6 @@
 <x-admin-layout title="Đơn hàng - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Đơn hàng</h2>
+        <h1 class="text-lg font-semibold text-gray-900">Đơn hàng</h1>
 
         <form method="GET" class="flex flex-wrap items-center gap-2">
             <input type="search" name="q" value="{{ request('q') }}" aria-label="Tìm đơn" placeholder="Mã đơn, SĐT hoặc tên" class="text-sm rounded-md border-gray-300 w-48">

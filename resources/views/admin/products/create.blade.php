@@ -1,5 +1,5 @@
 <x-admin-layout title="Thêm sản phẩm - Admin">
-    <h2 class="text-lg font-semibold text-gray-900 mb-4">Thêm sản phẩm</h2>
+    <h1 class="text-lg font-semibold text-gray-900 mb-4">Thêm sản phẩm</h1>
 
     <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data" class="max-w-2xl space-y-4">
         @csrf

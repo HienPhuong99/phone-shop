@@ -1,6 +1,6 @@
 <x-admin-layout title="Khách hàng - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Khách hàng</h2>
+        <h1 class="text-lg font-semibold text-gray-900">Khách hàng</h1>
 
         <form method="GET" class="flex flex-wrap items-center gap-2">
             <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên, email hoặc số điện thoại" aria-label="Tìm khách hàng" class="text-sm rounded-md border-gray-300 w-64 max-w-full">

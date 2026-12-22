@@ -1,10 +1,10 @@
 <x-admin-layout title="Sửa sản phẩm - Admin">
-    <h2 class="text-lg font-semibold text-gray-900 mb-4">Sửa sản phẩm: {{ $product->name }}</h2>
+    <h1 class="text-lg font-semibold text-gray-900 mb-4">Sửa sản phẩm: {{ $product->name }}</h1>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Thông tin sản phẩm -->
         <section class="bg-white border border-gray-200 rounded-lg p-4">
-            <h3 class="font-semibold text-gray-900 mb-4">Thông tin</h3>
+            <h2 class="font-semibold text-gray-900 mb-4">Thông tin</h2>
 
             <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
@@ -108,7 +108,7 @@
         <div class="space-y-8">
             <!-- Biến thể -->
             <section class="bg-white border border-gray-200 rounded-lg p-4">
-                <h3 class="font-semibold text-gray-900 mb-4">Biến thể</h3>
+                <h2 class="font-semibold text-gray-900 mb-4">Biến thể</h2>
 
                 <div class="space-y-3 mb-4">
                     @foreach ($product->variants as $variant)
@@ -182,7 +182,7 @@
 
             <!-- Ảnh -->
             <section class="bg-white border border-gray-200 rounded-lg p-4">
-                <h3 class="font-semibold text-gray-900 mb-4">Ảnh sản phẩm</h3>
+                <h2 class="font-semibold text-gray-900 mb-4">Ảnh sản phẩm</h2>
 
                 <div class="grid grid-cols-4 gap-2 mb-4">
                     @foreach ($product->images as $image)

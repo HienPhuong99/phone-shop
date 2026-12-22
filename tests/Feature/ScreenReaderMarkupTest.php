@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductSeries;
 use App\Models\ProductVariant;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -32,6 +33,23 @@ class ScreenReaderMarkupTest extends TestCase
 
         // Heading and "see all" button outside the listbox, options inside.
         $this->assertMatchesRegularExpression('#<div role="listbox" aria-label="Sản phẩm phù hợp">\s*<template x-for="\(item, index\) in results"#', $html);
+    }
+
+    public function test_each_admin_page_names_itself_in_its_one_h1(): void
+    {
+        $admin = User::forceCreate(['name' => 'Admin', 'email' => 'admin@test.com', 'password' => 'password', 'is_admin' => true]);
+        $pages = ['admin.dashboard' => 'Tổng quan cửa hàng', 'admin.products.index' => 'Sản phẩm', 'admin.products.create' => 'Thêm sản phẩm',
+            'admin.categories.index' => 'Danh mục', 'admin.brands.index' => 'Thương hiệu', 'admin.product-series.index' => 'Dòng sản phẩm',
+            'admin.coupons.index' => 'Mã giảm giá', 'admin.posts.create' => 'Viết bài mới', 'admin.orders.index' => 'Đơn hàng',
+            'admin.customers.index' => 'Khách hàng', 'admin.reviews.index' => 'Đánh giá'];
+
+        foreach ($pages as $route => $name) {
+            $html = $this->actingAs($admin)->get(route($route))->assertOk()->getContent();
+
+            // Not "Quản trị" on every page: the h1 is what a screen reader announces as the page.
+            $this->assertSame(1, preg_match_all('/<h1[\\s>]/', $html), $route);
+            $this->assertMatchesRegularExpression('#<h1[^>]*>\\s*'.preg_quote($name, '#').'#', $html, $route);
+        }
     }
 
     public function test_the_cart_links_say_the_count_once_in_their_visible_label(): void

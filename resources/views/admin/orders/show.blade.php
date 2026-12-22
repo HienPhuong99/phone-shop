@@ -3,7 +3,7 @@
         <div class="bg-white border border-gray-200 rounded-lg p-6">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
-                    <h2 class="text-lg font-semibold text-gray-900">Đơn hàng #{{ $order->order_code }}</h2>
+                    <h1 class="text-lg font-semibold text-gray-900">Đơn hàng #{{ $order->order_code }}</h1>
                     <p class="text-sm text-gray-500">{{ $order->created_at->format('d/m/Y H:i') }} — {{ $order->user?->name ?? 'Khách vãng lai' }}</p>
                 </div>
 

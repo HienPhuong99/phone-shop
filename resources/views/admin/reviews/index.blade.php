@@ -1,6 +1,6 @@
 <x-admin-layout title="Đánh giá - Admin">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 class="text-lg font-semibold text-gray-900">Đánh giá</h2>
+        <h1 class="text-lg font-semibold text-gray-900">Đánh giá</h1>
 
         <form method="GET" class="flex flex-wrap items-center gap-2">
             <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên sản phẩm" aria-label="Tìm theo tên sản phẩm" class="text-sm rounded-md border-gray-300">
