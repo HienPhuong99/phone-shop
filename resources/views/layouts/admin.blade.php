@@ -55,29 +55,29 @@
                     <div class="text-sm text-gray-500">{{ Auth::user()->name }}</div>
                 </header>
 
-                @if (session('status'))
-                    <div class="mx-4 sm:mx-6 mt-4 bg-green-50 text-green-800 border border-green-200 rounded-md px-4 py-3 text-sm">
-                        {{ session('status') }}
-                    </div>
-                @endif
-
-                @if (session('error'))
-                    <div class="mx-4 sm:mx-6 mt-4 bg-red-50 text-red-800 border border-red-200 rounded-md px-4 py-3 text-sm">
-                        {{ session('error') }}
-                    </div>
-                @endif
-
-                @if ($errors->any())
-                    <div class="mx-4 sm:mx-6 mt-4 bg-red-50 text-red-800 border border-red-200 rounded-md px-4 py-3 text-sm">
-                        <ul class="list-disc list-inside">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
                 <main class="flex-1 p-4 sm:p-6">
+                    @if (session('status'))
+                        <div role="status" class="mb-4 bg-green-50 text-green-800 border border-green-200 rounded-md px-4 py-3 text-sm">
+                            {{ session('status') }}
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div role="alert" class="mb-4 bg-red-50 text-red-800 border border-red-200 rounded-md px-4 py-3 text-sm">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
+                    @if ($errors->any())
+                        <div role="alert" class="mb-4 bg-red-50 text-red-800 border border-red-200 rounded-md px-4 py-3 text-sm">
+                            <ul class="list-disc list-inside">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     {{ $slot }}
                 </main>
             </div>

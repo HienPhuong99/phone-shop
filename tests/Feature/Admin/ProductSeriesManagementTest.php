@@ -64,6 +64,16 @@ class ProductSeriesManagementTest extends TestCase
         $response->assertSee('iPhone 15 Series');
     }
 
+    public function test_save_and_error_messages_are_announced_inside_the_main_region(): void
+    {
+        $saved = $this->actingAs($this->admin)->followingRedirects()->post('/admin/product-series', ['name' => 'Dòng Khác'])->getContent();
+        $failed = $this->actingAs($this->admin)->followingRedirects()->from('/admin/product-series/create')->post('/admin/product-series', ['name' => ''])->getContent();
+
+        // Outside <main> and without a role, a screen reader never hears "saved".
+        $this->assertMatchesRegularExpression('#<main[^>]*>\s*<div role="status"#', $saved);
+        $this->assertMatchesRegularExpression('#<main[^>]*>\s*<div role="alert"#', $failed);
+    }
+
     public function test_admin_can_create_product_series(): void
     {
         $response = $this->actingAs($this->admin)->post('/admin/product-series', [
