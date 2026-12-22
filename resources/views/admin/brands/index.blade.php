@@ -7,7 +7,7 @@
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
         @foreach ($brands as $brand)
             <div class="flex items-center justify-between p-4">
-                <div>
+                <div class="min-w-0">
                     <p class="font-medium text-gray-900">{{ $brand->name }}</p>
                     <p class="text-sm text-gray-500">{{ $brand->slug }}</p>
                 </div>

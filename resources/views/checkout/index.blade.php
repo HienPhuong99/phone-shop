@@ -52,7 +52,7 @@
                             @foreach ($addresses as $address)
                                 <label class="flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition" :class="selectedAddressId === {{ $address->id }} ? 'border-brand border-2 bg-brand/5' : 'border-line'">
                                     <input type="radio" name="address_id" value="{{ $address->id }}" x-model.number="selectedAddressId" {{ $loop->first ? 'checked' : '' }} class="mt-1 text-brand focus:ring-brand">
-                                    <span class="text-sm">
+                                    <span class="text-sm min-w-0">
                                         <span class="font-medium text-ink">{{ $address->recipient_name }}</span> — {{ $address->phone }}<br>
                                         <span class="text-slate-600">{{ $address->address_line }}{{ $address->province ? ', '.$address->province : '' }}</span>
                                     </span>

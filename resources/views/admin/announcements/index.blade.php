@@ -14,7 +14,7 @@
                 };
             @endphp
             <div class="flex items-center justify-between p-4">
-                <div>
+                <div class="min-w-0">
                     <p class="font-medium text-gray-900">{{ $announcement->title }}</p>
                     <p class="text-sm text-gray-500">
                         {{ Illuminate\Support\Str::limit($announcement->message, 80) }}

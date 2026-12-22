@@ -7,12 +7,12 @@
     <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
         @forelse ($productSeries as $series)
             <div class="flex items-center justify-between p-4">
-                <div class="space-y-1">
+                <div class="space-y-1 min-w-0">
                     <div class="flex items-center gap-2">
                         <span class="inline-flex items-center justify-center bg-gray-100 text-gray-700 text-xs font-medium px-2 py-0.5 rounded">
                             #{{ $series->sort_order }}
                         </span>
-                        <p class="font-medium text-gray-900">{{ $series->name }}</p>
+                        <p class="font-medium text-gray-900 min-w-0">{{ $series->name }}</p>
                     </div>
                     <div class="flex items-center gap-3 text-sm text-gray-500">
                         <span>{{ $series->slug }}</span>
