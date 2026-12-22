@@ -26,6 +26,13 @@ class Product extends Model
      */
     private const LOW_STOCK_THRESHOLD = 5;
 
+    /**
+     * Cached model definitions from scripts/product-art.json.
+     *
+     * @var array<string, mixed>|null
+     */
+    private static ?array $artModels = null;
+
     /** Cheapest in-stock version's price, else base_price (all sold out). */
     public const OFFER_PRICE_SQL = 'COALESCE((SELECT MIN(price) FROM product_variants WHERE product_variants.product_id = products.id AND stock_quantity > 0), base_price)';
 
@@ -389,7 +396,9 @@ class Product extends Model
      */
     public function colorTones(): array
     {
-        return array_column(File::json(base_path('scripts/product-art.json'))['models'][$this->slug]['colors'] ?? [], 'back', 'name');
+        self::$artModels ??= File::json(base_path('scripts/product-art.json'))['models'] ?? [];
+
+        return array_column(self::$artModels[$this->slug]['colors'] ?? [], 'back', 'name');
     }
 
     /** The render as a wide JPG for links shared on Zalo and Facebook. */

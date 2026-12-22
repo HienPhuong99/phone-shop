@@ -78,6 +78,7 @@
                 <div>
                     <x-input-label for="thumbnail" value="Đổi ảnh đại diện" />
                     <input type="file" id="thumbnail" name="thumbnail" class="block mt-1 w-full text-sm" accept="image/*">
+                    <p class="text-xs text-gray-600 mt-1">Tải ảnh đại diện thật sẽ tự động thay thế ảnh dựng 3D và ẩn dòng chú thích minh hoạ trên trang sản phẩm.</p>
                 </div>
 
                 <div>
@@ -200,7 +201,7 @@
                 <div class="grid grid-cols-4 gap-2 mb-4">
                     @foreach ($product->images as $image)
                         <div class="relative">
-                            <img src="{{ $image->thumb_url ?? $image->url }}" alt="Ảnh sản phẩm {{ $loop->iteration }}" class="aspect-square object-cover rounded-md border border-gray-200">
+                            <img src="{{ $image->thumb_url ?? $image->url }}" alt="Ảnh sản phẩm {{ $loop->iteration }}" class="w-full aspect-square bg-white p-1 object-contain rounded-md border border-gray-200">
                             <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" onsubmit="return confirm('Xoá ảnh này?')" class="absolute top-1 right-1">
                                 @csrf
                                 @method('DELETE')
@@ -212,9 +213,10 @@
 
                 <form method="POST" action="{{ route('admin.products.images.store', $product) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
                     @csrf
-                    <input type="file" name="image" accept="image/*" required aria-label="Chọn ảnh để thêm" class="text-sm max-w-full">
+                    <input type="file" name="images[]" accept="image/*" multiple required aria-label="Chọn ảnh để thêm" class="text-sm max-w-full">
                     <button type="submit" class="min-h-[44px] text-white bg-brand hover:bg-brand-dark px-4 py-2 rounded-md text-sm font-medium">Thêm ảnh</button>
                 </form>
+                <p class="text-xs text-gray-600 mt-2">Có thể chọn tối đa 10 ảnh cùng lúc.</p>
             </section>
         </div>
     </div>

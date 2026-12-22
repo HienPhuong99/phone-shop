@@ -11,20 +11,37 @@
         'low_stock' => 'text-amber-700',
         default => 'text-emerald-700',
     };
+    $colorTones = $product->colorTones();
+    $cardColors = $product->variants->pluck('color')->unique()->values();
 @endphp
 
 <div class="group relative bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
     <a href="{{ route('products.show', $product->listed_variant ? ['product' => $product->slug, 'phien-ban' => $product->listed_variant->id] : $product->slug) }}" class="block">
-        <div class="relative aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
+        <div class="relative aspect-square bg-white border-b border-line/60 flex items-center justify-center overflow-hidden p-4 sm:p-5">
             @if ($onSale)
                 <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-[#C2410C] text-white text-[11px] font-bold">Giảm {{ $product->discount_percent }}%</span>
             @endif
 
-            <img src="{{ $picture }}" alt="{{ $product->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" />
+            <img src="{{ $picture }}" alt="{{ $product->name }}" loading="lazy" decoding="async" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" />
         </div>
         <div class="p-4 pb-12">
             <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">{{ $product->series->name }}</p>
             <h3 class="mt-1 text-sm font-semibold text-ink group-hover:text-brand transition truncate">{{ $product->name }}</h3>
+
+            @if ($cardColors->isNotEmpty())
+                <div class="mt-2 flex items-center gap-1.5" aria-label="Các màu hiện có">
+                    @foreach ($cardColors->take(5) as $color)
+                        <span
+                            title="{{ $color }}"
+                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                            style="background-color: {{ $colorTones[$color] ?? '#9ca3af' }}"
+                        ></span>
+                    @endforeach
+                    @if ($cardColors->count() > 5)
+                        <span class="text-[11px] font-medium text-ink-soft">+{{ $cardColors->count() - 5 }}</span>
+                    @endif
+                </div>
+            @endif
 
             @if ($product->storage_options->count() > 1)
                 <div class="mt-2 flex flex-wrap gap-1">

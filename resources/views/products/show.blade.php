@@ -134,6 +134,7 @@
             compareAtPrice: {{ $product->compare_at_price ? (float) $product->compare_at_price : 'null' }},
             activeImage: 0,
             fading: false,
+            lightboxOpen: false,
             selectedId: {{ $initialVariant?->id ?? 'null' }},
             quantity: 1,
             pulse: false,
@@ -264,20 +265,94 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 lg:gap-10 items-start">
             <!-- Ảnh sản phẩm -->
-            <div>
-                <div class="relative aspect-square bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
-                    <span class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur text-[11px] font-bold tracking-wide uppercase text-brand px-2.5 py-1 rounded-full shadow-xs">{{ $product->brand?->slug === 'apple' ? 'Chính hãng VN/A' : 'Chính hãng' }}</span>
+            <div @keydown.escape.window="lightboxOpen = false">
+                <div class="relative aspect-square bg-white border border-line rounded-2xl shadow-sm overflow-hidden p-6 sm:p-10 flex items-center justify-center group">
+                    <span class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur border border-line/60 text-[11px] font-bold tracking-wide uppercase text-brand px-2.5 py-1 rounded-full shadow-sm">{{ $product->brand?->slug === 'apple' ? 'Chính hãng VN/A' : 'Chính hãng' }}</span>
 
-                    <img
-                        src="{{ $galleryImages->first()['url'] }}"
-                        :src="gallery[activeImage]?.url"
-                        alt="{{ $galleryImages->first()['alt'] }}"
-                        :alt="gallery[activeImage]?.alt"
-                        fetchpriority="high"
-                        decoding="async"
-                        class="w-full h-full object-cover transition-opacity duration-150"
-                        :class="fading ? 'opacity-0' : 'opacity-100'"
+                    <button
+                        type="button"
+                        @click="lightboxOpen = true"
+                        aria-label="Phóng to ảnh sản phẩm"
+                        class="w-full h-full flex items-center justify-center cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xl"
                     >
+                        <img
+                            src="{{ $galleryImages->first()['url'] }}"
+                            :src="gallery[activeImage]?.url"
+                            alt="{{ $galleryImages->first()['alt'] }}"
+                            :alt="gallery[activeImage]?.alt"
+                            fetchpriority="high"
+                            decoding="async"
+                            class="w-full h-full object-contain transition-opacity duration-150"
+                            :class="fading ? 'opacity-0' : 'opacity-100'"
+                        >
+                    </button>
+
+                    <button
+                        type="button"
+                        @click="lightboxOpen = true"
+                        aria-label="Xem ảnh lớn hơn"
+                        class="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 border border-line text-ink-soft hover:text-brand hover:border-brand flex items-center justify-center shadow-sm transition"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 12a7.5 7.5 0 0012.15 4.65zM11 8v6m-3-3h6" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Lightbox phóng to ảnh -->
+                <div
+                    x-show="lightboxOpen"
+                    x-cloak
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Ảnh phóng to {{ $product->name }}"
+                    @click.self="lightboxOpen = false"
+                    class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+                >
+                    <button
+                        type="button"
+                        @click="lightboxOpen = false"
+                        aria-label="Đóng ảnh phóng to"
+                        class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/95 text-ink hover:text-brand flex items-center justify-center shadow-md transition"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+
+                    <template x-if="gallery.length > 1">
+                        <button
+                            type="button"
+                            @click="switchImage((activeImage - 1 + gallery.length) % gallery.length)"
+                            aria-label="Ảnh trước"
+                            class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/95 text-ink hover:text-brand flex items-center justify-center shadow-md transition"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6" />
+                            </svg>
+                        </button>
+                    </template>
+
+                    <div class="max-w-3xl w-full max-h-[85vh] bg-white rounded-2xl p-4 sm:p-8 shadow-2xl flex items-center justify-center">
+                        <img
+                            :src="gallery[activeImage]?.url"
+                            :alt="gallery[activeImage]?.alt"
+                            class="max-w-full max-h-[75vh] object-contain"
+                        >
+                    </div>
+
+                    <template x-if="gallery.length > 1">
+                        <button
+                            type="button"
+                            @click="switchImage((activeImage + 1) % gallery.length)"
+                            aria-label="Ảnh tiếp theo"
+                            class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/95 text-ink hover:text-brand flex items-center justify-center shadow-md transition"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6" />
+                            </svg>
+                        </button>
+                    </template>
                 </div>
 
                 @if ($product->illustration)
@@ -298,9 +373,9 @@
                                 aria-label="Xem ảnh {{ $index + 1 }}"
                                 :aria-current="activeImage === {{ $index }} ? 'true' : null"
                                 :class="activeImage === {{ $index }} ? 'border-brand ring-1 ring-brand' : 'border-line hover:border-brand/60'"
-                                class="aspect-square bg-gray-50 border-[1.5px] rounded-xl overflow-hidden transition"
+                                class="aspect-square bg-white p-1.5 border-[1.5px] rounded-xl overflow-hidden transition flex items-center justify-center"
                             >
-                                <img src="{{ $image['thumb'] }}" :src="gallery[{{ $index }}].thumb" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                                <img src="{{ $image['thumb'] }}" :src="gallery[{{ $index }}].thumb" alt="" loading="lazy" decoding="async" class="w-full h-full object-contain">
                             </button>
                         @endforeach
                     </div>

@@ -47,8 +47,8 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <template x-for="item in items" :key="item.slug">
             <a :href="item.url" class="block bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
-                <div class="aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
-                    <img :src="item.thumbnail || '/images/products/placeholder.svg'" :alt="item.name" loading="lazy" class="w-full h-full object-cover">
+                <div class="aspect-square bg-white border-b border-line/60 p-3 flex items-center justify-center overflow-hidden">
+                    <img :src="item.thumbnail || '/images/products/placeholder.svg'" :alt="item.name" loading="lazy" class="w-full h-full object-contain">
                 </div>
                 <div class="p-3">
                     <p class="text-[11px] font-bold tracking-wide uppercase text-ink-soft truncate" x-text="item.series"></p>

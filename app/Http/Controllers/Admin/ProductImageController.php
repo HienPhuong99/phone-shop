@@ -15,19 +15,39 @@ class ProductImageController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
-        $request->validate([
-            'image' => ['required', ...ImageUploadService::RULE],
-        ]);
+        if ($request->hasFile('images')) {
+            $request->validate([
+                'images' => ['required', 'array', 'max:10'],
+                'images.*' => ['required', ...ImageUploadService::RULE],
+            ]);
 
-        $image = $this->imageUploadService->store($request->file('image'), 'products');
+            $files = $request->file('images');
+            $field = 'images.0';
+        } else {
+            $request->validate([
+                'image' => ['required', ...ImageUploadService::RULE],
+            ]);
 
-        $product->images()->create([
-            'url' => $image->url,
-            'thumb_url' => $image->thumbUrl,
-            'sort_order' => $product->images()->max('sort_order') + 1,
-        ]);
+            $files = [$request->file('image')];
+            $field = 'image';
+        }
 
-        return back()->with('status', 'Đã thêm ảnh.');
+        $nextSort = (int) $product->images()->max('sort_order');
+
+        foreach ($files as $index => $file) {
+            $image = $this->imageUploadService->store($file, 'products', $request->hasFile('images') ? "images.{$index}" : $field);
+            $nextSort++;
+
+            $product->images()->create([
+                'url' => $image->url,
+                'thumb_url' => $image->thumbUrl,
+                'sort_order' => $nextSort,
+            ]);
+        }
+
+        $count = count($files);
+
+        return back()->with('status', $count > 1 ? "Đã thêm {$count} ảnh." : 'Đã thêm ảnh.');
     }
 
     public function destroy(Product $product, ProductImage $image): RedirectResponse
