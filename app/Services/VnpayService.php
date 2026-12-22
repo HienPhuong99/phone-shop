@@ -58,6 +58,9 @@ class VnpayService
             return false;
         }
 
+        // VNPay signs only its own vnp_ fields: a tracker or app tacking
+        // ?fbclid= onto the return URL must not void a real payment.
+        $params = array_filter($params, fn ($key) => str_starts_with((string) $key, 'vnp_'), ARRAY_FILTER_USE_KEY);
         unset($params['vnp_SecureHash'], $params['vnp_SecureHashType']);
 
         ksort($params);

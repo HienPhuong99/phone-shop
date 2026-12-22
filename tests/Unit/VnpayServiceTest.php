@@ -78,6 +78,18 @@ class VnpayServiceTest extends TestCase
         $this->assertTrue($service->isValidSignature($params));
     }
 
+    public function test_extra_non_vnpay_fields_on_the_return_url_do_not_void_the_signature(): void
+    {
+        $service = new VnpayService;
+        $url = $service->buildPaymentUrl(new Order(['order_code' => 'DH123456', 'total_amount' => 250000]), '127.0.0.1');
+        parse_str(parse_url($url, PHP_URL_QUERY), $params);
+
+        // An in-app browser or tracker adds its own fields; VNPay never signed them.
+        $this->assertTrue($service->isValidSignature($params + ['fbclid' => 'abc', 'utm_source' => 'zalo']));
+        // A vnp_ field VNPay did not send is still tampering.
+        $this->assertFalse($service->isValidSignature($params + ['vnp_Extra' => '1']));
+    }
+
     public function test_create_and_expire_dates_are_in_vietnam_time_whatever_the_app_timezone(): void
     {
         Config::set('app.timezone', 'UTC');
