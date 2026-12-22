@@ -110,12 +110,12 @@ class Post extends Model
 
     public function getSeoTitleAttribute(): string
     {
-        return $this->meta_title ?: $this->title;
+        return trim((string) $this->meta_title) ?: $this->title;
     }
 
     public function getSeoDescriptionAttribute(): string
     {
-        return Str::limit(preg_replace('/\s+/', ' ', trim($this->meta_description ?: $this->excerpt)), 160);
+        return Str::limit(preg_replace('/\s+/', ' ', trim(trim((string) $this->meta_description) ?: (string) $this->excerpt)), 160);
     }
 
     public function getReadingMinutesAttribute(): int

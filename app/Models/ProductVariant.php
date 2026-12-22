@@ -37,9 +37,4 @@ class ProductVariant extends Model
     {
         return "{$this->color} - {$this->storage}";
     }
-
-    public function getInStockAttribute(): bool
-    {
-        return $this->stock_quantity > 0;
-    }
 }

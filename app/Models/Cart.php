@@ -33,9 +33,4 @@ class Cart extends Model
     {
         return $this->hasMany(CartItem::class);
     }
-
-    public function getTotalAttribute(): string
-    {
-        return (string) $this->items->sum(fn (CartItem $item) => $item->quantity * $item->variant->price);
-    }
 }

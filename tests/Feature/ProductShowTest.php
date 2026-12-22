@@ -276,6 +276,19 @@ class ProductShowTest extends TestCase
         $response->assertDontSee('href="#thong-so"', false);
     }
 
+    public function test_a_description_of_only_blank_lines_shows_no_overview_tab_or_empty_section(): void
+    {
+        // Imported straight into the database, so the form's trimming never ran.
+        $product = $this->makeProduct(['name' => 'iPhone Trống', 'slug' => 'iphone-trong', 'description' => "\n   \n\t\n"]);
+
+        $response = $this->get(route('products.show', $product));
+
+        $response->assertOk();
+        $response->assertDontSee('href="#mo-ta"', false);
+        $response->assertDontSee('Mô tả sản phẩm');
+        $response->assertSee('<meta name="description" content="iPhone Trống chính hãng', false);
+    }
+
     public function test_includes_meta_description_and_json_ld_product_schema(): void
     {
         $product = $this->makeProduct([

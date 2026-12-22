@@ -21,9 +21,4 @@ class CartItem extends Model
     {
         return $this->belongsTo(ProductVariant::class, 'variant_id');
     }
-
-    public function getSubtotalAttribute(): string
-    {
-        return (string) ($this->quantity * $this->variant->price);
-    }
 }

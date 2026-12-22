@@ -31,8 +31,9 @@
     // The same price the page opens on: the cheapest version in stock.
     $offerPrice = $product->offer_price;
 
-    $metaDescription = $product->description
-        ? Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', trim($product->description)), 155)
+    $descriptionText = trim(preg_replace('/\s+/', ' ', (string) $product->description));
+    $metaDescription = $descriptionText !== ''
+        ? Illuminate\Support\Str::limit($descriptionText, 155)
         : "{$product->name} chính hãng, giá ".number_format($offerPrice, 0, ',', '.')."đ tại phuonghihi. Bảo hành 12 tháng, giao toàn quốc.";
 
     $canonical = route('products.show', $product->slug);
@@ -452,7 +453,7 @@
             <nav class="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Nội dung sản phẩm">
                 @php
                     $sectionLinks = array_filter([
-                        ['id' => 'mo-ta', 'label' => 'Tổng quan', 'show' => $product->description !== null],
+                        ['id' => 'mo-ta', 'label' => 'Tổng quan', 'show' => $product->description_blocks !== []],
                         ['id' => 'thong-so', 'label' => 'Thông số kỹ thuật', 'show' => $specGroups !== []],
                         ['id' => 'danh-gia', 'label' => 'Đánh giá', 'count' => $product->reviews_count, 'show' => true],
                         ['id' => 'so-sanh', 'label' => 'So sánh', 'show' => $comparisonProduct && $comparisonSpecLabels->isNotEmpty()],
@@ -496,7 +497,7 @@
         @endif
 
         {{-- Mô tả sản phẩm --}}
-        @if ($product->description)
+        @if ($product->description_blocks !== [])
             <div id="mo-ta" class="mt-10 scroll-mt-16">
                 <h2 class="font-bold text-lg text-ink mb-4">Mô tả sản phẩm</h2>
 
