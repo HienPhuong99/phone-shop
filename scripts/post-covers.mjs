@@ -1,6 +1,6 @@
 // Draws the article covers (public/images/posts/*.jpg, 1200x675) around our own product renders,
-// plus favicon.ico and apple-touch-icon.png from logo-icon.svg.
-//   PLAYWRIGHT_PATH=/path/to/node_modules/playwright node scripts/post-covers.mjs [part of a file name]
+// plus favicon.ico, apple-touch-icon.png and the default share picture og-default.png from logo-icon.svg and APP_NAME.
+//   PLAYWRIGHT_PATH=/path/to/node_modules/playwright node --env-file=.env scripts/post-covers.mjs [part of a file name | icons]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -279,8 +279,8 @@ for (const [name, draw] of Object.entries(covers)) {
   console.log(name, q, Math.round(jpg.length / 1024) + ' KB');
 }
 
-// ---- icons ----
-if (!process.argv[2]) {
+// ---- icons and the default share picture ----
+if (!process.argv[2] || process.argv[2] === 'icons') {
   const logo = b64('public/images/logo-icon.svg', 'image/svg+xml');
   const png = async (size, back) => {
     await page.setViewportSize({ width: size, height: size });
@@ -304,5 +304,23 @@ if (!process.argv[2]) {
     offset += pngs[i].length;
   });
   writeFileSync(root + 'public/favicon.ico', Buffer.concat([head, ...pngs]));
+
+  // Only the logo and the shop name: no price or terms that could go out of date. Both sit in the middle
+  // 630px so apps that crop the picture to a square keep them.
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.setContent(`<style>${css}
+    body { margin: 0; height: 630px; overflow: hidden; background: ${NAVY}; color: #fff; font: 800 120px/1.05 Inter; letter-spacing: -.035em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px }
+    i { position: absolute; box-sizing: border-box; border-radius: 999px }
+    img { width: 380px; margin: -72px 0 -52px }
+    h1 { margin: 0; max-width: 580px; font: inherit; text-align: center; text-wrap: balance }
+  </style><i style="left:-190px;top:250px;width:420px;height:420px;border:96px solid #14528f"></i><i style="left:84px;top:-90px;width:96px;height:270px;background:${CORAL}"></i>
+    <i style="right:-170px;top:-150px;width:420px;height:420px;border:96px solid #14528f"></i><i style="right:84px;bottom:-90px;width:96px;height:380px;background:#14528f"></i><img src="${logo}"><h1></h1>`);
+  await page.evaluate(async (name) => {
+    const h1 = document.querySelector('h1');
+    h1.textContent = name;
+    await document.fonts.ready;
+    for (let size = 120; size > 40 && (h1.scrollWidth > 580 || h1.offsetHeight > 260); size -= 2) h1.style.fontSize = size + 'px';
+  }, process.env.APP_NAME || 'phuonghihi');
+  writeFileSync(root + 'public/images/og-default.png', await page.screenshot());
 }
 await browser.close();
