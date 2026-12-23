@@ -42,6 +42,28 @@ class ProductSeeder extends Seeder
     ];
 
     /**
+     * Active models that already ship with photorealistic studio front+back
+     * photos under public/images/products/studio/.
+     *
+     * @var list<string>
+     */
+    private const STUDIO_SLUGS = [
+        'iphone-13-mini',
+        'iphone-13',
+        'iphone-se-3-2022',
+        'iphone-14',
+        'iphone-14-plus',
+        'iphone-15',
+        'iphone-15-plus',
+        'iphone-15-pro',
+        'iphone-15-pro-max',
+        'iphone-16',
+        'iphone-16-plus',
+        'iphone-16-pro',
+        'iphone-16-pro-max',
+    ];
+
+    /**
      * Run the database seeds.
      */
     public function run(): void
@@ -54,6 +76,12 @@ class ProductSeeder extends Seeder
 
         foreach ($this->models() as $model) {
             $slug = Str::slug($model['name']);
+            $useStudio = in_array($slug, self::STUDIO_SLUGS, true)
+                && is_file(public_path("images/products/studio/{$slug}.webp"));
+            $thumbnail = $useStudio ? "/images/products/studio/{$slug}.webp" : $model['thumbnail'];
+            $thumbnailThumb = $useStudio
+                ? "/images/products/studio/{$slug}-thumb.webp"
+                : str_replace('.webp', '-thumb.webp', $model['thumbnail']);
 
             $product = Product::updateOrCreate(
                 ['slug' => $slug],
@@ -66,8 +94,8 @@ class ProductSeeder extends Seeder
                     'specifications' => $model['specifications'],
                     'spec_highlights' => $model['spec_highlights'],
                     'base_price' => min(array_column($model['storages'], 'price')),
-                    'thumbnail' => $model['thumbnail'],
-                    'thumbnail_thumb' => str_replace('.webp', '-thumb.webp', $model['thumbnail']),
+                    'thumbnail' => $thumbnail,
+                    'thumbnail_thumb' => $thumbnailThumb,
                     'status' => in_array($model['name'], self::ACTIVE_MODELS, true) ? 'active' : 'inactive',
                     // DatabaseSeeder disables model events (WithoutModelEvents),
                     // so Product::booted()'s saving hook never runs here —

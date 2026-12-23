@@ -192,12 +192,39 @@ class ProductPictureTest extends TestCase
         $this->assertSame([], (new Product(['slug' => 'may-shop-tu-them']))->colorTones());
     }
 
+    public function test_studio_photo_migration_moves_only_seeded_renders_and_hides_3d_notice(): void
+    {
+        $this->withoutVite();
+        $seeded = $this->product(['slug' => 'iphone-16-pro-max', 'name' => 'iPhone 16 Pro Max', 'thumbnail' => '/images/products/iphone-16-pro-max.webp', 'thumbnail_thumb' => '/images/products/iphone-16-pro-max-thumb.webp']);
+        $uploaded = $this->product(['slug' => 'iphone-16', 'name' => 'iPhone 16', 'thumbnail' => '/storage/products/shop.webp', 'thumbnail_thumb' => '/storage/products/shop-thumb.webp']);
+        $migration = require database_path('migrations/2026_12_23_000001_point_active_products_at_studio_photos.php');
+
+        $migration->up();
+        $this->assertSame(['/images/products/studio/iphone-16-pro-max.webp', '/images/products/studio/iphone-16-pro-max-thumb.webp'], array_values($seeded->fresh()->only('thumbnail', 'thumbnail_thumb')));
+        $this->assertSame('/storage/products/shop.webp', $uploaded->fresh()->thumbnail);
+
+        $this->get(route('products.show', $seeded->fresh()))
+            ->assertOk()
+            ->assertSee('src="/images/products/studio/iphone-16-pro-max.webp"', false)
+            ->assertDontSee('Ảnh dựng 3D minh hoạ.');
+
+        $migration->down();
+        $this->assertSame(['/images/products/iphone-16-pro-max.webp', '/images/products/iphone-16-pro-max-thumb.webp'], array_values($seeded->fresh()->only('thumbnail', 'thumbnail_thumb')));
+        $this->assertSame('/storage/products/shop-thumb.webp', $uploaded->fresh()->thumbnail_thumb);
+    }
+
     public function test_every_seeded_product_and_article_has_its_pictures(): void
     {
         $this->seed();
         $expected = collect(['favicon.ico', 'apple-touch-icon.png', 'images/products/placeholder.svg']);
 
         foreach (Product::with('variants')->get() as $product) {
+            if (! $product->illustration) {
+                $expected->push(ltrim($product->thumbnail, '/'), ltrim($product->thumbnail_thumb, '/'));
+
+                continue;
+            }
+
             $name = "images/products/{$product->illustration}";
             $expected->push("{$name}.webp", "{$name}-thumb.webp", "images/products/og/{$product->illustration}.jpg");
 
