@@ -28,3 +28,6 @@ Thumbs.db
 /test-results
 /playwright-report
 /raw-images/
+/CLAUDE.md
+/AGENTS.md
+/.claude/launch.json
