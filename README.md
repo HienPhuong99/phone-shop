@@ -57,7 +57,6 @@ Laravel 13 (PHP 8.3 trở lên), MySQL hoặc SQLite, Blade, Tailwind CSS, Alpin
 - **Phần của mình.** Mình quyết định cửa hàng bán gì, điều khoản ra sao (máy cũ xách tay, 1 đổi 1 trong 12 tháng, miễn phí giao hàng), tính năng nào làm và tính năng nào bỏ.
 - **Cách kiểm tra.** Hơn 500 test tự động, chạy cả trên SQLite lẫn MySQL; vài test Playwright bấm thử trên trình duyệt thật; nhiều đợt rà soát riêng về bảo mật, thanh toán và giao diện.
 - **Một lỗi thật đã sửa.** Khách đặt hàng ở tab này và thêm giỏ ở tab kia cùng lúc thì trên MySQL một trong hai bị trang lỗi 500, vì hai thao tác khoá dữ liệu theo thứ tự ngược nhau. SQLite không khoá từng dòng nên không lộ lỗi này. Cách sửa là cho cả hai khoá theo cùng một thứ tự, kèm test (commit `ace0259`).
-- **Nguồn tham khảo.** Thiết kế ban đầu lấy ý tưởng từ tam300.com. Giá trong dữ liệu mẫu tham khảo từ trang đó, không phải giá bán thật.
 
 ## Cài trên máy
 
