@@ -158,7 +158,7 @@ class DashboardTest extends TestCase
     public function test_the_live_site_lists_settings_still_at_their_sample_value(): void
     {
         $this->app['env'] = 'production';
-        config(['mail.default' => 'log', 'vnpay.tmn_code' => '', 'app.url' => 'http://localhost', 'app.debug' => true, 'session.secure' => null, 'shop.email' => 'hotro@phuonghihi.example', 'mail.from.address' => 'hello@example.com']);
+        config(['shop.phone' => '0900 300 300', 'mail.default' => 'log', 'vnpay.tmn_code' => '', 'app.url' => 'http://localhost', 'app.debug' => true, 'session.secure' => null, 'shop.email' => 'hotro@phuonghihi.example', 'mail.from.address' => 'hello@example.com']);
         $this->admin->forceFill(['email' => 'admin@phoneshop.test'])->save();
 
         $this->actingAs($this->admin)->get(route('admin.dashboard'))

@@ -74,7 +74,7 @@ php artisan storage:link
 php artisan serve
 ```
 
-Mở <http://localhost:8000>. `composer setup` cài thư viện, tạo `.env`, tạo cơ sở dữ liệu SQLite và build giao diện. `db:seed` nạp máy, bài viết mẫu và tài khoản quản trị `admin@phoneshop.test` / `password` (mật khẩu này chỉ dùng ở máy local). `storage:link` để ảnh tải lên hiện được.
+Mở <http://localhost:8000>. `composer setup` cài thư viện, tạo `.env`, tạo cơ sở dữ liệu SQLite và build giao diện. `db:seed` nạp máy, bài viết mẫu và tài khoản quản trị `admin@phoneshop.test` / `password` (mật khẩu này chỉ dùng ở máy local). `storage:link` để ảnh tải lên hiện được. Muốn tải ảnh lớn hơn 2 MB thì tăng `upload_max_filesize` và `post_max_size` trong `php.ini`.
 
 **Dùng MySQL:** trước khi chạy `composer setup`, chép `.env.example` thành `.env`, đổi `DB_CONNECTION=mysql`, bỏ dấu `#` ở các dòng `DB_...` bên dưới, điền thông tin và tạo sẵn cơ sở dữ liệu trống.
 

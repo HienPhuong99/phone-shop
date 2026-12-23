@@ -56,7 +56,7 @@ Mỗi cửa hàng một khác, nên phải đọc và sửa bằng tay. **Chủ 
 - [ ] Tìm mọi chỗ có lời hứa, sửa từng chỗ:
 
 ```bash
-git grep -nE 'xách tay|[0-9]+ tháng|1 đổi 1|[Mm]iễn phí|[0-9]+-[0-9]+ (giờ|ngày)|đồng kiểm|[Hh]oàn tiền|VAT' -- resources/views app/Notifications
+git grep -nE 'xách tay|[0-9]+ tháng|1 đổi 1|[Mm]iễn phí|[0-9]+-[0-9]+ (giờ|ngày)|đồng kiểm|[Hh]oàn tiền|[Tt]hu cũ|kiểm tra kỹ|VAT' -- resources/views app/Notifications
 ```
 
 - [ ] Đọc cả trang: `resources/views/pages/policies/` (bảo hành, đổi trả, vận chuyển, bảo mật), `about.blade.php`, `services.blade.php`, `trade-in.blade.php` và `home.blade.php`.
@@ -73,10 +73,10 @@ Mặc định miễn phí toàn quốc. Nếu có thu phí:
 
 ## 6. Dữ liệu
 
-- [ ] Cửa hàng thật bắt đầu từ cơ sở dữ liệu trống, chỉ tạo tài khoản quản trị (đặt `ADMIN_EMAIL` và `ADMIN_PASSWORD` trước):
+- [ ] Cửa hàng thật bắt đầu từ cơ sở dữ liệu trống, chỉ tạo tài khoản quản trị (đặt `ADMIN_EMAIL` và `ADMIN_PASSWORD` trước). `migrate:fresh` xoá sạch dữ liệu mẫu đã nạp trên máy bạn; **không bao giờ chạy nó trên server**:
 
 ```bash
-php artisan migrate
+php artisan migrate:fresh
 php artisan db:seed --class=AdminUserSeeder
 ```
 
@@ -92,9 +92,9 @@ php artisan db:seed --class=AdminUserSeeder
 git grep -il phuonghihi
 ```
 
-Chỉ còn lại tài liệu, test, dữ liệu mẫu, migration cũ, giá trị dự phòng trong `config/`, `.env.example` và `scripts/`, tên file màu email (`themes/phuonghihi.css`). Khách không thấy những chỗ này.
+Chỉ còn lại tài liệu, test (cả `phpunit.xml`), bài viết mẫu, migration cũ, và giá trị dự phòng trong `config/`, `.env.example`, `scripts/`. `config/mail.php` còn nhắc tên file màu email `phuonghihi.css`. Khách không thấy những chỗ này. Không được còn file nào trong `resources/` hay `public/`.
 
-- [ ] `php artisan test`. Test giữ tên phuonghihi riêng nên đổi tên không làm hỏng. Đổi điều khoản hoặc phí giao thì các test kiểm đúng câu chữ cũ sẽ báo lỗi (`ShopTermsTest`, `ShippingPolicyTest`...): sửa test theo điều khoản mới.
+- [ ] `php artisan test`. Test giữ tên phuonghihi riêng nên đổi tên không làm hỏng. Đổi điều khoản thì vài test kiểm đúng câu chữ cũ sẽ báo lỗi (`ShopTermsTest`, `ProductShowTest`, `SeoTest`); đổi phí giao thì thêm các test tính tổng tiền (`ShippingPolicyTest`, `CheckoutTest`, `CouponTest`, `NewOrderForShopTest`). Đọc từng lỗi, sửa con số hoặc câu chữ trong test theo điều khoản mới. Test khác báo lỗi thì là lỗi thật.
 - [ ] Mở từng trang trên máy tính và điện thoại: trang chủ, danh sách, sản phẩm, giỏ hàng, thanh toán, đăng nhập, tra cứu đơn, tin tức, dịch vụ, thu cũ, giới thiệu, liên hệ, 4 trang chính sách, một địa chỉ không tồn tại (trang lỗi).
 - [ ] Đặt thử một đơn, xem email khách nhận và email cửa hàng nhận.
 
