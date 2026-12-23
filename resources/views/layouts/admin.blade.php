@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? 'Admin - phuonghihi' }}</title>
+        <title>{{ $title ?? 'Admin - '.config('app.name') }}</title>
 
         @include('layouts.icons')
 
@@ -20,7 +20,7 @@
                 <div class="px-4 py-4 border-b border-gray-800 flex items-center gap-2.5">
                     <img src="{{ asset('images/logo-icon.svg') }}" alt="" class="h-8 w-8 rounded-[9px]">
                     <span class="font-bold text-lg leading-tight">
-                        <span class="text-white">phuong</span><span class="text-[#FF6B4A]">hihi</span><br>
+                        <span class="text-white">{{ config('app.name') }}</span><br>
                         <span class="text-[11px] font-medium tracking-wide uppercase text-gray-400">Admin</span>
                     </span>
                 </div>

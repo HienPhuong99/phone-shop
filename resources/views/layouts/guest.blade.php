@@ -6,7 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, follow">
 
-        <title>{{ $title ? $title.' - ' : '' }}{{ config('app.name', 'phuonghihi') }}</title>
+        <title>{{ $title ? $title.' - ' : '' }}{{ config('app.name') }}</title>
 
         @include('layouts.icons')
 
@@ -15,9 +15,9 @@
     <body class="font-sans text-ink antialiased bg-paper">
         {{-- Sign-in / sign-up pages: same brand, colours and font as the shop, with a way back to it. --}}
         <main class="min-h-screen flex flex-col items-center px-4 pt-10 pb-12 sm:justify-center sm:pt-0">
-            <a href="{{ route('home') }}" aria-label="phuonghihi — Về trang chủ" class="flex items-center gap-2.5 font-extrabold text-2xl tracking-tight">
+            <a href="{{ route('home') }}" aria-label="{{ config('app.name') }} — Về trang chủ" class="flex items-center gap-2.5 font-extrabold text-2xl tracking-tight">
                 <img src="{{ asset('images/logo-icon.svg') }}" alt="" class="h-10 w-10 rounded-[12px] shadow-sm">
-                <span><span class="text-brand">phuong</span><span class="text-[#D9431F]">hihi</span></span>
+                <span class="text-brand">{{ config('app.name') }}</span>
             </a>
 
             <div class="w-full sm:max-w-md mt-6 px-6 py-6 bg-white border border-line shadow-sm rounded-2xl">

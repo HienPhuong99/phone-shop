@@ -1,5 +1,5 @@
 <x-policy-page title="Chính sách vận chuyển & thanh toán"
-    description="Chính sách vận chuyển và thanh toán tại phuonghihi: miễn phí vận chuyển toàn quốc, thời gian giao hàng, các hình thức thanh toán gồm COD và VNPay.">
+    :description="'Chính sách vận chuyển và thanh toán tại '.config('app.name').': miễn phí vận chuyển toàn quốc, thời gian giao hàng và các hình thức thanh toán.'">
     <div>
         <h2>Phí vận chuyển</h2>
         <p>Miễn phí vận chuyển toàn quốc cho mọi đơn hàng. Số tiền ở bước thanh toán là số tiền cuối cùng, không phát sinh thêm phí khi nhận.</p>
@@ -22,7 +22,9 @@
         <h2>Phương thức thanh toán</h2>
         <ul>
             <li><span class="font-medium text-ink">Thanh toán khi nhận hàng (COD)</span> — thanh toán tiền mặt trực tiếp cho nhân viên giao hàng.</li>
-            <li><span class="font-medium text-ink">VNPay</span> — thẻ ATM nội địa, thẻ quốc tế Visa/Mastercard, hoặc quét mã QR.</li>
+            @if (app(\App\Services\VnpayService::class)->isEnabled())
+                <li><span class="font-medium text-ink">VNPay</span> — thẻ ATM nội địa, thẻ quốc tế Visa/Mastercard, hoặc quét mã QR.</li>
+            @endif
         </ul>
     </div>
 </x-policy-page>

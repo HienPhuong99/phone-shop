@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'legal_name' => env('SHOP_LEGAL_NAME', 'phuonghihi'),
+    'legal_name' => env('SHOP_LEGAL_NAME', env('APP_NAME', 'phuonghihi')),
 
     'phone' => env('SHOP_PHONE', '0900 300 300'),
 

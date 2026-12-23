@@ -1,5 +1,5 @@
 <x-policy-page title="Chính sách đổi trả & hoàn tiền"
-    description="Chính sách đổi trả và hoàn tiền của phuonghihi: 1 đổi 1 trong 12 tháng khi máy lỗi phần cứng, điều kiện máy được đổi, trường hợp hoàn tiền và thời gian hoàn.">
+    :description="'Chính sách đổi trả và hoàn tiền của '.config('app.name').': 1 đổi 1 trong 12 tháng khi máy lỗi phần cứng, điều kiện máy được đổi, trường hợp hoàn tiền và thời gian hoàn.'">
     <div>
         <h2>1 đổi 1 trong 12 tháng</h2>
         <p>Máy lỗi phần cứng do nhà sản xuất trong 12 tháng kể từ ngày mua được đổi máy khác cùng model, cùng cấu hình, tình trạng tương đương, không mất phí. Máy tại cửa hàng là hàng cũ xách tay nên máy đổi cũng là máy đã qua sử dụng, được kiểm tra như máy bán ra.</p>

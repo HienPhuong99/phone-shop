@@ -2,8 +2,8 @@
     $productOptions = $products->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'price' => $p->offer_price]);
 @endphp
 
-<x-shop-layout title="Thu cũ đổi mới - phuonghihi"
-    description="Thu cũ đổi mới iPhone tại phuonghihi: ước tính giá máy cũ ngay trên web, trừ thẳng vào giá máy bạn chọn, chỉ trả phần chênh lệch.">
+<x-shop-layout :title="'Thu cũ đổi mới - '.config('app.name')"
+    :description="'Thu cũ đổi mới iPhone tại '.config('app.name').': ước tính giá máy cũ ngay trên web, trừ thẳng vào giá máy bạn chọn, chỉ trả phần chênh lệch.'">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <nav aria-label="Đường dẫn" class="text-sm text-ink-soft mb-6">
             <a href="{{ route('home') }}" class="hover:text-brand transition">Trang chủ</a> /
