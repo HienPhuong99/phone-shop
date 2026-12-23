@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\NewOrderForShop;
 use App\Notifications\OrderPlaced;
 use App\Notifications\OrderStatusChanged;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
 use function Illuminate\Support\defer;
@@ -166,8 +168,22 @@ class Order extends Model
         });
     }
 
+    /** The order is settled: tell the shop, and the customer if they have an account. */
     public function sendConfirmation(): void
     {
+        $shopEmail = (string) config('shop.email');
+
+        // The sample address reaches nobody; the dashboard says it is still set.
+        if ($shopEmail !== '' && ! str_ends_with($shopEmail, '.example')) {
+            defer(function () use ($shopEmail) {
+                try {
+                    Notification::route('mail', $shopEmail)->notify(new NewOrderForShop($this));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            });
+        }
+
         if (! $this->user) {
             return;
         }

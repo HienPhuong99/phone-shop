@@ -10,7 +10,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
 class VnpayController extends Controller
@@ -161,11 +160,15 @@ class VnpayController extends Controller
     {
         $params = $this->signedParams($request);
 
-        Log::info('VNPay IPN received', $params);
-
         if (! $this->vnpay->isValidSignature($params)) {
+            // Anyone can call this address: keep only a short order code of what they sent.
+            $code = $params['vnp_TxnRef'] ?? null;
+            Log::warning('VNPay IPN refused: invalid signature', ['order_code' => is_string($code) ? mb_substr($code, 0, 30) : null]);
+
             return response()->json(['RspCode' => '97', 'Message' => 'Invalid signature']);
         }
+
+        Log::info('VNPay IPN received', $params);
 
         $order = Order::where('order_code', $params['vnp_TxnRef'] ?? null)->first();
 
