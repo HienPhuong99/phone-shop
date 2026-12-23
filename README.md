@@ -53,8 +53,6 @@ Laravel 13 (PHP 8.3 trở lên), MySQL hoặc SQLite, Blade, Tailwind CSS, Alpin
 
 ## Cách làm dự án
 
-<!-- CHỦ DỰ ÁN XÁC NHẬN: câu "Mình quyết định..." dưới đây. Viết lại bằng lời của bạn, chỉ giữ điều đúng. -->
-
 - **Có dùng AI.** Phần lớn mã nguồn được viết cùng Claude Code; giai đoạn đầu có dùng thêm Gemini (trong Antigravity). Lịch sử commit ghi rõ: hầu hết commit có dòng đồng tác giả là Claude.
 - **Phần của mình.** Mình quyết định cửa hàng bán gì, điều khoản ra sao (máy cũ xách tay, 1 đổi 1 trong 12 tháng, miễn phí giao hàng), tính năng nào làm và tính năng nào bỏ.
 - **Cách kiểm tra.** Hơn 500 test tự động, chạy cả trên SQLite lẫn MySQL; vài test Playwright bấm thử trên trình duyệt thật; nhiều đợt rà soát riêng về bảo mật, thanh toán và giao diện.
