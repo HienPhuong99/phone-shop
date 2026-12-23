@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
     <head>
 <meta name="robots" content="noindex,nofollow"><script src="/phone-shop/demo-data.js"></script><script src="/phone-shop/demo.js"></script>
         <meta charset="utf-8">
@@ -12,6 +12,8 @@
         
         <link rel="canonical" href="https://hienphuong99.github.io/phone-shop/san-pham">
 
+                    
+            
         
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="phuonghihi">
@@ -31,7 +33,30 @@
 <link rel="icon" type="image/svg+xml" href="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg">
 <link rel="apple-touch-icon" href="https://hienphuong99.github.io/phone-shop/apple-touch-icon.png">
 
-        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-DzPFwQT-.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-DzPFwQT-.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js"></script>
+        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-Dk3OYT9H.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-2f4OqFbS.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-Dk3OYT9H.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-2f4OqFbS.js"></script>
+        
+        <script>
+            (() => {
+                const own = () => document.querySelector('[data-picture]');
+                const path = (url) => new URL(url).pathname.replace(/\/+$/, '');
+                let tapped = null;
+                document.addEventListener('click', (event) => (tapped = event.target.closest?.('a')), true);
+                const pair = (url, transition) => {
+                    const links = [tapped, ...document.querySelectorAll('main a[href]')].filter((a) => a && a.href && path(a.href) === path(url));
+                    const image = links.map((a) => a.querySelector('img')).find((img) => img?.offsetWidth);
+                    if (!image) return;
+                    own()?.style.setProperty('view-transition-name', 'none');
+                    image.style.viewTransitionName = 'picture';
+                    transition.finished.finally(() => {
+                        image.style.viewTransitionName = '';
+                        own()?.style.removeProperty('view-transition-name');
+                    });
+                };
+                addEventListener('pageswap', (event) => event.viewTransition && event.activation?.entry?.url && pair(event.activation.entry.url, event.viewTransition));
+                addEventListener('pagereveal', (event) => event.viewTransition && !own() && window.navigation?.activation?.from?.url && pair(navigation.activation.from.url, event.viewTransition));
+            })();
+        </script>
+
         
     </head>
     <body class="font-sans antialiased bg-paper text-ink [padding-left:env(safe-area-inset-left)] [padding-right:env(safe-area-inset-right)]">
@@ -42,7 +67,7 @@
                     <div class="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 min-h-[76px] py-2">
                         <a href="https://hienphuong99.github.io/phone-shop" aria-label="phuonghihi — Trang chủ" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
                             <img src="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg" alt="" class="h-9 w-9 rounded-[11px] shadow-sm">
-                            <span class="hidden sm:inline"><span class="text-white">phuong</span><span class="text-[#FF6B4A]">hihi</span></span>
+                            <span class="hidden sm:block truncate max-w-28 md:max-w-56 lg:max-w-md text-white">phuonghihi</span>
                         </a>
 
                         <div class="flex-1 min-w-0 sm:max-w-xl lg:min-w-[12rem]">
@@ -56,7 +81,6 @@
         loading: false,
         highlighted: -1,
         controller: null,
-        popular: ['iPhone 16 Pro Max', 'iPhone 15', 'iPhone 14', 'iPhone 13'],
         recent: (() => {
             try { return JSON.parse(localStorage.getItem('recentSearches') || '[]'); }
             catch (e) { return []; }
@@ -185,25 +209,33 @@
             id="search-suggestions"
             x-show="open"
             x-cloak
-            x-transition:enter="transition ease-out duration-150"
-            x-transition:enter-start="opacity-0 -translate-y-1"
-            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:enter="transition ease-pop duration-pop"
+            x-transition:enter-start="opacity-0 -translate-y-2 scale-[.98]"
+            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
             class="absolute z-50 mt-2 w-full min-w-[420px] bg-white border border-line rounded-2xl shadow-lg overflow-hidden"
         >
             <template x-if="q.trim().length < 2">
                 <div class="p-4">
-                    <p class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2">Từ khoá được tìm nhiều</p>
-                    <div class="flex flex-wrap gap-2">
-                        <template x-for="item in popular" :key="item">
-                            <a
-                                :href="`https://hienphuong99.github.io/phone-shop/tim-kiem?q=${encodeURIComponent(item)}`"
-                                @click="addRecent(item)"
-                                class="px-3.5 py-1.5 rounded-full border border-line text-sm font-medium text-ink hover:border-brand hover:text-brand transition"
-                                x-text="item"
-                            ></a>
-                        </template>
-                    </div>
-                </div>
+                                            <p class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2">Chọn theo dòng máy</p>
+                        <div class="flex flex-wrap gap-2">
+                                                            <a
+                                    href="https://hienphuong99.github.io/phone-shop/san-pham?series=iphone-16-series"
+                                    class="px-3.5 py-1.5 rounded-full border border-line text-sm font-medium text-ink hover:border-brand hover:text-brand transition"
+                                >iPhone 16 Series</a>
+                                                            <a
+                                    href="https://hienphuong99.github.io/phone-shop/san-pham?series=iphone-15-series"
+                                    class="px-3.5 py-1.5 rounded-full border border-line text-sm font-medium text-ink hover:border-brand hover:text-brand transition"
+                                >iPhone 15 Series</a>
+                                                            <a
+                                    href="https://hienphuong99.github.io/phone-shop/san-pham?series=iphone-14-series"
+                                    class="px-3.5 py-1.5 rounded-full border border-line text-sm font-medium text-ink hover:border-brand hover:text-brand transition"
+                                >iPhone 14 Series</a>
+                                                            <a
+                                    href="https://hienphuong99.github.io/phone-shop/san-pham?series=iphone-13-series"
+                                    class="px-3.5 py-1.5 rounded-full border border-line text-sm font-medium text-ink hover:border-brand hover:text-brand transition"
+                                >iPhone 13 Series</a>
+                                                    </div>
+                                    </div>
             </template>
 
             <template x-if="q.trim().length >= 2 && !loading && results.length > 0">
@@ -272,6 +304,12 @@
     <div
         x-show="mobileOpen"
         x-cloak
+        x-transition:enter="transition ease-glide duration-300"
+        x-transition:enter-start="opacity-0 -translate-y-4"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-4"
         x-ref="mobileOverlay"
         role="dialog"
         aria-modal="true"
@@ -329,22 +367,8 @@
                         </div>
                     </template>
 
-                    <div class="px-4 pt-4 pb-2">
-                        <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">Từ khoá được tìm nhiều</p>
-                        <div class="flex flex-wrap gap-2 mt-2.5">
-                            <template x-for="item in popular" :key="item">
-                                <a
-                                    :href="`https://hienphuong99.github.io/phone-shop/tim-kiem?q=${encodeURIComponent(item)}`"
-                                    @click="addRecent(item)"
-                                    class="min-h-[36px] flex items-center px-3.5 rounded-full border border-line text-sm font-medium text-ink"
-                                    x-text="item"
-                                ></a>
-                            </template>
-                        </div>
-                    </div>
-
-                                            <div class="mt-2 px-4 pt-4 pb-6 border-t border-line">
-                            <p class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2.5">Hoặc chọn theo dòng máy</p>
+                                            <div class="px-4 pt-4 pb-6">
+                            <p class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2.5">Chọn theo dòng máy</p>
                             <div class="grid grid-cols-2 gap-2">
                                                                     <a
                                         href="https://hienphuong99.github.io/phone-shop/san-pham?series=iphone-16-series"
@@ -417,7 +441,7 @@
                         </nav>
 
                         <div class="flex items-center gap-4 shrink-0 ms-auto">
-                            <a href="https://hienphuong99.github.io/phone-shop/gio-hang" class="hidden sm:block relative text-white/80 hover:text-white transition">
+                            <a href="https://hienphuong99.github.io/phone-shop/gio-hang" data-cart-count="0" class="hidden sm:block relative text-white/80 hover:text-white transition">
                                 <span class="sr-only">Giỏ hàng</span>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 1.907-4.925 2.29-7.68l.062-.469a1.125 1.125 0 00-1.115-1.276H6.106M7.5 14.25L5.106 5.272M7.5 14.25L6.6 20.4A.75.75 0 007.35 21h9.3m-7.5-1.5h7.5m-7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5zm7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5z" />
@@ -502,26 +526,26 @@
             <h3 class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2">Khoảng giá</h3>
             <div class="flex flex-wrap gap-1.5 mb-3">
                                                         <a
-                        href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Tr%E1%BA%AFng&amp;max_price=10000000"
-                        class="inline-flex items-center min-h-[36px] px-3 rounded-full border text-sm transition border-line text-ink hover:border-brand hover:text-brand"
+                        href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Sa+M%E1%BA%A1c+%28Desert%29&amp;max_price=10000000"
+                        class="inline-flex items-center min-h-[36px] px-3 rounded-full border text-sm transition border-brand bg-brand/5 text-brand"
                     >Dưới 10 triệu</a>
                                                         <a
-                        href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Tr%E1%BA%AFng&amp;min_price=10000000&amp;max_price=15000000"
+                        href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Sa+M%E1%BA%A1c+%28Desert%29&amp;min_price=10000000&amp;max_price=15000000"
                         class="inline-flex items-center min-h-[36px] px-3 rounded-full border text-sm transition border-line text-ink hover:border-brand hover:text-brand"
                     >10 - 15 triệu</a>
                                                         <a
-                        href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Tr%E1%BA%AFng&amp;min_price=15000000&amp;max_price=25000000"
+                        href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Sa+M%E1%BA%A1c+%28Desert%29&amp;min_price=15000000&amp;max_price=25000000"
                         class="inline-flex items-center min-h-[36px] px-3 rounded-full border text-sm transition border-line text-ink hover:border-brand hover:text-brand"
                     >15 - 25 triệu</a>
                                                         <a
-                        href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Tr%E1%BA%AFng&amp;min_price=25000000"
-                        class="inline-flex items-center min-h-[36px] px-3 rounded-full border text-sm transition border-brand bg-brand/5 text-brand"
+                        href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Sa+M%E1%BA%A1c+%28Desert%29&amp;min_price=25000000"
+                        class="inline-flex items-center min-h-[36px] px-3 rounded-full border text-sm transition border-line text-ink hover:border-brand hover:text-brand"
                     >Trên 25 triệu</a>
                             </div>
             <div class="flex items-center gap-2">
-                <input type="number" inputmode="numeric" name="min_price" min="0" value="25000000" placeholder="Từ" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                <input type="number" inputmode="numeric" name="min_price" min="0" value="" placeholder="Từ" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
                 <span class="text-ink-soft">-</span>
-                <input type="number" inputmode="numeric" name="max_price" min="0" value="" placeholder="Đến" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
+                <input type="number" inputmode="numeric" name="max_price" min="0" value="10000000" placeholder="Đến" class="w-full rounded-xl border-line text-sm focus:border-brand focus:ring-brand">
             </div>
         </div>
 
@@ -615,15 +639,15 @@
                             Than chì
                         </label>
                                             <label
-                             x-show="colorsExpanded" x-cloak                             class="flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-line text-sm text-ink cursor-pointer"
+                             x-show="colorsExpanded" x-cloak                             class="flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-brand bg-brand/5 text-sm text-ink cursor-pointer"
                         >
-                            <input type="checkbox" name="color[]" value="Titan Sa Mạc (Desert)"  class="h-3.5 w-3.5 rounded text-brand focus:ring-brand">
+                            <input type="checkbox" name="color[]" value="Titan Sa Mạc (Desert)" checked class="h-3.5 w-3.5 rounded text-brand focus:ring-brand">
                             Titan Sa Mạc (Desert)
                         </label>
                                             <label
-                             x-show="colorsExpanded" x-cloak                             class="flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-brand bg-brand/5 text-sm text-ink cursor-pointer"
+                             x-show="colorsExpanded" x-cloak                             class="flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-line text-sm text-ink cursor-pointer"
                         >
-                            <input type="checkbox" name="color[]" value="Titan Trắng" checked class="h-3.5 w-3.5 rounded text-brand focus:ring-brand">
+                            <input type="checkbox" name="color[]" value="Titan Trắng"  class="h-3.5 w-3.5 rounded text-brand focus:ring-brand">
                             Titan Trắng
                         </label>
                                             <label
@@ -729,11 +753,11 @@
             <!-- Danh sách -->
             <div class="lg:col-span-3">
                 <div class="flex items-center justify-between mb-4">
-                    <p class="text-sm text-ink-soft" data-testid="product-count">2 sản phẩm</p>
+                    <p class="text-sm text-ink-soft" data-testid="product-count">0 sản phẩm</p>
 
                     <form method="GET" action="https://hienphuong99.github.io/phone-shop/san-pham">
-                                                                                                                        <input type="hidden" name="color[]" value="Titan Trắng">
-                                                                                                                                                <input type="hidden" name="min_price" value="25000000">
+                                                                                                                        <input type="hidden" name="color[]" value="Titan Sa Mạc (Desert)">
+                                                                                                                                                <input type="hidden" name="max_price" value="10000000">
                                                                             <select name="sort" aria-label="Sắp xếp sản phẩm" onchange="this.form.submit()" class="text-sm border-line rounded-xl focus:border-brand focus:ring-brand">
                             <option value="" selected>Mới nhất</option>
                             <option value="best_selling" >Bán chạy</option>
@@ -745,14 +769,14 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 mb-4">
-                    <a href="https://hienphuong99.github.io/phone-shop/san-pham?min_price=25000000" class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full border border-brand bg-brand/5 text-brand text-xs font-semibold">
-                Titan Trắng
+                    <a href="https://hienphuong99.github.io/phone-shop/san-pham?max_price=10000000" class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full border border-brand bg-brand/5 text-brand text-xs font-semibold">
+                Titan Sa Mạc (Desert)
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
                 </svg>
             </a>
-                    <a href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Tr%E1%BA%AFng" class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full border border-brand bg-brand/5 text-brand text-xs font-semibold">
-                Trên 25 triệu
+                    <a href="https://hienphuong99.github.io/phone-shop/san-pham?color%5B0%5D=Titan+Sa+M%E1%BA%A1c+%28Desert%29" class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full border border-brand bg-brand/5 text-brand text-xs font-semibold">
+                Dưới 10 triệu
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
                 </svg>
@@ -761,140 +785,8 @@
         <a href="https://hienphuong99.github.io/phone-shop/san-pham" class="inline-flex items-center min-h-[44px] px-1 text-xs font-semibold text-ink-soft hover:text-brand transition ml-1">Xoá tất cả</a>
     </div>
 
-                                    <h2 class="sr-only">Danh sách sản phẩm</h2>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                                                    <div class="group relative bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
-    <a href="https://hienphuong99.github.io/phone-shop/san-pham/iphone-16-pro?phien-ban=395" class="block focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-20 focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand focus-visible:after:content-['']">
-        <div class="relative aspect-square bg-white border-b border-line/60 flex items-center justify-center overflow-hidden p-4 sm:p-5">
-            
-            <img src="/phone-shop/images/products/studio/iphone-16-pro-thumb.webp" alt="iPhone 16 Pro" loading="lazy" decoding="async" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" />
-        </div>
-        <div class="p-4 pb-12">
-            <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">iPhone 16 Series</p>
-            <h3 class="mt-1 text-sm font-semibold text-ink group-hover:text-brand transition truncate">iPhone 16 Pro</h3>
-
-                            <div class="mt-2 flex items-center gap-1.5" role="img" aria-label="Màu sắc: Titan Sa Mạc (Desert), Titan Tự nhiên, Titan Trắng">
-                                            <span
-                            title="Titan Sa Mạc (Desert)"
-                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                            style="background-color: #c0a58d"
-                        ></span>
-                                            <span
-                            title="Titan Tự nhiên"
-                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                            style="background-color: #bdb6ab"
-                        ></span>
-                                            <span
-                            title="Titan Trắng"
-                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                            style="background-color: #f1f0ec"
-                        ></span>
-                                                        </div>
-            
-                            <div class="mt-2 flex flex-wrap gap-1">
-                                            <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">128GB</span>
-                                            <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">256GB</span>
-                                            <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">512GB</span>
-                                            <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">1TB</span>
-                                    </div>
-            
-            <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
-                
-                <p class="text-brand font-bold">27.500.000đ</p>
-                            </div>
-
-            
-            <p class="mt-1.5 text-xs font-semibold text-emerald-700">Còn 18 máy</p>
-        </div>
-    </a>
-
-    <button
-        type="button"
-        x-data
-        @click="$store.compare.toggle({
-            slug: 'iphone-16-pro',
-            name: 'iPhone 16 Pro',
-            thumbnail: '\/phone-shop\/images\/products\/studio\/iphone-16-pro-thumb.webp',
-        })"
-        :aria-pressed="$store.compare.has('iphone-16-pro').toString()"
-        :class="$store.compare.has('iphone-16-pro') ? 'border-brand bg-brand/5 text-brand' : 'border-line bg-white text-ink-soft'"
-        class="absolute bottom-4 right-4 flex items-center gap-1.5 before:absolute before:-inset-2 before:content-[''] text-[11px] font-semibold border rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 transition"
-    >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="4" width="16" height="16" rx="4" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12l2.25 2.25L15.5 9.5" :class="$store.compare.has('iphone-16-pro') ? 'opacity-100' : 'opacity-0'" class="transition-opacity" />
-        </svg>
-        So sánh
-    </button>
-</div>
-                                                    <div class="group relative bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
-    <a href="https://hienphuong99.github.io/phone-shop/san-pham/iphone-15-pro?phien-ban=357" class="block focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-20 focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand focus-visible:after:content-['']">
-        <div class="relative aspect-square bg-white border-b border-line/60 flex items-center justify-center overflow-hidden p-4 sm:p-5">
-            
-            <img src="/phone-shop/images/products/studio/iphone-15-pro-thumb.webp" alt="iPhone 15 Pro" loading="lazy" decoding="async" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" />
-        </div>
-        <div class="p-4 pb-12">
-            <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">iPhone 15 Series</p>
-            <h3 class="mt-1 text-sm font-semibold text-ink group-hover:text-brand transition truncate">iPhone 15 Pro</h3>
-
-                            <div class="mt-2 flex items-center gap-1.5" role="img" aria-label="Màu sắc: Titan Tự nhiên, Titan Xanh, Titan Trắng">
-                                            <span
-                            title="Titan Tự nhiên"
-                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                            style="background-color: #a7a197"
-                        ></span>
-                                            <span
-                            title="Titan Xanh"
-                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                            style="background-color: #3d4756"
-                        ></span>
-                                            <span
-                            title="Titan Trắng"
-                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                            style="background-color: #eeece7"
-                        ></span>
-                                                        </div>
-            
-                            <div class="mt-2 flex flex-wrap gap-1">
-                                            <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">128GB</span>
-                                            <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">256GB</span>
-                                            <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">512GB</span>
-                                            <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">1TB</span>
-                                    </div>
-            
-            <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
-                
-                <p class="text-brand font-bold">25.000.000đ</p>
-                            </div>
-
-            
-            <p class="mt-1.5 text-xs font-semibold text-emerald-700">Còn 12 máy</p>
-        </div>
-    </a>
-
-    <button
-        type="button"
-        x-data
-        @click="$store.compare.toggle({
-            slug: 'iphone-15-pro',
-            name: 'iPhone 15 Pro',
-            thumbnail: '\/phone-shop\/images\/products\/studio\/iphone-15-pro-thumb.webp',
-        })"
-        :aria-pressed="$store.compare.has('iphone-15-pro').toString()"
-        :class="$store.compare.has('iphone-15-pro') ? 'border-brand bg-brand/5 text-brand' : 'border-line bg-white text-ink-soft'"
-        class="absolute bottom-4 right-4 flex items-center gap-1.5 before:absolute before:-inset-2 before:content-[''] text-[11px] font-semibold border rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 transition"
-    >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="4" width="16" height="16" rx="4" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12l2.25 2.25L15.5 9.5" :class="$store.compare.has('iphone-15-pro') ? 'opacity-100' : 'opacity-0'" class="transition-opacity" />
-        </svg>
-        So sánh
-    </button>
-</div>
-                                            </div>
-
-                    <div class="mt-6">
-                        
+                                    <div class="bg-white border border-line rounded-2xl shadow-sm p-10 text-center text-ink-soft">
+                        Không tìm thấy sản phẩm phù hợp.
                     </div>
                             </div>
         </div>
@@ -917,7 +809,7 @@
             </footer>
 
             <!-- Bottom tab bar (mobile) -->
-                        <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line [padding-bottom:env(safe-area-inset-bottom)]">
+                        <nav class="tab-bar sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line [padding-bottom:env(safe-area-inset-bottom)]">
                 <div class="grid grid-cols-4">
                     <a href="https://hienphuong99.github.io/phone-shop" class="flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2 text-ink-soft">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -931,7 +823,7 @@
                         </svg>
                         <span class="text-[11px] font-medium">Sản phẩm</span>
                     </a>
-                    <a href="https://hienphuong99.github.io/phone-shop/gio-hang" class="relative flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2 text-ink-soft">
+                    <a href="https://hienphuong99.github.io/phone-shop/gio-hang" data-cart-count="0" class="relative flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2 text-ink-soft">
                         <span class="relative">
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 1.907-4.925 2.29-7.68l.062-.469a1.125 1.125 0 00-1.115-1.276H6.106M7.5 14.25L5.106 5.272M7.5 14.25L6.6 20.4A.75.75 0 007.35 21h9.3m-7.5-1.5h7.5m-7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5zm7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5z" />
@@ -951,6 +843,7 @@
             <!-- Account bottom sheet (mobile) -->
             <div
                 x-show="accountSheetOpen"
+                x-transition.opacity.duration.250ms
                 @click="accountSheetOpen = false"
                 class="sm:hidden fixed inset-0 z-40 bg-ink/40"
                 style="display: none;"
@@ -960,10 +853,16 @@
                 role="dialog"
                 aria-label="Tài khoản"
                 x-show="accountSheetOpen"
+                x-transition:enter="transition-transform ease-glide duration-glide"
+                x-transition:enter-start="translate-y-full"
+                x-transition:enter-end="translate-y-0"
+                x-transition:leave="transition-transform ease-in duration-200"
+                x-transition:leave-start="translate-y-0"
+                x-transition:leave-end="translate-y-full"
                 class="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-white rounded-t-2xl shadow-lg [padding-bottom:env(safe-area-inset-bottom)]"
                 style="display: none;"
             >
-                <div class="px-4 pt-3 pb-2">
+                <div x-sheet="accountSheetOpen = false" class="px-4 pt-3 pb-2 touch-none">
                     <div class="mx-auto h-1 w-10 rounded-full bg-line"></div>
                 </div>
 
@@ -987,7 +886,12 @@
     x-data
     x-show="$store.compare.items.length > 0"
     x-cloak
-    x-transition
+    x-transition:enter="transition ease-pop duration-pop"
+    x-transition:enter-start="opacity-0 translate-y-16 scale-90"
+    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+    x-transition:leave-end="opacity-0 translate-y-10 scale-95"
     class="fixed bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] sm:bottom-4 inset-x-0 z-40 px-4"
 >
     <div class="max-w-2xl mx-auto bg-ink text-white rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">
