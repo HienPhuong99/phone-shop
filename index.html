@@ -31,7 +31,7 @@
 <link rel="icon" type="image/svg+xml" href="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg">
 <link rel="apple-touch-icon" href="https://hienphuong99.github.io/phone-shop/apple-touch-icon.png">
 
-        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-Dk3OYT9H.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-2f4OqFbS.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-Dk3OYT9H.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-2f4OqFbS.js"></script>
+        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-CnEiDC3T.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-2f4OqFbS.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-CnEiDC3T.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-2f4OqFbS.js"></script>
         
         <script>
             (() => {
@@ -477,13 +477,20 @@
     x-data="{
         active: 0,
         goal: 0,
+        going: false,
         count: 6,
+        init() {
+            // Turning the phone changes the width of a slide: stay on the same one.
+            new ResizeObserver(() => this.$refs.rail.scrollTo({ left: this.goal * this.$refs.rail.clientWidth, behavior: 'instant' })).observe(this.$refs.rail);
+        },
         show(index) {
+            if (! this.going) this.goal = index;
             if (index !== this.active) window.settle(this.$refs.dots?.children ?? [], () => { this.active = index; });
         },
         // goal, not active: quick taps count on from where the last one is still heading.
         go(index) {
             this.goal = (index + this.count) % this.count;
+            this.going = true;
             this.$refs.rail.scrollTo({ left: this.goal * this.$refs.rail.clientWidth });
         },
     }"
@@ -493,7 +500,7 @@
     <div
         x-ref="rail"
         @scroll.passive="show(Math.round($el.scrollLeft / $el.clientWidth))"
-        @scroll.debounce.120ms="goal = active"
+        @scroll.debounce.120ms="goal = active; going = false"
         class="hero-rail absolute inset-0 flex overflow-x-auto snap-x snap-mandatory rounded-2xl"
     >
             <a
