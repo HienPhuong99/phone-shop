@@ -143,9 +143,9 @@
             id="search-suggestions"
             x-show="open"
             x-cloak
-            x-transition:enter="transition ease-out duration-150"
-            x-transition:enter-start="opacity-0 -translate-y-1"
-            x-transition:enter-end="opacity-100 translate-y-0"
+            x-transition:enter="transition ease-pop duration-pop"
+            x-transition:enter-start="opacity-0 -translate-y-2 scale-[.98]"
+            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
             class="absolute z-50 mt-2 w-full min-w-[420px] bg-white border border-line rounded-2xl shadow-lg overflow-hidden"
         >
             <template x-if="q.trim().length < 2">
@@ -230,6 +230,12 @@
     <div
         x-show="mobileOpen"
         x-cloak
+        x-transition:enter="transition ease-glide duration-300"
+        x-transition:enter-start="opacity-0 -translate-y-4"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 -translate-y-4"
         x-ref="mobileOverlay"
         role="dialog"
         aria-modal="true"

@@ -192,6 +192,39 @@ class ProductPictureTest extends TestCase
         $this->assertSame([], (new Product(['slug' => 'may-shop-tu-them']))->colorTones());
     }
 
+    public function test_a_studio_picture_stands_for_its_own_colour_and_the_renders_for_the_others(): void
+    {
+        $this->withPictures('products/iphone-16/den.webp', 'products/iphone-16/xanh-luu-ly-ultramarine.webp');
+        $product = $this->product(['thumbnail' => '/images/products/studio/iphone-16.webp', 'thumbnail_thumb' => '/images/products/studio/iphone-16-thumb.webp']);
+        $blue = $product->variants()->create(['color' => 'Xanh Lưu Ly (Ultramarine)', 'storage' => '128GB', 'price' => 20000000, 'sku' => 'SKU-LUU-LY', 'stock_quantity' => 5]);
+        $black = $product->variants()->firstWhere('color', 'Đen');
+
+        // Same price as black: the page and the card open on the colour of the studio picture.
+        $this->get(route('products.show', $product))
+            ->assertSee('src="/images/products/studio/iphone-16.webp"', false)
+            ->assertSee('alt="iPhone 16 màu Xanh Lưu Ly (Ultramarine)"', false)
+            ->assertSee('Ảnh minh hoạ.');
+        $this->get(route('products.index'))->assertSee('src="/images/products/studio/iphone-16-thumb.webp"', false);
+
+        $this->get(route('products.show', ['product' => $product, 'phien-ban' => $black->id]))
+            ->assertSee('src="/images/products/iphone-16/den.webp"', false)
+            ->assertSee('Ảnh dựng 3D minh hoạ.');
+        $this->get(route('products.index', ['color' => ['Đen']]))->assertSee('src="/images/products/iphone-16/den-thumb.webp"', false);
+
+        // Sold out in that colour: open on one that can be bought.
+        $blue->update(['stock_quantity' => 0]);
+        $this->get(route('products.show', $product))->assertSee('src="/images/products/iphone-16/den.webp"', false);
+    }
+
+    public function test_every_studio_colour_is_one_the_shop_sells(): void
+    {
+        $this->seed();
+
+        foreach (Product::with('variants')->where('thumbnail', 'like', '/images/products/studio/%')->get() as $product) {
+            $this->assertContains($product->thumbnail, $product->variants->map(fn ($variant) => $product->illustrationIn($variant->color)['url']), $product->slug);
+        }
+    }
+
     public function test_studio_photo_migration_moves_only_seeded_renders_and_hides_3d_notice(): void
     {
         $this->withoutVite();
@@ -243,7 +276,7 @@ class ProductPictureTest extends TestCase
 
         foreach ($active as $product) {
             $this->assertStringStartsWith('/images/products/studio/', $product->thumbnail, $product->slug);
-            $this->assertNull($product->illustration, $product->slug);
+            $this->assertSame($product->slug, $product->illustration);
             $this->assertFileExists(public_path(ltrim($product->thumbnail, '/')));
             $this->assertFileExists(public_path(ltrim($product->thumbnail_thumb, '/')));
         }

@@ -21,6 +21,9 @@ export default {
                 paper: '#f8fafc',        // page background tint (slate-50) — NOT white; use white only for cards/header
                 line: '#e2e8f0',         // borders (slate-200)
             },
+            // The two springs of app.css: ease-pop overshoots a little, ease-glide never does.
+            transitionTimingFunction: { pop: 'var(--pop)', glide: 'var(--glide)' },
+            transitionDuration: { pop: 'var(--pop-time)', glide: 'var(--glide-time)' },
             fontFamily: {
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
             },

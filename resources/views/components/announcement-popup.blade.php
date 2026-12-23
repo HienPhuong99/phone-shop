@@ -47,8 +47,8 @@
 >
     <div
         @click.stop
-        x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter="transition ease-pop duration-pop"
+        x-transition:enter-start="opacity-0 scale-90"
         x-transition:enter-end="opacity-100 scale-100"
         class="relative w-full max-w-sm bg-white rounded-2xl shadow-lg max-h-full overflow-y-auto"
     >

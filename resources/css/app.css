@@ -61,3 +61,209 @@
         overflow: hidden;
     }
 }
+
+/*
+ * Movement (see resources/js/motion.js). Both curves are real springs, sampled:
+ * "pop" passes its mark a little, "glide" settles without passing it.
+ */
+:root {
+    --pop: cubic-bezier(0.3, 1.25, 0.5, 1);
+    --pop-time: 0.5s;
+    --glide: cubic-bezier(0.25, 0.9, 0.3, 1);
+    --glide-time: 0.5s;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+    :root {
+        --pop: linear(0, 0.1, 0.305, 0.525, 0.715, 0.857, 0.951, 1.005, 1.03, 1.037, 1.034, 1.027, 1.018, 1.011, 1.006, 1.002, 1, 0.999, 1);
+        --pop-time: 0.52s;
+        --glide: linear(0, 0.092, 0.266, 0.443, 0.594, 0.712, 0.799, 0.862, 0.907, 0.937, 0.958, 0.972, 0.982, 0.988, 0.992, 0.995, 0.997, 0.998, 1);
+        --glide-time: 0.6s;
+    }
+}
+
+.roll {
+    position: relative;
+}
+
+.roll,
+.roll > span {
+    display: inline-block;
+}
+
+.roll::before {
+    content: attr(data-old);
+    position: absolute;
+    inset: 0;
+    text-align: center;
+}
+
+.glide-frame {
+    position: absolute;
+    pointer-events: none;
+    border: 1.5px solid theme('colors.brand');
+    box-shadow: 0 0 0 1px theme('colors.brand');
+    background: theme('colors.brand' / 5%);
+}
+
+[data-gliding] [aria-pressed] {
+    transition: none !important;
+}
+
+[data-gliding='on'] [aria-pressed='true'] {
+    border-color: theme('colors.line') !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+}
+
+/* Swiped by the browser itself; each slide's content follows the swipe. */
+.hero-rail {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.hero-rail::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-rail {
+        scroll-behavior: smooth;
+    }
+
+    @supports (animation-timeline: view(inline)) {
+        .hero-slide {
+            view-timeline: --slide inline;
+        }
+
+        .hero-slide > * {
+            animation: hero-text linear both;
+            animation-timeline: --slide;
+        }
+
+        .hero-slide > :first-child {
+            animation-name: hero-picture;
+        }
+
+        /* Cards come up as they scroll in, and are in place well before the middle of the screen. */
+        .rise {
+            animation: rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 90%;
+        }
+    }
+
+    @keyframes hero-picture {
+        0% {
+            opacity: 0;
+            transform: translateX(-38%) scale(0.62);
+        }
+        50% {
+            opacity: 1;
+            transform: none;
+        }
+        100% {
+            opacity: 0;
+            transform: translateX(38%) scale(0.62);
+        }
+    }
+
+    @keyframes hero-text {
+        0%,
+        100% {
+            opacity: 0;
+        }
+        25%,
+        75% {
+            opacity: 0;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+
+    @keyframes rise {
+        from {
+            transform: translateY(36px) scale(0.95);
+        }
+    }
+
+    .drop-in {
+        animation: drop-in var(--pop-time) var(--pop) backwards;
+    }
+
+    @keyframes drop-in {
+        from {
+            opacity: 0;
+            transform: translateY(-14px) scale(0.96);
+        }
+    }
+
+    /* From page to page: a short fade, and the tapped phone's picture grows into the next page (layouts/shop.blade.php). */
+    @view-transition {
+        navigation: auto;
+    }
+
+    [data-picture] {
+        view-transition-name: picture;
+    }
+
+    .tab-bar {
+        view-transition-name: tab-bar;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 0.2s;
+    }
+
+    ::view-transition-group(picture) {
+        animation-duration: var(--glide-time);
+        animation-timing-function: var(--glide);
+    }
+
+    ::view-transition-old(picture),
+    ::view-transition-new(picture) {
+        height: 100%;
+        object-fit: contain;
+        animation-duration: 0.25s;
+    }
+
+    ::view-transition-group(tab-bar) {
+        z-index: 1;
+    }
+}
+
+/* The zoomed picture's dialog opens and closes softly where the browser can hold it that long. */
+.zoom {
+    opacity: 0;
+    transition: opacity 0.22s ease-out, display 0.22s allow-discrete, overlay 0.22s allow-discrete;
+}
+
+.zoom > div {
+    transform: scale(0.88);
+    transition: transform var(--pop-time) var(--pop);
+}
+
+.zoom[open],
+.zoom[open] > div {
+    opacity: 1;
+    transform: none;
+}
+
+@starting-style {
+    .zoom[open] {
+        opacity: 0;
+    }
+
+    .zoom[open] > div {
+        transform: scale(0.88);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zoom,
+    .zoom > div {
+        transition: none;
+    }
+}

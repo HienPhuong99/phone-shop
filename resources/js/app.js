@@ -1,6 +1,8 @@
 import Alpine from 'alpinejs';
+import motion from './motion';
 
 window.Alpine = Alpine;
+motion(Alpine);
 
 /**
  * Cross-page "so sánh" (compare) selection. Backed by localStorage so it

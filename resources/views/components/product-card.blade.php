@@ -15,7 +15,7 @@
     $cardColors = $product->variants->pluck('color')->unique()->values();
 @endphp
 
-<div class="group relative bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
+<div data-press class="rise group relative bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
     <a href="{{ route('products.show', $product->listed_variant ? ['product' => $product->slug, 'phien-ban' => $product->listed_variant->id] : $product->slug) }}" class="block focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-20 focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand focus-visible:after:content-['']">
         <div class="relative aspect-square bg-white border-b border-line/60 flex items-center justify-center overflow-hidden p-4 sm:p-5">
             @if ($onSale)

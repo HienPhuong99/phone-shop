@@ -134,10 +134,8 @@
             renders: {{ Illuminate\Support\Js::from($renders) }},
             compareAtPrice: {{ $product->compare_at_price ? (float) $product->compare_at_price : 'null' }},
             activeImage: 0,
-            fading: false,
             selectedId: {{ $initialVariant?->id ?? 'null' }},
             quantity: 1,
-            pulse: false,
             init() {
                 this.$watch('selectedId', () => {
                     // Adding to the cart, reloading or coming Back returns to this version.
@@ -147,8 +145,6 @@
                     if (this.quantity > this.maxQuantity) {
                         this.quantity = this.maxQuantity;
                     }
-                    this.pulse = true;
-                    setTimeout(() => { this.pulse = false; }, 220);
                     this.showColor();
                 });
             },
@@ -159,19 +155,12 @@
             showColor() {
                 const render = this.renders[this.selected?.color];
                 if (!render || render.url === this.gallery[0].url) return;
-                this.fading = this.activeImage === 0;
-                setTimeout(() => {
-                    this.gallery[0] = this.renders[this.selected.color];
-                    this.fading = false;
-                }, 150);
+                const commit = () => { this.gallery[0] = this.renders[this.selected.color]; };
+                this.activeImage === 0 ? window.swapPicture([this.$refs.picture], render.url, 0, commit) : commit();
             },
             switchImage(index) {
                 if (index === this.activeImage) return;
-                this.fading = true;
-                setTimeout(() => {
-                    this.activeImage = index;
-                    this.fading = false;
-                }, 150);
+                window.swapPicture([this.$refs.zoomed, this.$refs.picture], this.gallery[index].url, index > this.activeImage ? 1 : -1, () => { this.activeImage = index; });
             },
             get selected() {
                 return this.variants.find(v => v.id === this.selectedId) ?? null;
@@ -272,6 +261,7 @@
                     <button
                         type="button"
                         @click="$refs.lightbox.showModal()"
+                        data-no-press
                         aria-label="Phóng to ảnh sản phẩm"
                         class="w-full h-full flex items-center justify-center cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xl"
                     >
@@ -281,9 +271,10 @@
                             alt="{{ $galleryImages->first()['alt'] }}"
                             :alt="gallery[activeImage]?.alt"
                             fetchpriority="high"
+                            x-ref="picture"
+                            data-picture
                             decoding="async"
-                            class="w-full h-full object-contain transition-opacity duration-150"
-                            :class="fading ? 'opacity-0' : 'opacity-100'"
+                            class="w-full h-full object-contain"
                         >
                     </button>
 
@@ -304,7 +295,7 @@
                     @click.self="$el.close()"
                     @keydown.left="switchImage((activeImage - 1 + gallery.length) % gallery.length)"
                     @keydown.right="switchImage((activeImage + 1) % gallery.length)"
-                    class="fixed inset-0 m-0 w-full h-full max-w-none max-h-none bg-black/80 backdrop-blur-sm open:flex items-center justify-center p-4 sm:p-8"
+                    class="zoom fixed inset-0 m-0 w-full h-full max-w-none max-h-none bg-black/80 backdrop-blur-sm open:flex items-center justify-center p-4 sm:p-8"
                 >
                     <button
                         type="button"
@@ -334,6 +325,7 @@
                         <img
                             :src="gallery[activeImage]?.url"
                             :alt="gallery[activeImage]?.alt"
+                            x-ref="zoomed"
                             class="max-w-full max-h-[75vh] object-contain"
                         >
                     </div>
@@ -356,7 +348,7 @@
                     {{-- invisible, not hidden, on a real photo: the small pictures below stay put. --}}
                     <p :class="activeImage === 0 ? '' : 'invisible'" class="mt-3 text-sm text-center text-ink-soft">
                         <span x-show="colorNotDrawn" x-cloak>Chưa có ảnh màu <span x-text="selected?.color"></span>, đây là ảnh máy này màu khác.</span>
-                        <span x-show="! colorNotDrawn">Ảnh dựng 3D minh hoạ.</span>
+                        <span x-show="! colorNotDrawn" x-text="gallery[0].note">{{ $galleryImages->first()['note'] }}</span>
                         <a href="{{ route('pages.contact') }}" class="underline underline-offset-2 hover:text-brand transition">Liên hệ shop để xem ảnh thật của máy.</a>
                     </p>
                 @endif
@@ -386,9 +378,8 @@
 
                 <div class="mt-3 flex items-baseline gap-2 flex-wrap">
                     <p
-                        class="text-brand text-3xl font-extrabold transition-transform duration-200 ease-out"
-                        :class="pulse ? 'scale-105' : 'scale-100'"
-                        x-text="new Intl.NumberFormat('vi-VN').format(currentPrice) + 'đ'"
+                        class="text-brand text-3xl font-extrabold"
+                        x-roll="new Intl.NumberFormat('vi-VN').format(currentPrice) + 'đ'"
                     ></p>
                     <template x-if="savings">
                         <p class="text-sm text-ink-soft line-through" x-text="new Intl.NumberFormat('vi-VN').format(compareAtPrice) + 'đ'"></p>
@@ -402,8 +393,8 @@
 
                 <template x-if="selected">
                     <p
-                        class="mt-1 text-sm font-medium transition-opacity duration-150"
-                        :class="[selected.stock > 0 ? 'text-emerald-700' : 'text-red-600', pulse ? 'opacity-60' : 'opacity-100']"
+                        class="mt-1 text-sm font-medium"
+                        :class="selected.stock > 0 ? 'text-emerald-700' : 'text-red-600'"
                         x-text="selected.stock > 0 ? `Còn hàng (${selected.stock} sản phẩm)` : 'Hết hàng'"
                     ></p>
                 </template>
@@ -435,7 +426,7 @@
                 <!-- Chọn dung lượng -->
                 <div class="mt-6">
                     <p class="text-sm font-semibold text-ink mb-2">Dung lượng</p>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div x-glide class="relative grid grid-cols-3 gap-2">
                         <template x-for="storage in storagesForColor" :key="storage">
                             <button
                                 type="button"
@@ -456,7 +447,7 @@
                     <p class="text-sm font-semibold text-ink mb-2">
                         Màu sắc: <span class="font-normal text-ink-soft" x-text="selected?.color"></span>
                     </p>
-                    <div class="flex flex-wrap gap-2">
+                    <div x-glide class="relative flex flex-wrap gap-2">
                         <template x-for="color in colors" :key="color">
                             <button
                                 type="button"
@@ -868,7 +859,7 @@
 
             <div class="flex-1 min-w-0">
                 <p class="text-[11px] text-ink-soft leading-none">Giá</p>
-                <p class="mt-1 text-brand font-extrabold text-base leading-none whitespace-nowrap" x-text="new Intl.NumberFormat('vi-VN').format(currentPrice) + 'đ'"></p>
+                <p class="mt-1 text-brand font-extrabold text-base leading-none whitespace-nowrap" x-roll="new Intl.NumberFormat('vi-VN').format(currentPrice) + 'đ'"></p>
             </div>
 
             <form method="POST" action="{{ route('cart.store') }}" class="shrink-0">

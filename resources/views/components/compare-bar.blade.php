@@ -4,7 +4,12 @@
     x-data
     x-show="$store.compare.items.length > 0"
     x-cloak
-    x-transition
+    x-transition:enter="transition ease-pop duration-pop"
+    x-transition:enter-start="opacity-0 translate-y-16 scale-90"
+    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+    x-transition:leave-end="opacity-0 translate-y-10 scale-95"
     class="fixed bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] sm:bottom-4 inset-x-0 z-40 px-4"
 >
     <div class="max-w-2xl mx-auto bg-ink text-white rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">

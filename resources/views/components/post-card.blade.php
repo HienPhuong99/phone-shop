@@ -1,6 +1,6 @@
 @props(['post'])
 
-<article class="group bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+<article class="rise group bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
     <a href="{{ route('posts.show', $post->slug) }}" class="block">
         <div class="relative aspect-[16/9] bg-gray-50 flex items-center justify-center overflow-hidden">
             <img src="{{ $post->cover_thumb_url }}" alt="{{ $post->title }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" />

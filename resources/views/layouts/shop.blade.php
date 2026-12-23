@@ -41,6 +41,29 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+        {{-- Pairs the tapped phone's picture with the one on the next page. Inline: a module would run after the first frame. --}}
+        <script>
+            (() => {
+                const own = () => document.querySelector('[data-picture]');
+                const path = (url) => new URL(url).pathname.replace(/\/+$/, '');
+                let tapped = null;
+                document.addEventListener('click', (event) => (tapped = event.target.closest?.('a')), true);
+                const pair = (url, transition) => {
+                    const links = [tapped, ...document.querySelectorAll('main a[href]')].filter((a) => a && a.href && path(a.href) === path(url));
+                    const image = links.map((a) => a.querySelector('img')).find((img) => img?.offsetWidth);
+                    if (!image) return;
+                    own()?.style.setProperty('view-transition-name', 'none');
+                    image.style.viewTransitionName = 'picture';
+                    transition.finished.finally(() => {
+                        image.style.viewTransitionName = '';
+                        own()?.style.removeProperty('view-transition-name');
+                    });
+                };
+                addEventListener('pageswap', (event) => event.viewTransition && event.activation?.entry?.url && pair(event.activation.entry.url, event.viewTransition));
+                addEventListener('pagereveal', (event) => event.viewTransition && !own() && window.navigation?.activation?.from?.url && pair(navigation.activation.from.url, event.viewTransition));
+            })();
+        </script>
+
         {{ $head ?? '' }}
     </head>
     <body class="font-sans antialiased bg-paper text-ink [padding-left:env(safe-area-inset-left)] [padding-right:env(safe-area-inset-right)]">
@@ -74,7 +97,7 @@
                         </nav>
 
                         <div class="flex items-center gap-4 shrink-0 ms-auto">
-                            <a href="{{ route('cart.index') }}" class="hidden sm:block relative text-white/80 hover:text-white transition">
+                            <a href="{{ route('cart.index') }}" data-cart-count="{{ $cartItemCount ?? 0 }}" class="hidden sm:block relative text-white/80 hover:text-white transition">
                                 <span class="sr-only">Giỏ hàng{{ ($cartItemCount ?? 0) > 0 ? ' ('.$cartItemCount.' sản phẩm)' : '' }}</span>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 1.907-4.925 2.29-7.68l.062-.469a1.125 1.125 0 00-1.115-1.276H6.106M7.5 14.25L5.106 5.272M7.5 14.25L6.6 20.4A.75.75 0 007.35 21h9.3m-7.5-1.5h7.5m-7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5zm7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5z" />
@@ -131,7 +154,7 @@
             {{-- Breeze's status codes are shown by their own forms, not as text here. --}}
             @if (session('status') && ! in_array(session('status'), ['profile-updated', 'password-updated', 'verification-link-sent'], true))
                 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
-                    <div role="status" class="bg-green-50 text-green-800 border border-green-200 rounded-xl px-4 py-3 text-sm">
+                    <div role="status" class="drop-in bg-green-50 text-green-800 border border-green-200 rounded-xl px-4 py-3 text-sm">
                         {{ session('status') }}
                     </div>
                 </div>
@@ -139,7 +162,7 @@
 
             @if (session('error'))
                 <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4">
-                    <div role="alert" class="bg-red-50 text-red-800 border border-red-200 rounded-xl px-4 py-3 text-sm">
+                    <div role="alert" class="drop-in bg-red-50 text-red-800 border border-red-200 rounded-xl px-4 py-3 text-sm">
                         {{ session('error') }}
                     </div>
                 </div>
@@ -165,7 +188,7 @@
 
             <!-- Bottom tab bar (mobile) -->
             @unless ($hideBottomNav)
-            <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line [padding-bottom:env(safe-area-inset-bottom)]">
+            <nav class="tab-bar sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line [padding-bottom:env(safe-area-inset-bottom)]">
                 <div class="grid grid-cols-4">
                     <a href="{{ route('home') }}" class="flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2 {{ request()->routeIs('home') ? 'text-brand' : 'text-ink-soft' }}">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -179,7 +202,7 @@
                         </svg>
                         <span class="text-[11px] font-medium">Sản phẩm</span>
                     </a>
-                    <a href="{{ route('cart.index') }}" class="relative flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2 {{ request()->routeIs('cart.*') ? 'text-brand' : 'text-ink-soft' }}">
+                    <a href="{{ route('cart.index') }}" data-cart-count="{{ $cartItemCount ?? 0 }}" class="relative flex flex-col items-center justify-center gap-0.5 min-h-[56px] py-2 {{ request()->routeIs('cart.*') ? 'text-brand' : 'text-ink-soft' }}">
                         <span class="relative">
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 1.907-4.925 2.29-7.68l.062-.469a1.125 1.125 0 00-1.115-1.276H6.106M7.5 14.25L5.106 5.272M7.5 14.25L6.6 20.4A.75.75 0 007.35 21h9.3m-7.5-1.5h7.5m-7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5zm7.5 0a.75.75 0 100 1.5.75.75 0 000-1.5z" />
@@ -203,6 +226,7 @@
             <!-- Account bottom sheet (mobile) -->
             <div
                 x-show="accountSheetOpen"
+                x-transition.opacity.duration.250ms
                 @click="accountSheetOpen = false"
                 class="sm:hidden fixed inset-0 z-40 bg-ink/40"
                 style="display: none;"
@@ -212,10 +236,16 @@
                 role="dialog"
                 aria-label="Tài khoản"
                 x-show="accountSheetOpen"
+                x-transition:enter="transition-transform ease-glide duration-glide"
+                x-transition:enter-start="translate-y-full"
+                x-transition:enter-end="translate-y-0"
+                x-transition:leave="transition-transform ease-in duration-200"
+                x-transition:leave-start="translate-y-0"
+                x-transition:leave-end="translate-y-full"
                 class="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-white rounded-t-2xl shadow-lg [padding-bottom:env(safe-area-inset-bottom)]"
                 style="display: none;"
             >
-                <div class="px-4 pt-3 pb-2">
+                <div x-sheet="accountSheetOpen = false" class="px-4 pt-3 pb-2 touch-none">
                     <div class="mx-auto h-1 w-10 rounded-full bg-line"></div>
                 </div>
 

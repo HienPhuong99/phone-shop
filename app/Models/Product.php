@@ -243,8 +243,12 @@ class Product extends Model
                 && (! isset($f['storage']) || in_array($v->storage, Arr::wrap($f['storage']), true))
                 && (! isset($f['color']) || in_array($v->color, Arr::wrap($f['color']), true))
                 && (! isset($f['in_stock']) || $v->stock_quantity > 0))
-            // One that can be bought first, then the cheapest.
-            ->sortBy([fn (ProductVariant $a, ProductVariant $b) => ($b->stock_quantity > 0) <=> ($a->stock_quantity > 0), fn (ProductVariant $a, ProductVariant $b) => (float) $a->price <=> (float) $b->price])
+            // One that can be bought first, then the cheapest, then the colour in the studio picture.
+            ->sortBy([
+                fn (ProductVariant $a, ProductVariant $b) => ($b->stock_quantity > 0) <=> ($a->stock_quantity > 0),
+                fn (ProductVariant $a, ProductVariant $b) => (float) $a->price <=> (float) $b->price,
+                fn (ProductVariant $a, ProductVariant $b) => ($b->color === $this->studioColor()) <=> ($a->color === $this->studioColor()),
+            ])
             ->first();
     }
 
@@ -345,32 +349,76 @@ class Product extends Model
         return $query->orderByRaw("CASE products.id {$cases} ELSE ".count($ranked).' END')->latest();
     }
 
-    /**
-     * The name of our own 3D render (public/images/products/<name>.webp), or
-     * null when the shop uploaded a photo or there is no picture at all.
-     */
-    public function getIllustrationAttribute(): ?string
+    /** The one colour each studio picture (public/images/products/studio) shows. */
+    private const STUDIO_COLORS = [
+        'iphone-12' => 'Xanh dương',
+        'iphone-12-pro' => 'Than chì',
+        'iphone-12-pro-max' => 'Pacific Blue',
+        'iphone-13-mini' => 'Hồng',
+        'iphone-13' => 'Xanh lục bảo',
+        'iphone-13-pro' => 'Bạc',
+        'iphone-13-pro-max' => 'Sierra Blue',
+        'iphone-se-3-2022' => 'Đỏ',
+        'iphone-14' => 'Tím',
+        'iphone-14-plus' => 'Vàng',
+        'iphone-14-pro' => 'Vàng',
+        'iphone-14-pro-max' => 'Deep Purple',
+        'iphone-15' => 'Hồng pastel',
+        'iphone-15-plus' => 'Xanh lá',
+        'iphone-15-pro' => 'Titan Xanh',
+        'iphone-15-pro-max' => 'Titan Tự nhiên',
+        'iphone-16' => 'Xanh Lưu Ly (Ultramarine)',
+        'iphone-16-plus' => 'Hồng',
+        'iphone-16-pro' => 'Titan Trắng',
+        'iphone-16-pro-max' => 'Titan Sa Mạc (Desert)',
+    ];
+
+    /** The colour of this phone's studio picture; null when it has none. */
+    private function studioColor(): ?string
     {
-        return preg_match('#^/images/products/([a-z0-9-]+)\.webp$#D', (string) $this->thumbnail, $match) ? $match[1] : null;
+        return str_starts_with((string) $this->thumbnail, '/images/products/studio/')
+            ? self::STUDIO_COLORS[$this->illustration] ?? null
+            : null;
     }
 
     /**
-     * The render in $color, full size and small; the first colour's when that
+     * The name of our own picture set (public/images/products/<name>.webp and
+     * its colours, or the studio picture of the same name), or null when the
+     * shop uploaded a photo or there is no picture at all.
+     */
+    public function getIllustrationAttribute(): ?string
+    {
+        return preg_match('#^/images/products/(?:studio/)?([a-z0-9-]+)\.webp$#D', (string) $this->thumbnail, $match) ? $match[1] : null;
+    }
+
+    /**
+     * The picture in $color, full size and small: the studio one for the
+     * colour it shows, else our render; the phone's main picture when that
      * one was never drawn. Only for a product with an `illustration`.
      *
-     * @return array{url: string, thumb: string, alt: string, drawn: bool}
+     * @return array{url: string, thumb: string, alt: string, drawn: bool, note: string}
      */
     public function illustrationIn(?string $color): array
     {
+        if ($color !== null && $color === $this->studioColor()) {
+            return [
+                'url' => $this->thumbnail,
+                'thumb' => $this->thumbnail_thumb ?: $this->thumbnail,
+                'alt' => "{$this->name} màu {$color}",
+                'drawn' => true,
+                'note' => 'Ảnh minh hoạ.',
+            ];
+        }
+
         $base = "/images/products/{$this->illustration}/".Str::slug((string) $color);
         $drawn = is_file(public_path("{$base}.webp"));
-        $base = $drawn ? $base : "/images/products/{$this->illustration}";
 
         return [
-            'url' => "{$base}.webp",
-            'thumb' => "{$base}-thumb.webp",
+            'url' => $drawn ? "{$base}.webp" : $this->thumbnail,
+            'thumb' => $drawn ? "{$base}-thumb.webp" : ($this->thumbnail_thumb ?: $this->thumbnail),
             'alt' => $drawn ? "{$this->name} màu {$color}" : $this->name,
             'drawn' => $drawn,
+            'note' => $drawn || $this->studioColor() === null ? 'Ảnh dựng 3D minh hoạ.' : 'Ảnh minh hoạ.',
         ];
     }
 
