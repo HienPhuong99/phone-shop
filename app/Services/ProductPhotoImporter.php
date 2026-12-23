@@ -9,17 +9,17 @@ use RuntimeException;
 
 class ProductPhotoImporter
 {
-    private const FULL_SIZE = 1000;
+    private const FULL_SIZE = 1400;
 
-    private const FULL_CONTENT_SIZE = 840;
+    private const FULL_CONTENT_SIZE = 1176;
 
-    private const FULL_WEBP_QUALITY = 86;
+    private const FULL_WEBP_QUALITY = 92;
 
-    private const THUMB_SIZE = 500;
+    private const THUMB_SIZE = 700;
 
-    private const THUMB_CONTENT_SIZE = 420;
+    private const THUMB_CONTENT_SIZE = 588;
 
-    private const THUMB_WEBP_QUALITY = 82;
+    private const THUMB_WEBP_QUALITY = 90;
 
     private const WHITE_THRESHOLD = 248;
 

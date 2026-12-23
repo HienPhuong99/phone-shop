@@ -101,8 +101,8 @@ class ImportProductPhotosCommandTest extends TestCase
 
         [$fullW, $fullH] = getimagesizefromstring(Storage::disk('public')->get('products/real-iphone-16-pro-max.webp'));
         [$thumbW, $thumbH] = getimagesizefromstring(Storage::disk('public')->get('products/real-iphone-16-pro-max-thumb.webp'));
-        $this->assertSame([1000, 1000], [$fullW, $fullH]);
-        $this->assertSame([500, 500], [$thumbW, $thumbH]);
+        $this->assertSame([1400, 1400], [$fullW, $fullH]);
+        $this->assertSame([700, 700], [$thumbW, $thumbH]);
 
         // Corners must be pure white after alpha compositing.
         $decoded = imagecreatefromstring(Storage::disk('public')->get('products/real-iphone-16-pro-max.webp'));

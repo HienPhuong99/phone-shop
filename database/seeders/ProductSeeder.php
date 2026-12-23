@@ -48,11 +48,18 @@ class ProductSeeder extends Seeder
      * @var list<string>
      */
     private const STUDIO_SLUGS = [
+        'iphone-12',
+        'iphone-12-pro',
+        'iphone-12-pro-max',
         'iphone-13-mini',
         'iphone-13',
+        'iphone-13-pro',
+        'iphone-13-pro-max',
         'iphone-se-3-2022',
         'iphone-14',
         'iphone-14-plus',
+        'iphone-14-pro',
+        'iphone-14-pro-max',
         'iphone-15',
         'iphone-15-plus',
         'iphone-15-pro',

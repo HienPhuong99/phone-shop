@@ -213,6 +213,42 @@ class ProductPictureTest extends TestCase
         $this->assertSame('/storage/products/shop-thumb.webp', $uploaded->fresh()->thumbnail_thumb);
     }
 
+    public function test_remaining_studio_photo_migration_moves_all_seven_models_and_keeps_uploads(): void
+    {
+        $this->withoutVite();
+        $seeded = $this->product(['slug' => 'iphone-14-pro-max', 'name' => 'iPhone 14 Pro Max', 'thumbnail' => '/images/products/iphone-14-pro-max.webp', 'thumbnail_thumb' => '/images/products/iphone-14-pro-max-thumb.webp']);
+        $uploaded = $this->product(['slug' => 'iphone-12', 'name' => 'iPhone 12', 'thumbnail' => '/storage/products/shop-12.webp', 'thumbnail_thumb' => '/storage/products/shop-12-thumb.webp']);
+        $migration = require database_path('migrations/2026_12_23_000002_point_remaining_active_products_at_studio_photos.php');
+
+        $migration->up();
+        $this->assertSame(['/images/products/studio/iphone-14-pro-max.webp', '/images/products/studio/iphone-14-pro-max-thumb.webp'], array_values($seeded->fresh()->only('thumbnail', 'thumbnail_thumb')));
+        $this->assertSame('/storage/products/shop-12.webp', $uploaded->fresh()->thumbnail);
+
+        $this->get(route('products.show', $seeded->fresh()))
+            ->assertOk()
+            ->assertSee('src="/images/products/studio/iphone-14-pro-max.webp"', false)
+            ->assertDontSee('Ảnh dựng 3D minh hoạ.');
+
+        $migration->down();
+        $this->assertSame(['/images/products/iphone-14-pro-max.webp', '/images/products/iphone-14-pro-max-thumb.webp'], array_values($seeded->fresh()->only('thumbnail', 'thumbnail_thumb')));
+        $this->assertSame('/storage/products/shop-12-thumb.webp', $uploaded->fresh()->thumbnail_thumb);
+    }
+
+    public function test_all_twenty_active_seeded_products_use_studio_photos_without_3d_notice(): void
+    {
+        $this->seed();
+        $active = Product::active()->get();
+
+        $this->assertCount(20, $active);
+
+        foreach ($active as $product) {
+            $this->assertStringStartsWith('/images/products/studio/', $product->thumbnail, $product->slug);
+            $this->assertNull($product->illustration, $product->slug);
+            $this->assertFileExists(public_path(ltrim($product->thumbnail, '/')));
+            $this->assertFileExists(public_path(ltrim($product->thumbnail_thumb, '/')));
+        }
+    }
+
     public function test_every_seeded_product_and_article_has_its_pictures(): void
     {
         $this->seed();
