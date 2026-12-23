@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "hienphuong99/phone-shop",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Website bán điện thoại: giỏ hàng, đặt hàng, thanh toán VNPay và trang quản trị (Laravel).",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {

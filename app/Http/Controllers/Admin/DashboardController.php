@@ -98,6 +98,8 @@ class DashboardController extends Controller
             return [];
         }
 
+        $shopEmail = (string) config('shop.email');
+
         return array_values(array_filter([
             config('app.debug')
                 ? 'APP_DEBUG đang bật: khi có lỗi, khách sẽ thấy chi tiết code và cấu hình máy chủ. Đặt APP_DEBUG=false ngay.' : null,
@@ -107,8 +109,16 @@ class DashboardController extends Controller
                 ? 'Số điện thoại, địa chỉ cửa hàng vẫn là số mẫu (khách thấy ở trang Liên hệ, email, Google). Đặt SHOP_PHONE, SHOP_STREET... trên Railway.' : null,
             in_array(config('mail.default'), ['log', 'array'], true)
                 ? 'Email chưa gửi thật (MAIL_MAILER=log): khách không nhận được email đơn hàng hay đặt lại mật khẩu.' : null,
+            $shopEmail === '' || str_ends_with($shopEmail, '.example')
+                ? 'Email cửa hàng vẫn là địa chỉ mẫu: có đơn mới sẽ không ai được báo, khách viết thư cũng không tới. Đặt SHOP_EMAIL.' : null,
+            str_ends_with((string) config('mail.from.address'), '@example.com')
+                ? 'Email gửi đi vẫn ghi người gửi là địa chỉ mẫu, dễ bị chặn hoặc vào thư rác. Đặt MAIL_FROM_ADDRESS.' : null,
+            str_ends_with((string) auth()->user()->email, '.test')
+                ? 'Tài khoản quản trị này vẫn dùng email mẫu: quên mật khẩu sẽ không nhận được link đặt lại. Đổi email ở trang Hồ sơ.' : null,
             ! app(VnpayService::class)->isEnabled()
                 ? 'VNPay chưa cấu hình (VNPAY_TMN_CODE, VNPAY_HASH_SECRET): khách chỉ chọn được trả tiền khi nhận hàng.' : null,
+            app(VnpayService::class)->isEnabled() && str_contains((string) config('vnpay.url'), 'sandbox')
+                ? 'VNPay đang ở chế độ thử: đơn báo đã trả nhưng không có tiền thật. Đặt VNPAY_URL của cổng thật.' : null,
             str_contains((string) config('app.url'), 'localhost') || str_contains((string) config('app.url'), '127.0.0.1')
                 ? 'APP_URL vẫn là localhost: link trong email và link VNPay trả về sẽ sai. Đặt APP_URL = địa chỉ web thật.' : null,
         ]));
