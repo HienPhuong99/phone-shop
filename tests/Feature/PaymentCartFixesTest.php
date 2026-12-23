@@ -371,4 +371,38 @@ class PaymentCartFixesTest extends TestCase
             ->assertSee($orderB->order_code)
             ->assertSee('Huỷ đơn và đưa lại vào giỏ');
     }
+
+    private function failedVnpayOrder(): Order
+    {
+        $this->addToCart($this->variant, 1);
+        $this->actingAs($this->buyer)->post('/thanh-toan', $this->checkoutForm(['payment_method' => 'vnpay']));
+        $order = Order::sole();
+        $this->get('/vnpay/ipn?'.http_build_query($this->signedVnpayParams($order, [
+            'vnp_ResponseCode' => '51',
+            'vnp_TransactionStatus' => '02',
+        ])))->assertJson(['RspCode' => '00']);
+
+        return $order;
+    }
+
+    public function test_going_back_to_checkout_after_a_failed_payment_only_says_the_phones_are_back(): void
+    {
+        $order = $this->failedVnpayOrder();
+
+        $this->actingAs($this->buyer)->followingRedirects()->get('/thanh-toan')
+            ->assertSee("Đơn #{$order->order_code} đã huỷ vì chưa thanh toán, sản phẩm đã quay lại giỏ.")
+            ->assertDontSee('Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
+    }
+
+    public function test_a_failed_order_replaced_by_a_new_one_does_not_come_back_into_the_cart(): void
+    {
+        $this->failedVnpayOrder();
+
+        $this->addToCart($this->variant, 1);
+        $this->actingAs($this->buyer)->post('/thanh-toan', $this->checkoutForm());
+        $this->assertSame(2, Order::count());
+
+        $this->actingAs($this->buyer)->get(route('cart.index'))->assertDontSee('đã quay lại giỏ');
+        $this->assertSame(0, Cart::firstWhere('user_id', $this->buyer->id)->items()->count());
+    }
 }

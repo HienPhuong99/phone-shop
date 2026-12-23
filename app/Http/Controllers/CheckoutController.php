@@ -37,6 +37,11 @@ class CheckoutController extends Controller
         $cart->load(['items.variant.product']);
 
         if ($cart->items->isEmpty()) {
+            // The cart page is about to refill itself from that order and say so.
+            if ($this->cartService->cancelledUnpaidOrder($request)) {
+                return redirect()->route('cart.index');
+            }
+
             return redirect()->route('cart.index')->with('error', 'Hãy thêm sản phẩm vào giỏ trước khi thanh toán.');
         }
 
@@ -262,6 +267,12 @@ class CheckoutController extends Controller
         }
 
         $this->cartService->removeCoupon($request);
+
+        // This order replaces the one whose payment failed: opening the cart
+        // later must not offer those phones a second time.
+        if ($failed = $this->cartService->cancelledUnpaidOrder($request)) {
+            $request->session()->put('vnpay_cart_restored.'.$failed->order_code, true);
+        }
 
         if ($data['payment_method'] === 'vnpay') {
             Payment::create([
