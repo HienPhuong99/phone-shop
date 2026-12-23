@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
     <head>
 <meta name="robots" content="noindex,nofollow"><script src="/phone-shop/demo-data.js"></script><script src="/phone-shop/demo.js"></script>
         <meta charset="utf-8">
@@ -30,7 +30,7 @@
 <link rel="icon" type="image/svg+xml" href="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg">
 <link rel="apple-touch-icon" href="https://hienphuong99.github.io/phone-shop/apple-touch-icon.png">
 
-        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BQhza0x7.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BQhza0x7.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js"></script>
+        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-CytJKjJi.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-CytJKjJi.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js"></script>
         
     </head>
     <body class="font-sans antialiased bg-paper text-ink [padding-left:env(safe-area-inset-left)] [padding-right:env(safe-area-inset-right)]">
@@ -38,13 +38,14 @@
         <div class="min-h-screen flex flex-col pb-16 sm:pb-0" x-data="{ accountSheetOpen: false }" @keydown.escape.window="accountSheetOpen = false">
             <header class="bg-brand [padding-top:env(safe-area-inset-top)]">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-4 sm:gap-6 h-[76px]">
+                    <div class="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 min-h-[76px] py-2">
                         <a href="https://hienphuong99.github.io/phone-shop" aria-label="phuonghihi — Trang chủ" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
                             <img src="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg" alt="" class="h-9 w-9 rounded-[11px] shadow-sm">
                             <span class="hidden sm:inline"><span class="text-white">phuong</span><span class="text-[#FF6B4A]">hihi</span></span>
                         </a>
 
-                        <div
+                        <div class="flex-1 min-w-0 sm:max-w-xl lg:min-w-[12rem]">
+                            <div
     x-data="{
         open: false,
         mobileOpen: false,
@@ -144,12 +145,12 @@
         },
     }"
     @keydown.escape="open = false; closeMobile()"
-    class="relative flex-1 sm:max-w-xl"
+    class="relative flex-1 min-w-0 sm:max-w-xl"
 >
     
     
     <div class="hidden sm:block relative" @click.outside="open = false" @focusout="if ($event.relatedTarget && ! $el.contains($event.relatedTarget)) open = false">
-        <div class="flex items-center gap-2.5 h-[46px] px-4 bg-white rounded-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.28)] focus-within:shadow-[0_0_0_2px_rgba(255,255,255,0.6)] transition">
+        <div class="flex items-center gap-2.5 h-[46px] px-4 bg-white rounded-2xl shadow-[0_0_0_2px_rgba(255,255,255,0.28)] focus-within:shadow-none focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-brand transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-[19px] w-[19px] shrink-0 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="7" />
                 <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
@@ -158,8 +159,10 @@
                 type="text"
                 name="q"
                 x-model="q"
+                @input="open = true"
                 @input.debounce.250ms="search()"
                 @focus="open = true"
+                @click="open = true"
                 role="combobox"
                 aria-label="Tìm sản phẩm"
                 aria-autocomplete="list"
@@ -222,7 +225,7 @@
                             </span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-sm font-semibold text-ink truncate" x-text="item.name"></span>
-                                <span class="block text-xs text-ink-soft mt-0.5" x-text="item.series"></span>
+                                <span class="block text-xs mt-0.5" :class="highlighted === index ? 'text-slate-700' : 'text-ink-soft'" x-text="item.series"></span>
                             </span>
                             <span class="text-right shrink-0">
                                 <span class="block text-sm font-bold text-brand" x-text="new Intl.NumberFormat('vi-VN').format(item.price) + 'đ'"></span>
@@ -398,8 +401,9 @@
         </div>
     </div>
 </div>
+                        </div>
 
-                        <nav class="hidden lg:flex lg:space-x-8 shrink-0">
+                        <nav class="hidden lg:flex lg:flex-wrap lg:gap-x-8 lg:gap-y-2 max-w-full shrink-0">
                             <a href="https://hienphuong99.github.io/phone-shop" class="inline-flex items-center px-1 pt-1 text-sm font-semibold border-b-2 text-white/70 hover:text-white border-transparent">
                                 Trang chủ
                             </a>
@@ -411,7 +415,7 @@
                             </a>
                         </nav>
 
-                        <div class="flex items-center gap-4 shrink-0">
+                        <div class="flex items-center gap-4 shrink-0 ms-auto">
                             <a href="https://hienphuong99.github.io/phone-shop/gio-hang" class="hidden sm:block relative text-white/80 hover:text-white transition">
                                 <span class="sr-only">Giỏ hàng</span>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -745,15 +749,33 @@
                     <h2 class="sr-only">Danh sách sản phẩm</h2>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
                                                     <div class="group relative bg-white border border-line rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden">
-    <a href="https://hienphuong99.github.io/phone-shop/san-pham/iphone-13-pro-max" class="block">
-        <div class="relative aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
+    <a href="https://hienphuong99.github.io/phone-shop/san-pham/iphone-13-pro-max" class="block focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-20 focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand focus-visible:after:content-['']">
+        <div class="relative aspect-square bg-white border-b border-line/60 flex items-center justify-center overflow-hidden p-4 sm:p-5">
             
-            <img src="/phone-shop/images/products/iphone-13-pro-max/sierra-blue-thumb.webp" alt="iPhone 13 Pro Max" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" />
+            <img src="/phone-shop/images/products/iphone-13-pro-max/sierra-blue-thumb.webp" alt="iPhone 13 Pro Max" loading="lazy" decoding="async" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" />
         </div>
         <div class="p-4 pb-12">
             <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">iPhone 13 Series</p>
             <h3 class="mt-1 text-sm font-semibold text-ink group-hover:text-brand transition truncate">iPhone 13 Pro Max</h3>
 
+                            <div class="mt-2 flex items-center gap-1.5" role="img" aria-label="Màu sắc: Sierra Blue, Bạc, Than chì">
+                                            <span
+                            title="Sierra Blue"
+                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                            style="background-color: #a5c0d6"
+                        ></span>
+                                            <span
+                            title="Bạc"
+                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                            style="background-color: #f0f1ec"
+                        ></span>
+                                            <span
+                            title="Than chì"
+                            class="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                            style="background-color: #54524f"
+                        ></span>
+                                                        </div>
+            
                             <div class="mt-2 flex flex-wrap gap-1">
                                             <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">128GB</span>
                                             <span class="text-[11px] font-medium text-ink-soft border border-line rounded-md px-1.5 py-0.5">256GB</span>
@@ -781,7 +803,7 @@
         })"
         :aria-pressed="$store.compare.has('iphone-13-pro-max').toString()"
         :class="$store.compare.has('iphone-13-pro-max') ? 'border-brand bg-brand/5 text-brand' : 'border-line bg-white text-ink-soft'"
-        class="absolute bottom-4 right-4 flex items-center gap-1.5 before:absolute before:-inset-2 before:content-[''] text-[11px] font-semibold border rounded-lg px-2 py-1 transition"
+        class="absolute bottom-4 right-4 flex items-center gap-1.5 before:absolute before:-inset-2 before:content-[''] text-[11px] font-semibold border rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 transition"
     >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <rect x="4" y="4" width="16" height="16" rx="4" />
@@ -887,7 +909,7 @@
     x-show="$store.compare.items.length > 0"
     x-cloak
     x-transition
-    class="fixed bottom-16 sm:bottom-4 inset-x-0 z-40 px-4"
+    class="fixed bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] sm:bottom-4 inset-x-0 z-40 px-4"
 >
     <div class="max-w-2xl mx-auto bg-ink text-white rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">
         <div class="hidden sm:flex -space-x-2 shrink-0">
