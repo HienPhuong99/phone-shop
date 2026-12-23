@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
     <head>
 <meta name="robots" content="noindex,nofollow"><script src="/phone-shop/demo-data.js"></script><script src="/phone-shop/demo.js"></script>
         <meta charset="utf-8">
@@ -30,7 +30,7 @@
 <link rel="icon" type="image/svg+xml" href="https://hienphuong99.github.io/phone-shop/images/logo-icon.svg">
 <link rel="apple-touch-icon" href="https://hienphuong99.github.io/phone-shop/apple-touch-icon.png">
 
-        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-CytJKjJi.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-CytJKjJi.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js"></script>
+        <link rel="preload" as="style" href="https://hienphuong99.github.io/phone-shop/build/assets/app-DzPFwQT-.css" /><link rel="modulepreload" as="script" href="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js" /><link rel="stylesheet" href="https://hienphuong99.github.io/phone-shop/build/assets/app-DzPFwQT-.css" /><script type="module" src="https://hienphuong99.github.io/phone-shop/build/assets/app-BP6A8U2Q.js"></script>
         
     </head>
     <body class="font-sans antialiased bg-paper text-ink [padding-left:env(safe-area-inset-left)] [padding-right:env(safe-area-inset-right)]">
@@ -440,22 +440,13 @@
                 <div
         class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
         x-data="{
-            shippingFees: JSON.parse('{\u0022An Giang\u0022:35000,\u0022Bắc Ninh\u0022:35000,\u0022Cà Mau\u0022:35000,\u0022Cao Bằng\u0022:35000,\u0022Đắk Lắk\u0022:35000,\u0022Điện Biên\u0022:35000,\u0022Đồng Nai\u0022:35000,\u0022Đồng Tháp\u0022:35000,\u0022Gia Lai\u0022:35000,\u0022Hà Tĩnh\u0022:35000,\u0022Hưng Yên\u0022:35000,\u0022Khánh Hòa\u0022:35000,\u0022Lai Châu\u0022:35000,\u0022Lạng Sơn\u0022:35000,\u0022Lào Cai\u0022:35000,\u0022Lâm Đồng\u0022:35000,\u0022Nghệ An\u0022:35000,\u0022Ninh Bình\u0022:35000,\u0022Phú Thọ\u0022:35000,\u0022Quảng Ngãi\u0022:35000,\u0022Quảng Ninh\u0022:35000,\u0022Quảng Trị\u0022:35000,\u0022Sơn La\u0022:35000,\u0022Tây Ninh\u0022:35000,\u0022Thái Nguyên\u0022:35000,\u0022Thanh Hóa\u0022:35000,\u0022Tuyên Quang\u0022:35000,\u0022Vĩnh Long\u0022:35000,\u0022Thành phố Hà Nội\u0022:20000,\u0022Thành phố Hải Phòng\u0022:25000,\u0022Thành phố Đà Nẵng\u0022:25000,\u0022Thành phố Cần Thơ\u0022:25000,\u0022Thành phố Huế\u0022:25000,\u0022Thành phố Hồ Chí Minh\u0022:20000}'),
-            savedAddresses: [],
             
             selectedAddressId: null,
             newProvince: '',
             paymentMethod: 'cod',
             subtotal: 23800000,
             discount: 0,
-            get shippingFee() {
-                let province = this.newProvince;
-                if (this.selectedAddressId) {
-                    const addr = this.savedAddresses.find((a) => a.id === this.selectedAddressId);
-                    province = addr?.province ?? '';
-                }
-                return this.shippingFees[province] ?? Math.max(...Object.values(this.shippingFees));
-            },
+            shippingFee: 0,
             get total() {
                 return this.subtotal - this.discount + this.shippingFee;
             },
@@ -534,7 +525,6 @@
                                                                             <option value="Thành phố Huế" >Thành phố Huế</option>
                                                                             <option value="Thành phố Hồ Chí Minh" >Thành phố Hồ Chí Minh</option>
                                                                     </select>
-                                <p class="text-xs text-ink-soft mt-1">Phí vận chuyển được tính theo tỉnh/thành bạn chọn.</p>
                             </div>
                         </div>
                     </details>
@@ -565,7 +555,7 @@
                     </div>
                                         <div class="flex justify-between text-sm">
                         <span class="text-ink-soft">Phí vận chuyển</span>
-                        <span class="text-ink" x-text="new Intl.NumberFormat('vi-VN').format(shippingFee) + 'đ'"></span>
+                        <span class="text-ink" x-text="shippingFee ? new Intl.NumberFormat('vi-VN').format(shippingFee) + 'đ' : 'Miễn phí'"></span>
                     </div>
                     <div class="border-t border-line pt-3 flex justify-between font-semibold">
                         <span>Tổng cộng</span>
