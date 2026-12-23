@@ -6,22 +6,13 @@
     <div
         class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
         x-data="{
-            shippingFees: {{ Illuminate\Support\Js::from($shippingFees) }},
-            savedAddresses: {{ Illuminate\Support\Js::from($addresses->map(fn ($a) => ['id' => $a->id, 'province' => $a->province])) }},
             {{-- After a failed submit, start from what the customer had chosen, not the defaults. --}}
             selectedAddressId: {{ Illuminate\Support\Js::from(old() ? (old('address_id') ? (int) old('address_id') : null) : $firstAddress?->id) }},
             newProvince: {{ Illuminate\Support\Js::from(old('province', '')) }},
             paymentMethod: {{ Illuminate\Support\Js::from(old('payment_method', 'cod')) }},
             subtotal: {{ $subtotal }},
             discount: {{ $discount }},
-            get shippingFee() {
-                let province = this.newProvince;
-                if (this.selectedAddressId) {
-                    const addr = this.savedAddresses.find((a) => a.id === this.selectedAddressId);
-                    province = addr?.province ?? '';
-                }
-                return this.shippingFees[province] ?? Math.max(...Object.values(this.shippingFees));
-            },
+            shippingFee: {{ \App\Services\ShippingService::FEE }},
             get total() {
                 return this.subtotal - this.discount + this.shippingFee;
             },
@@ -84,7 +75,6 @@
                                         <option value="{{ $province }}" {{ old('province') === $province ? 'selected' : '' }}>{{ $province }}</option>
                                     @endforeach
                                 </select>
-                                <p class="text-xs text-ink-soft mt-1">Phí vận chuyển được tính theo tỉnh/thành bạn chọn.</p>
                             </div>
                         </div>
                     </details>
@@ -129,7 +119,7 @@
                     @endif
                     <div class="flex justify-between text-sm">
                         <span class="text-ink-soft">Phí vận chuyển</span>
-                        <span class="text-ink" x-text="new Intl.NumberFormat('vi-VN').format(shippingFee) + 'đ'"></span>
+                        <span class="text-ink" x-text="shippingFee ? new Intl.NumberFormat('vi-VN').format(shippingFee) + 'đ' : 'Miễn phí'"></span>
                     </div>
                     <div class="border-t border-line pt-3 flex justify-between font-semibold">
                         <span>Tổng cộng</span>

@@ -12,15 +12,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <a href="{{ route('pages.policies.warranty') }}" class="block bg-white border border-line rounded-2xl shadow-sm hover:shadow-md hover:border-brand transition p-6">
                 <h2 class="font-bold text-base text-ink mb-1">Chính sách bảo hành</h2>
-                <p class="text-sm text-ink-soft">Thời hạn 12 tháng, điều kiện bảo hành và quy trình đổi máy 1 đổi 1.</p>
+                <p class="text-sm text-ink-soft">Thời hạn 12 tháng, điều kiện bảo hành và quy trình gửi máy.</p>
             </a>
             <a href="{{ route('pages.policies.returns') }}" class="block bg-white border border-line rounded-2xl shadow-sm hover:shadow-md hover:border-brand transition p-6">
                 <h2 class="font-bold text-base text-ink mb-1">Đổi trả & hoàn tiền</h2>
-                <p class="text-sm text-ink-soft">Đổi trả trong 7 ngày, các trường hợp được hoàn tiền 100%.</p>
+                <p class="text-sm text-ink-soft">1 đổi 1 trong 12 tháng khi máy lỗi, các trường hợp được hoàn tiền 100%.</p>
             </a>
             <a href="{{ route('pages.policies.shipping') }}" class="block bg-white border border-line rounded-2xl shadow-sm hover:shadow-md hover:border-brand transition p-6">
                 <h2 class="font-bold text-base text-ink mb-1">Vận chuyển & thanh toán</h2>
-                <p class="text-sm text-ink-soft">Phí ship, thời gian giao hàng và các phương thức thanh toán hỗ trợ.</p>
+                <p class="text-sm text-ink-soft">Miễn phí vận chuyển, thời gian giao hàng và các phương thức thanh toán hỗ trợ.</p>
             </a>
             <a href="{{ route('pages.policies.privacy') }}" class="block bg-white border border-line rounded-2xl shadow-sm hover:shadow-md hover:border-brand transition p-6">
                 <h2 class="font-bold text-base text-ink mb-1">Bảo mật thông tin</h2>

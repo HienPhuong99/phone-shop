@@ -66,7 +66,7 @@ class PostSeederTest extends TestCase
      */
     public function test_every_internal_link_in_the_seeded_articles_resolves(): void
     {
-        $links = Post::all()
+        $links = Post::where('status', 'published')->get()
             ->flatMap(fn (Post $post) => $this->internalLinks($post))
             ->unique()
             ->values();

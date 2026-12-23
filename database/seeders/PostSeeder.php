@@ -66,12 +66,12 @@ Ba điểm khác biệt đáng tiền nhất, xếp theo thứ tự bạn sẽ c
 ## Máy mới hay máy đã qua sử dụng?
 Máy cũ rẻ hơn nhưng phải kiểm tra kỹ nguồn gốc và tình trạng pin. Nếu bạn chọn hướng này, xem trước [cách kiểm tra iPhone chính hãng](/tin-tuc/cach-kiem-tra-iphone-chinh-hang) để không trả tiền cho một chiếc máy đã bị thay linh kiện.
 ## Mua tại phuonghihi thì được gì?
-Tất cả máy đều có bảo hành theo [chính sách bảo hành](/chinh-sach/bao-hanh), đổi trả theo [chính sách đổi trả](/chinh-sach/doi-tra), giao hàng toàn quốc. Nếu chưa đủ tiền, bạn có thể xem [chương trình trả góp](/tra-gop) hoặc [thu cũ đổi mới](/thu-cu-doi-moi) để bù một phần.
+Tất cả máy đều có bảo hành theo [chính sách bảo hành](/chinh-sach/bao-hanh), 1 đổi 1 trong 12 tháng theo [chính sách đổi trả](/chinh-sach/doi-tra), miễn phí giao hàng toàn quốc. Máy tại cửa hàng là hàng cũ xách tay, đã kiểm tra trước khi lên kệ. Nếu chưa đủ tiền, bạn có thể xem [thu cũ đổi mới](/thu-cu-doi-moi) để bù một phần.
 BODY,
                 'faqs' => [
                     ['question' => 'Mua iPhone đời cũ có còn được cập nhật phần mềm không?', 'answer' => 'Có. Apple thường hỗ trợ cập nhật iOS cho máy trong nhiều năm sau ngày ra mắt, nên một chiếc iPhone cũ hơn hai đến ba năm vẫn nhận bản cập nhật bảo mật.'],
                     ['question' => 'Nên mua 128GB hay 256GB?', 'answer' => 'Chọn 128GB nếu bạn sao lưu ảnh lên iCloud và ít quay video. Chọn 256GB trở lên nếu bạn giữ ảnh và video trên máy, vì dung lượng iPhone không nâng cấp được sau khi mua.'],
-                    ['question' => 'Có trả góp được không?', 'answer' => 'Có. phuonghihi hỗ trợ trả góp qua thẻ tín dụng và qua công ty tài chính, chi tiết ở trang trả góp.'],
+                    ['question' => 'Máy tại phuonghihi là máy mới hay máy cũ?', 'answer' => 'Là hàng cũ xách tay, đã qua sử dụng và được cửa hàng kiểm tra trước khi bán. Máy được bảo hành 12 tháng tại cửa hàng, 1 đổi 1 nếu lỗi phần cứng do nhà sản xuất.'],
                 ],
             ],
             [
@@ -96,7 +96,7 @@ Chụp thử cả camera trước và sau, quay một đoạn video ngắn, mở
 ## Bước 6: Kiểm tra Face ID và khoá iCloud
 Thử đăng ký một khuôn mặt mới để chắc chắn Face ID còn hoạt động. Sau đó vào Cài đặt > Cài đặt chung > Chuyển hoặc Đặt lại iPhone, xác nhận máy không còn bị khoá vào tài khoản iCloud của người khác — máy dính iCloud của người khác thì bạn không dùng được.
 ## Mua ở đâu thì không phải làm hết sáu bước này?
-Khi mua máy tại [phuonghihi](/san-pham), toàn bộ các bước trên đã được kiểm tra trước khi máy lên kệ, và bạn vẫn được kiểm tra lại khi nhận hàng theo [chính sách đổi trả](/chinh-sach/doi-tra).
+Khi mua máy tại [phuonghihi](/san-pham), toàn bộ các bước trên đã được kiểm tra trước khi máy lên kệ, và với đơn COD, bạn được mở hộp kiểm tra trước khi trả tiền theo [chính sách vận chuyển](/chinh-sach/van-chuyen).
 BODY,
                 'faqs' => [
                     ['question' => 'Bấm gì để xem số IMEI trên iPhone?', 'answer' => 'Mở ứng dụng Điện thoại và bấm *#06#, số IMEI sẽ hiện ra ngay. So số này với số trong Cài đặt > Cài đặt chung > Giới thiệu và số in trên hộp máy.'],
@@ -127,7 +127,7 @@ Quy tắc đơn giản: nếu máy còn dùng mượt và bạn hài lòng với
 - Hạn chế để máy nóng lâu, nhiệt độ cao làm pin chai nhanh hơn cả số lần sạc.
 > Số lần sạc không quan trọng bằng nhiệt độ. Một chiếc máy hay để trong ô tô giữa trưa sẽ chai pin nhanh hơn máy sạc mỗi ngày hai lần.
 ## Thay pin tại phuonghihi
-Dịch vụ thay pin và các dịch vụ kỹ thuật khác có ở [trang dịch vụ](/dich-vu). Máy còn trong thời gian bảo hành thì xem trước [chính sách bảo hành](/chinh-sach/bao-hanh) vì có trường hợp được xử lý miễn phí.
+Dịch vụ thay pin và các dịch vụ kỹ thuật khác có ở [trang dịch vụ](/dich-vu). Máy còn trong thời gian bảo hành thì xem trước [chính sách bảo hành](/chinh-sach/bao-hanh): pin hao mòn tự nhiên không thuộc diện bảo hành, còn lỗi phần cứng do nhà sản xuất thì được 1 đổi 1.
 BODY,
                 'faqs' => [
                     ['question' => 'Xem tình trạng pin iPhone ở đâu?', 'answer' => 'Cài đặt > Pin > Tình trạng pin và sạc. Dòng Dung lượng tối đa là con số cần xem.'],
@@ -158,7 +158,7 @@ Bản Pro dùng chất liệu khung cao cấp hơn nhưng cũng nặng hơn. Ng�
 - **Ngân sách chặt**: bản Pro của đời trước thường đáng tiền hơn bản thường đời mới.
 > So sánh trực tiếp hai máy bất kỳ bằng [công cụ so sánh](/so-sanh) — thông số xếp cạnh nhau theo từng dòng, không phải nhớ.
 ## Xem giá từng bản
-Giá hiện tại của tất cả các bản có ở [trang sản phẩm](/san-pham). Nếu khoản chênh lệch là thứ duy nhất cản bạn, xem thêm [trả góp](/tra-gop).
+Giá hiện tại của tất cả các bản có ở [trang sản phẩm](/san-pham). Nếu khoản chênh lệch là thứ duy nhất cản bạn, xem thêm [thu cũ đổi mới](/thu-cu-doi-moi).
 BODY,
                 'faqs' => [
                     ['question' => 'iPhone Pro và bản thường khác nhau nhiều nhất ở đâu?', 'answer' => 'Ở camera. Bản Pro có thêm ống kính tele, chụp thiếu sáng tốt hơn và nhiều tuỳ chọn quay video hơn. Sau đó mới đến màn hình, pin và chất liệu khung máy.'],
@@ -170,6 +170,7 @@ BODY,
                 'title' => 'Mua iPhone trả góp: cần giấy tờ gì và mỗi tháng trả bao nhiêu?',
                 'slug' => 'mua-iphone-tra-gop-can-giay-to-gi',
                 'topic' => 'tu-van',
+                'status' => 'draft', // trả góp đang tạm ẩn, xem config/shop.php
                 'focus_keyword' => 'mua iphone trả góp',
                 'excerpt' => 'Hai hình thức trả góp phổ biến, giấy tờ cần chuẩn bị cho từng hình thức, cách tự tính số tiền mỗi tháng và những khoản phí cần hỏi trước khi ký.',
                 'body' => <<<'BODY'
@@ -220,14 +221,14 @@ Giá thu một chiếc iPhone cũ phụ thuộc vào năm thứ: đời máy, du
 - Lau máy, gom đủ hộp, cáp và củ sạc nếu còn giữ.
 > Đăng xuất iCloud là bước hay bị quên nhất. Máy còn khoá tài khoản thì dù ngoại hình đẹp đến đâu cũng không định giá được.
 ## Quy trình đổi máy tại cửa hàng
-Nhân viên kiểm tra máy khoảng 10 đến 15 phút, báo giá thu, bạn chọn máy mới và phần chênh lệch là số tiền phải bù. Nếu vẫn muốn chia nhỏ khoản bù, ghép tiếp với [trả góp](/tra-gop).
-## Xem trước giá máy mới
+Nhân viên kiểm tra máy khoảng 10 đến 15 phút, báo giá thu, bạn chọn máy đang bán tại cửa hàng và phần chênh lệch là số tiền phải bù.
+## Xem trước giá máy muốn đổi
 Danh sách máy đang bán và giá hiện tại có ở [trang sản phẩm](/san-pham). Bảng định giá máy cũ theo từng đời nằm ở [trang thu cũ đổi mới](/thu-cu-doi-moi).
 BODY,
                 'faqs' => [
                     ['question' => 'Máy bị xước có thu được không?', 'answer' => 'Được. Xước nhẹ chỉ bị trừ một khoản nhỏ; móp viền, nứt kính hoặc lỗi màn hình mới là những thứ bị trừ nhiều.'],
                     ['question' => 'Có bắt buộc đăng xuất iCloud trước khi thu không?', 'answer' => 'Có. Máy còn đăng nhập iCloud và bật Tìm iPhone thì cửa hàng không thể nhận, vì máy vẫn bị khoá vào tài khoản của bạn.'],
-                    ['question' => 'Thu cũ đổi mới có kết hợp trả góp được không?', 'answer' => 'Được. Tiền thu máy cũ trừ thẳng vào giá máy mới, phần chênh lệch còn lại có thể trả góp.'],
+                    ['question' => 'Tiền thu máy cũ được trừ thế nào?', 'answer' => 'Tiền thu máy cũ trừ thẳng vào giá chiếc máy bạn chọn, bạn chỉ trả phần chênh lệch còn lại.'],
                 ],
             ],
             [
@@ -259,13 +260,13 @@ Có ba trường hợp nên bỏ tiền thêm mua máy mới:
 - Bạn cần máy dùng liên tục 4 đến 5 năm nữa — máy cũ đã đi hết một phần tuổi thọ pin và phần mềm.
 - Bạn mua cho người lớn tuổi hoặc trẻ nhỏ, không ai ở nhà xử lý được khi máy trục trặc.
 - Người bán không có cửa hàng cố định và không cam kết đổi trả bằng giấy tờ.
-Nếu rơi vào một trong ba trường hợp này, xem hướng chọn máy mới theo ngân sách ở bài [nên mua iPhone nào](/tin-tuc/nen-mua-iphone-nao-2026).
+Cửa hàng chỉ bán máy cũ xách tay, nên nếu rơi vào hai trường hợp đầu, bạn nên tìm mua máy mới ở nơi khác. Còn nếu vấn đề chỉ là người bán, hãy chọn nơi có cửa hàng cố định và bảo hành bằng văn bản.
 ## Mua máy đã qua sử dụng tại phuonghihi
-Toàn bộ máy tại cửa hàng đều được kiểm tra đủ năm hạng mục trên trước khi lên kệ, giá niêm yết công khai theo từng tình trạng máy. Bạn vẫn được kiểm tra lại khi nhận hàng theo [chính sách đổi trả](/chinh-sach/doi-tra), và máy có bảo hành theo [chính sách bảo hành](/chinh-sach/bao-hanh). Xem máy đang có tại [trang sản phẩm](/san-pham).
+Máy tại cửa hàng là hàng cũ xách tay, được kiểm tra đủ năm hạng mục trên trước khi lên kệ, giá niêm yết công khai trên website. Với đơn COD, bạn được mở hộp kiểm tra trước khi trả tiền theo [chính sách vận chuyển](/chinh-sach/van-chuyen), và máy có bảo hành theo [chính sách bảo hành](/chinh-sach/bao-hanh). Xem máy đang có tại [trang sản phẩm](/san-pham).
 BODY,
                 'faqs' => [
                     ['question' => 'iPhone cũ dùng được thêm bao lâu?', 'answer' => 'Tuỳ tình trạng pin và đời máy. Máy đã dùng hai đến ba năm, pin trên 85%, thường còn dùng tốt thêm hai đến ba năm nữa nếu không va đập.'],
-                    ['question' => 'Mua iPhone cũ có được bảo hành không?', 'answer' => 'Tuỳ nơi bán. Tại phuonghihi máy đã qua sử dụng vẫn có bảo hành của cửa hàng, điều kiện ghi rõ trong chính sách bảo hành trên website.'],
+                    ['question' => 'Mua iPhone cũ có được bảo hành không?', 'answer' => 'Tuỳ nơi bán. Tại phuonghihi, máy được cửa hàng bảo hành 12 tháng, 1 đổi 1 nếu lỗi phần cứng do nhà sản xuất. Điều kiện ghi rõ trong chính sách bảo hành trên website.'],
                     ['question' => 'Pin còn bao nhiêu phần trăm thì mua được?', 'answer' => 'Trên 85% là mua được mà không cần trừ giá. Từ 80 đến 85% nên trả giá thêm. Dưới 80% thì phải trừ đúng chi phí thay pin vào giá máy.'],
                 ],
             ],
@@ -340,7 +341,7 @@ Dùng khi dữ liệu nhiều mà mạng chậm, hoặc bạn không muốn tr�
 - Thẻ trong Ví và eSIM: thường phải thêm lại thủ công.
 ## Sau khi chuyển xong, làm gì với máy cũ?
 Mở máy mới, kiểm tra đủ ảnh, tin nhắn và danh bạ trước đã. Chắc chắn rồi mới đăng xuất iCloud, tắt Tìm iPhone và xoá toàn bộ nội dung trên máy cũ — thiếu bước này thì không nơi nào thu máy được. Nếu định bán lại, xem [cách máy cũ được định giá](/tin-tuc/thu-cu-doi-moi-iphone-dinh-gia-the-nao) rồi mang tới [chương trình thu cũ đổi mới](/thu-cu-doi-moi).
-## Chưa chọn được máy mới?
+## Chưa chọn được máy để đổi?
 Xem [máy đang bán](/san-pham), hoặc đọc [nên mua iPhone nào](/tin-tuc/nen-mua-iphone-nao-2026) để chọn theo ngân sách. Mua máy tại phuonghihi thì nhân viên hỗ trợ chuyển dữ liệu ngay tại cửa hàng, bạn không phải tự làm.
 BODY,
                 'faqs' => [
@@ -376,14 +377,14 @@ Xem toàn bộ máy trong tầm giá tại [danh sách máy dưới 12 triệu](
 - **Dung lượng 512GB trở lên**: quá dư cho nhu cầu đi học, số tiền đó để dành mua máy đời mới hơn thì đáng hơn.
 - **Màu đặc biệt**: một số màu bị hét giá cao hơn dù cấu hình giống hệt.
 ## Mua máy mới hay máy đã qua sử dụng?
-Ở tầm dưới 12 triệu, máy đã qua sử dụng cho bạn đời máy cao hơn rõ rệt với cùng số tiền. Đổi lại phải kiểm tra kỹ — đọc [iPhone cũ có nên mua không](/tin-tuc/iphone-cu-co-nen-mua-khong) trước khi quyết. Nếu người mua là học sinh còn nhỏ và ở nhà không ai xử lý được khi máy trục trặc, nên chọn máy mới cho yên tâm.
-## Chưa đủ tiền một lần thì làm sao?
-Hai cách thường dùng: [trả góp](/tra-gop) để chia nhỏ theo tháng, hoặc [thu cũ đổi mới](/thu-cu-doi-moi) nếu trong nhà còn máy cũ không dùng tới. Hai cách này ghép được với nhau: lấy tiền máy cũ trừ vào giá, phần còn lại mới trả góp.
+Ở tầm dưới 12 triệu, máy đã qua sử dụng cho bạn đời máy cao hơn rõ rệt với cùng số tiền. Đổi lại phải kiểm tra kỹ — đọc [iPhone cũ có nên mua không](/tin-tuc/iphone-cu-co-nen-mua-khong) trước khi quyết. Máy tại phuonghihi đều là hàng cũ xách tay, được bảo hành 12 tháng và 1 đổi 1 nếu lỗi phần cứng do nhà sản xuất.
+## Chưa đủ tiền thì làm sao?
+Nếu trong nhà còn máy cũ không dùng tới, bạn có thể mang đi [thu cũ đổi mới](/thu-cu-doi-moi): tiền máy cũ trừ thẳng vào giá, bạn chỉ trả phần còn lại.
 BODY,
                 'faqs' => [
                     ['question' => 'Sinh viên nên mua iPhone dung lượng bao nhiêu?', 'answer' => 'Tối thiểu 128GB. Nếu hay quay video bài giảng hoặc chụp nhiều tài liệu thì nên lấy 256GB, vì dung lượng iPhone không nâng cấp được sau khi mua.'],
-                    ['question' => 'Dưới 12 triệu nên mua máy mới hay máy cũ?', 'answer' => 'Máy đã qua sử dụng cho đời máy cao hơn với cùng số tiền, nhưng phải kiểm tra pin và nguồn gốc kỹ. Máy mới phù hợp hơn khi người dùng là học sinh nhỏ tuổi.'],
-                    ['question' => 'Học sinh sinh viên có mua trả góp được không?', 'answer' => 'Được, nhưng hồ sơ trả góp qua công ty tài chính thường cần người đủ 18 tuổi và có giấy tờ tuỳ thân. Người chưa đủ tuổi cần người thân đứng tên.'],
+                    ['question' => 'Dưới 12 triệu nên mua máy mới hay máy cũ?', 'answer' => 'Máy đã qua sử dụng cho đời máy cao hơn với cùng số tiền, nhưng phải kiểm tra pin và nguồn gốc kỹ. Tại phuonghihi chỉ có máy cũ xách tay, bảo hành 12 tháng.'],
+                    ['question' => 'Còn thiếu tiền thì có cách nào không?', 'answer' => 'Có thể mang máy cũ đi thu cũ đổi mới, tiền thu máy trừ thẳng vào giá. Hoặc chọn đời máy thấp hơn một bậc nhưng giữ dung lượng từ 128GB.'],
                 ],
             ],
             [
@@ -416,7 +417,7 @@ Khoản chênh giữa Pro Max và Pro ở cùng dung lượng thường là vài
 ## Cầm thử trước khi quyết định
 Thông số không nói được cảm giác cầm máy. Nếu có thể, hãy ghé cửa hàng cầm cả hai bản trong vài phút, thử gõ một tin nhắn bằng một tay và bỏ vào túi quần bạn hay mặc. Nhiều người đến với ý định mua Pro Max và ra về với bản Pro, cũng có người làm ngược lại.
 ## Xem giá và mua tại phuonghihi
-Giá từng bản và từng dung lượng có ở [trang sản phẩm](/san-pham). Nếu khoản chênh vài triệu là thứ khiến bạn ngần ngại, có thể chia nhỏ bằng [trả góp](/tra-gop) để lấy đúng chiếc máy mình cần thay vì chọn bản thấp hơn rồi tiếc.
+Giá từng bản và từng dung lượng có ở [trang sản phẩm](/san-pham). Nếu khoản chênh vài triệu là thứ khiến bạn ngần ngại, có thể bù bằng [thu cũ đổi mới](/thu-cu-doi-moi) để lấy đúng chiếc máy mình cần thay vì chọn bản thấp hơn rồi tiếc.
 BODY,
                 'faqs' => [
                     ['question' => 'iPhone Pro Max hơn Pro ở điểm nào?', 'answer' => 'Chủ yếu ở pin và màn hình. Pro Max có thân máy lớn hơn nên pin lâu hơn và màn hình rộng hơn khoảng nửa inch, đổi lại máy nặng và khó cầm một tay hơn.'],
@@ -466,7 +467,7 @@ BODY,
                 'title' => 'Mua iPhone trả góp qua thẻ tín dụng hay công ty tài chính?',
                 'slug' => 'tra-gop-the-tin-dung-hay-cong-ty-tai-chinh',
                 'topic' => 'tu-van',
-                'status' => 'published',
+                'status' => 'draft', // trả góp đang tạm ẩn, xem config/shop.php
                 'published_at' => now()->addDays(17),
                 'focus_keyword' => 'trả góp thẻ tín dụng iphone',
                 'excerpt' => 'Hai hình thức trả góp khác nhau ở tốc độ duyệt, số tiền trả trước và các khoản phí. Bảng so sánh ngắn và bốn tình huống cụ thể giúp bạn chọn đúng ngay lần đầu.',
@@ -566,20 +567,20 @@ Giá hiện trên thẻ sản phẩm là **giá khởi điểm**, tức bản r�
 - **Giá gạch ngang**: khi có chương trình giảm giá, giá cũ hiện gạch ngang bên cạnh giá mới để bạn thấy rõ mức giảm.
 > Khi so giá giữa các cửa hàng, hãy so đúng cùng dung lượng và cùng tình trạng máy. Giá khởi điểm của bản 128GB không so được với giá bản 256GB ở nơi khác.
 ## Giá đã gồm những gì?
-Giá niêm yết là giá bán máy, đã gồm bảo hành 12 tháng theo [chính sách bảo hành](/chinh-sach/bao-hanh). Phí giao hàng được tính riêng và hiện rõ ở bước thanh toán trước khi bạn đặt hàng, không phát sinh thêm khi nhận.
+Giá niêm yết là giá bán máy, đã gồm bảo hành 12 tháng theo [chính sách bảo hành](/chinh-sach/bao-hanh) và phí giao hàng toàn quốc. Bạn không phải trả thêm khoản nào khi nhận máy.
 ## Giá thay đổi khi nào?
 Giá iPhone thường giảm mạnh nhất vào hai thời điểm: khi Apple ra đời máy mới, các đời trước được điều chỉnh giá; và trong các đợt khuyến mãi lớn trong năm. Nếu bạn không gấp, bấm nút yêu thích trên trang sản phẩm để lưu lại máy đang để ý và quay lại xem giá sau.
-## Máy mới và máy đã qua sử dụng chênh nhau thế nào?
-Cùng một mẫu máy, bản đã qua sử dụng luôn rẻ hơn bản mới, mức chênh tuỳ tình trạng pin và ngoại hình. Khi xem giá máy đã qua sử dụng, hãy đọc kỹ phần mô tả trên trang chi tiết thay vì chỉ nhìn con số, vì hai máy chênh nhau vài trăm nghìn có thể khác nhau khá nhiều về pin.
+## Pin và ngoại hình của máy xem ở đâu?
+Máy tại phuonghihi là hàng cũ xách tay. Giá trên website niêm yết theo đời máy, dung lượng và màu. Muốn biết dung lượng pin và ngoại hình của đúng chiếc máy bạn định mua, hãy gọi hotline hoặc xem máy tại cửa hàng trước khi chốt.
 ## Chọn tầm tiền nào cho hợp?
 Nếu chưa biết nên đặt ngân sách bao nhiêu, bắt đầu từ nhu cầu dung lượng: đọc bài [iPhone 128GB hay 256GB](/tin-tuc/iphone-128gb-hay-256gb) để biết mình cần bao nhiêu, rồi mới chọn tầm tiền. Làm theo thứ tự này sẽ tránh được trường hợp mua được đời máy mới nhưng chỉ đủ tiền cho bản dung lượng thấp nhất.
 ## Chưa đủ ngân sách thì sao?
-Hai cách thường dùng là [trả góp](/tra-gop) để chia nhỏ theo tháng, áp dụng cho đơn từ 3 triệu, và [thu cũ đổi mới](/thu-cu-doi-moi) để lấy tiền máy cũ trừ thẳng vào giá. Ghép hai cách lại, nhiều khách lên được một tầm tiền cao hơn mà số tiền trả mỗi tháng vẫn nhẹ.
+Cách thường dùng là [thu cũ đổi mới](/thu-cu-doi-moi): lấy tiền máy cũ trừ thẳng vào giá, bạn chỉ trả phần chênh lệch để lên một tầm tiền cao hơn.
 BODY,
                 'faqs' => [
                     ['question' => 'Giá iPhone trên website phuonghihi có phải giá mới nhất không?', 'answer' => 'Có. Giá trên trang sản phẩm được cập nhật trực tiếp, nên con số hiện ở đó là giá bán tại thời điểm bạn xem.'],
                     ['question' => 'Vì sao giá trên thẻ sản phẩm khác giá khi chọn máy?', 'answer' => 'Giá trên thẻ là giá khởi điểm của bản rẻ nhất. Khi chọn dung lượng hoặc màu khác trong trang chi tiết, giá được cập nhật theo đúng phiên bản bạn chọn.'],
-                    ['question' => 'Giá iPhone đã gồm phí giao hàng chưa?', 'answer' => 'Chưa. Phí giao hàng được tính riêng và hiện rõ ở bước thanh toán trước khi đặt hàng, không phát sinh thêm khoản nào khi nhận máy.'],
+                    ['question' => 'Giá iPhone đã gồm phí giao hàng chưa?', 'answer' => 'Rồi. Cửa hàng miễn phí giao hàng toàn quốc, bạn không phải trả thêm khoản nào khi nhận máy.'],
                 ],
             ],
             [
@@ -610,7 +611,7 @@ Phần lớn tính năng giống hệt nhau. Một vài khác biệt theo thị 
 ## Máy xách tay có rẻ hơn thật không?
 Chênh lệch thường không lớn như nhiều người nghĩ, nhất là khi tính thêm rủi ro bảo hành. Hãy so theo công thức: giá máy xách tay, cộng chi phí bạn có thể phải tự bỏ ra nếu máy hỏng trong năm đầu. Nếu khoản chênh sau khi cộng chỉ còn vài trăm nghìn, máy chính hãng là lựa chọn an toàn hơn.
 ## Mua máy nào cũng cần giữ gì?
-Dù chọn loại nào, hãy giữ hoá đơn có ghi số IMEI và điều kiện bảo hành bằng văn bản. Tại phuonghihi, bảo hành 12 tháng được tính theo số IMEI trên hoá đơn và tra được tại quầy hoặc qua hotline, chi tiết ở [chính sách bảo hành](/chinh-sach/bao-hanh). Trước khi chốt, bạn cứ kiểm tra số kiểu máy ngay trên máy, nhân viên sẽ chỉ bạn cách xem. Nếu đang cân nhắc máy đã qua sử dụng, đọc thêm bài [iPhone cũ có nên mua không](/tin-tuc/iphone-cu-co-nen-mua-khong).
+Dù chọn loại nào, hãy giữ hoá đơn có ghi số IMEI và điều kiện bảo hành bằng văn bản. Máy tại phuonghihi là hàng cũ xách tay, do chính cửa hàng bảo hành và 1 đổi 1 nếu lỗi phần cứng do nhà sản xuất. Thời hạn 12 tháng được tính theo số IMEI trên hoá đơn và tra được tại quầy hoặc qua hotline, chi tiết ở [chính sách bảo hành](/chinh-sach/bao-hanh). Trước khi chốt, bạn cứ kiểm tra số kiểu máy ngay trên máy, nhân viên sẽ chỉ bạn cách xem. Nếu đang cân nhắc máy đã qua sử dụng, đọc thêm bài [iPhone cũ có nên mua không](/tin-tuc/iphone-cu-co-nen-mua-khong).
 BODY,
                 'faqs' => [
                     ['question' => 'Làm sao biết iPhone là hàng chính hãng Việt Nam?', 'answer' => 'Vào Cài đặt > Cài đặt chung > Giới thiệu, bấm vào dòng Số kiểu máy cho tới khi hiện mã bắt đầu bằng chữ cái. Mã kết thúc bằng VN/A là máy phân phối chính thức tại Việt Nam.'],
@@ -659,7 +660,7 @@ BODY,
                 'faqs' => [
                     ['question' => 'Vì sao Face ID tự nhiên không nhận khuôn mặt?', 'answer' => 'Thường do cụm cảm biến phía trên màn hình bị bẩn hoặc bị miếng dán, ốp lưng che. Lau sạch, tháo ốp và khởi động lại máy giải quyết được phần lớn trường hợp.'],
                     ['question' => 'Đặt lại Face ID có mất dữ liệu không?', 'answer' => 'Không. Đặt lại Face ID chỉ xoá dữ liệu khuôn mặt đã đăng ký, ảnh, tin nhắn và ứng dụng vẫn giữ nguyên.'],
-                    ['question' => 'Face ID hỏng có được bảo hành không?', 'answer' => 'Được nếu là lỗi phần cứng do nhà sản xuất và máy còn trong thời hạn bảo hành. Lỗi do rơi vỡ, vào nước hoặc sửa ở nơi không uỷ quyền thì không được bảo hành.'],
+                    ['question' => 'Face ID hỏng có được bảo hành không?', 'answer' => 'Được nếu là lỗi phần cứng do nhà sản xuất và máy còn trong thời hạn bảo hành. Lỗi do rơi vỡ, vào nước hoặc đã sửa ở nơi khác sau khi mua thì không được bảo hành.'],
                 ],
             ],
             [
@@ -669,9 +670,9 @@ BODY,
                 'status' => 'published',
                 'published_at' => now()->addDays(35),
                 'focus_keyword' => 'mua iphone làm quà',
-                'excerpt' => 'Chọn đời máy theo người nhận, chọn dung lượng dư một chút, chọn màu an toàn, và giữ nguyên seal để món quà vẫn đổi được nếu chọn chưa đúng.',
+                'excerpt' => 'Chọn đời máy theo người nhận, chọn dung lượng dư một chút, chọn màu an toàn, và kiểm tra máy trước khi trao để món quà trọn vẹn.',
                 'body' => <<<'BODY'
-Chọn máy theo người nhận chứ không theo giá: bố mẹ cần màn hình lớn và pin lâu, người trẻ cần dung lượng và camera, người đi làm cần pin và độ bền. Dung lượng nên chọn từ 128GB trở lên, màu nên chọn tông trung tính nếu không chắc sở thích. Quan trọng nhất là **đừng bóc seal và kích hoạt máy** trước khi trao quà, để còn đổi được nếu chọn chưa đúng.
+Chọn máy theo người nhận chứ không theo giá: bố mẹ cần màn hình lớn và pin lâu, người trẻ cần dung lượng và camera, người đi làm cần pin và độ bền. Dung lượng nên chọn từ 128GB trở lên, màu nên chọn tông trung tính nếu không chắc sở thích. Quan trọng nhất là **hỏi khéo người nhận và kiểm tra máy trước khi trao quà**, vì máy không đổi được chỉ vì đổi ý về màu hay dung lượng.
 ## Tặng ai thì chọn máy nào?
 - **Bố mẹ, ông bà**: ưu tiên màn hình lớn như các bản Plus hoặc Pro Max để chữ to, dễ nhìn. Camera không cần cao cấp, pin lâu quan trọng hơn.
 - **Con đang đi học**: pin và dung lượng quan trọng hơn camera. Tham khảo cách chọn trong bài [mua iPhone cho học sinh sinh viên](/tin-tuc/mua-iphone-cho-hoc-sinh-sinh-vien).
@@ -690,18 +691,18 @@ Từ iPhone 12 trở đi, hộp máy không còn củ sạc. Một bộ quà tr�
 - Củ sạc nhanh cổng USB-C.
 - Ốp lưng và miếng dán màn hình để bảo vệ máy ngay từ ngày đầu.
 - Với người lớn tuổi, thêm một giá đỡ điện thoại để gọi video cho con cháu.
-## Giữ quyền đổi máy nếu chọn chưa đúng
-Theo [chính sách đổi trả](/chinh-sach/doi-tra) của phuonghihi, máy được đổi trả trong 7 ngày kể từ ngày nhận nếu còn nguyên seal, đủ hộp, phụ kiện và hoá đơn. Máy đã kích hoạt hoặc đã đăng nhập tài khoản thì không đổi trả được. Vì vậy:
-- Giữ nguyên seal cho tới lúc trao quà.
-- Nhắc người nhận kiểm tra màu và dung lượng trước khi bóc hộp.
+## Kiểm tra trước khi trao quà
+Theo [chính sách đổi trả](/chinh-sach/doi-tra) của phuonghihi, máy lỗi phần cứng do nhà sản xuất được 1 đổi 1 trong 12 tháng. Đổi ý về màu hoặc dung lượng thì không thuộc diện này. Vì vậy:
+- Mở máy kiểm tra ngoại hình, màn hình, camera và loa ngay khi nhận.
+- Đối chiếu màu và dung lượng với đơn đã đặt trước khi gói quà.
 - Giữ hoá đơn cẩn thận, bảo hành được tính theo số IMEI trên hoá đơn.
 ## Giao quà tận nơi
 Nếu người nhận ở xa, bạn có thể đặt hàng trên website và ghi địa chỉ của người nhận. Nội thành giao trong 2 đến 4 giờ làm việc, tỉnh thành khác từ 1 đến 3 ngày. Xem máy đang có và chọn màu, dung lượng ngay tại [trang sản phẩm](/san-pham).
 BODY,
                 'faqs' => [
                     ['question' => 'Mua iPhone làm quà nên chọn dung lượng bao nhiêu?', 'answer' => 'Tối thiểu 128GB. Nếu người nhận hay chụp ảnh, quay video hoặc lưu nhiều tài liệu, chọn 256GB để họ không phải xoá dữ liệu sau vài tháng.'],
-                    ['question' => 'Tặng iPhone rồi người nhận không thích màu thì đổi được không?', 'answer' => 'Được trong 7 ngày kể từ ngày nhận nếu máy còn nguyên seal, đủ hộp, phụ kiện và hoá đơn. Máy đã kích hoạt hoặc đã đăng nhập tài khoản thì không đổi trả được.'],
-                    ['question' => 'Hộp iPhone có kèm củ sạc không?', 'answer' => 'Không. Từ iPhone 12 trở đi, hộp máy chỉ có cáp sạc, nên nên mua thêm củ sạc cổng USB-C nếu tặng quà.'],
+                    ['question' => 'Tặng iPhone rồi người nhận không thích màu thì đổi được không?', 'answer' => 'Không. Cửa hàng 1 đổi 1 trong 12 tháng khi máy lỗi phần cứng do nhà sản xuất, không áp dụng cho trường hợp đổi ý về màu. Nên hỏi khéo người nhận trước khi đặt.'],
+                    ['question' => 'Hộp iPhone có kèm củ sạc không?', 'answer' => 'Không. Từ iPhone 12 trở đi, Apple không còn kèm củ sạc, vì vậy hãy mua thêm củ sạc cổng USB-C nếu tặng quà. Máy tại cửa hàng là hàng cũ, bạn nên hỏi trước phụ kiện đi kèm khi đặt.'],
                 ],
             ],
             [
@@ -789,31 +790,31 @@ BODY,
                 'status' => 'published',
                 'published_at' => now()->addDays(45),
                 'focus_keyword' => 'bảo hành iphone',
-                'excerpt' => 'Bảo hành 12 tháng theo IMEI, đổi máy mới trong 30 ngày đầu nếu lỗi do nhà sản xuất, và những trường hợp không được bảo hành. Viết dạng hỏi đáp.',
+                'excerpt' => 'Bảo hành 12 tháng theo IMEI, 1 đổi 1 trong suốt 12 tháng nếu lỗi do nhà sản xuất, và những trường hợp không được bảo hành. Viết dạng hỏi đáp.',
                 'body' => <<<'BODY'
-Mọi iPhone mua tại phuonghihi được bảo hành 12 tháng kể từ ngày mua, tính theo số IMEI trên hoá đơn. Trong 30 ngày đầu, nếu máy lỗi phần cứng do nhà sản xuất, cửa hàng đổi máy mới cùng model và cấu hình, không mất phí. Rơi vỡ, vào nước và máy đã sửa ở nơi không uỷ quyền thì không được bảo hành.
+Mọi iPhone mua tại phuonghihi được bảo hành 12 tháng kể từ ngày mua, tính theo số IMEI trên hoá đơn. Trong suốt 12 tháng đó, nếu máy lỗi phần cứng do nhà sản xuất, cửa hàng đổi máy khác cùng model, cùng cấu hình, tình trạng tương đương, không mất phí. Rơi vỡ, vào nước và máy đã sửa ở nơi khác thì không được bảo hành.
 ## Bảo hành bao lâu và tính từ khi nào?
 12 tháng, tính từ ngày mua ghi trên hoá đơn. Thời hạn gắn với số IMEI của máy nên bạn không cần giữ phiếu bảo hành giấy: nhân viên tra được tại quầy hoặc qua hotline chỉ với số IMEI. Cách xem số IMEI là bấm gọi *#06# trên máy.
-## Đổi máy mới trong 30 ngày đầu là thế nào?
-Nếu máy phát sinh lỗi phần cứng do nhà sản xuất trong 30 ngày đầu kể từ ngày mua, cửa hàng đổi cho bạn máy mới cùng model, cùng cấu hình mà không phát sinh chi phí. Ví dụ: loa rè, camera không lấy nét, máy tự khởi động lại liên tục dù chưa rơi hay vào nước.
-> Chính sách 1 đổi 1 trong 30 ngày khác với đổi trả trong 7 ngày. Đổi trả trong 7 ngày áp dụng khi máy còn nguyên seal và bạn muốn đổi ý, còn 1 đổi 1 áp dụng khi máy đã dùng và bị lỗi do nhà sản xuất.
-Điều kiện đổi trả khi còn nguyên seal nằm ở [chính sách đổi trả](/chinh-sach/doi-tra).
+## 1 đổi 1 trong 12 tháng là thế nào?
+Nếu máy phát sinh lỗi phần cứng do nhà sản xuất trong 12 tháng kể từ ngày mua, cửa hàng đổi cho bạn máy khác cùng model, cùng cấu hình, tình trạng tương đương mà không phát sinh chi phí. Ví dụ: loa rè, camera không lấy nét, máy tự khởi động lại liên tục dù chưa rơi hay vào nước.
+> Máy tại phuonghihi là hàng cũ xách tay nên máy đổi cũng là máy đã qua sử dụng, được kiểm tra như máy bán ra. 1 đổi 1 áp dụng khi máy lỗi, không áp dụng khi bạn đổi ý về màu hoặc dung lượng.
+Điều kiện đầy đủ nằm ở [chính sách đổi trả](/chinh-sach/doi-tra).
 ## Những trường hợp được bảo hành
 - Lỗi phần cứng phát sinh trong quá trình sử dụng bình thường, do nhà sản xuất.
-- Máy còn nguyên trạng, không bị can thiệp bởi bên thứ ba ngoài hệ thống bảo hành uỷ quyền.
+- Máy còn nguyên trạng như lúc bán, chưa bị nơi khác mở ra sửa.
 - Số IMEI trên máy trùng khớp với số IMEI trên hoá đơn.
 ## Những trường hợp không được bảo hành
 - Rơi vỡ, cấn móp, vào nước, cháy nổ do tác động từ bên ngoài.
-- Máy đã sửa chữa hoặc thay linh kiện ở nơi không được uỷ quyền.
-- Pin hao mòn tự nhiên sau thời gian dài sử dụng. Trường hợp này áp dụng chính sách bảo hành pin riêng theo quy định của Apple.
+- Máy đã sửa chữa hoặc thay linh kiện ở nơi khác sau khi mua.
+- Pin hao mòn tự nhiên sau thời gian dài sử dụng.
 Nếu máy của bạn không còn được bảo hành, vẫn có thể sửa có tính phí, xem các dịch vụ tại [trang dịch vụ](/dich-vu).
 ## Gửi máy bảo hành thế nào?
 - Mang máy đến cửa hàng, hoặc gửi qua đơn vị vận chuyển kèm hoá đơn hoặc mã đơn hàng.
 - Cửa hàng kiểm tra và báo tình trạng máy trong vòng 24 đến 48 giờ làm việc.
-- Sửa chữa hoặc đổi máy, rồi bàn giao lại theo lịch hẹn.
-Trước khi gửi, hãy sao lưu dữ liệu và ghi lại mật khẩu Apple Account, vì một số trường hợp cần khôi phục máy.
+- Lỗi thuộc diện bảo hành thì đổi máy, rồi bàn giao theo lịch hẹn.
+Trước khi gửi, hãy sao lưu dữ liệu và đăng xuất Apple Account, vì máy lỗi sẽ được đổi bằng máy khác và dữ liệu không tự chuyển sang.
 ## Làm gì để không mất quyền bảo hành?
-- Đừng mang máy đi sửa ở nơi không uỷ quyền khi còn trong thời hạn, kể cả lỗi nhỏ.
+- Đừng mang máy đi sửa ở nơi khác khi còn trong thời hạn, kể cả lỗi nhỏ.
 - Dùng ốp lưng và miếng dán màn hình để tránh rơi vỡ, vốn là lý do từ chối bảo hành phổ biến nhất.
 - Không tự mở máy hoặc tháo vít, kể cả chỉ để vệ sinh bên trong.
 - Giữ hoá đơn hoặc mã đơn hàng để đối chiếu nhanh khi cần.
@@ -821,7 +822,7 @@ Một số lỗi thường gặp có thể tự xử lý trước khi mang đi, 
 BODY,
                 'faqs' => [
                     ['question' => 'iPhone mua tại phuonghihi được bảo hành bao lâu?', 'answer' => '12 tháng kể từ ngày mua, tính theo số IMEI trên hoá đơn. Thời hạn tra được tại quầy hoặc qua hotline, không cần giữ phiếu bảo hành giấy.'],
-                    ['question' => 'iPhone lỗi trong tháng đầu có được đổi máy mới không?', 'answer' => 'Có. Nếu máy lỗi phần cứng do nhà sản xuất trong 30 ngày đầu kể từ ngày mua, phuonghihi đổi máy mới cùng model và cấu hình, không mất phí.'],
+                    ['question' => 'iPhone lỗi trong thời gian bảo hành có được đổi máy không?', 'answer' => 'Có. Nếu máy lỗi phần cứng do nhà sản xuất trong 12 tháng kể từ ngày mua, phuonghihi đổi máy khác cùng model, cùng cấu hình, tình trạng tương đương, không mất phí.'],
                     ['question' => 'iPhone rơi vỡ hoặc vào nước có được bảo hành không?', 'answer' => 'Không. Rơi vỡ, cấn móp, vào nước và cháy nổ do tác động bên ngoài nằm ngoài phạm vi bảo hành, nhưng vẫn có thể sửa có tính phí tại cửa hàng.'],
                 ],
             ],
@@ -869,9 +870,9 @@ BODY,
                 'status' => 'published',
                 'published_at' => now()->addDays(52),
                 'focus_keyword' => 'mua iphone lần đầu',
-                'excerpt' => 'Chọn theo đời máy thay vì nhu cầu, thiếu dung lượng, không kiểm tra lúc nhận, chỉ hỏi tiền góp mỗi tháng, quên mật khẩu Apple Account. Tránh cả năm lỗi.',
+                'excerpt' => 'Chọn theo đời máy thay vì nhu cầu, thiếu dung lượng, không kiểm tra lúc nhận, không hỏi rõ bảo hành, quên mật khẩu Apple Account. Tránh cả năm lỗi.',
                 'body' => <<<'BODY'
-Năm lỗi hay gặp nhất khi mua iPhone lần đầu là: chọn máy theo đời mới nhất thay vì theo nhu cầu, chọn thiếu dung lượng, không kiểm tra máy lúc nhận, chỉ hỏi số tiền góp mỗi tháng, và quên hoặc không ghi lại mật khẩu Apple Account. Lỗi nào cũng tránh được nếu bạn biết trước.
+Năm lỗi hay gặp nhất khi mua iPhone lần đầu là: chọn máy theo đời mới nhất thay vì theo nhu cầu, chọn thiếu dung lượng, không kiểm tra máy lúc nhận, không hỏi rõ bảo hành, và quên hoặc không ghi lại mật khẩu Apple Account. Lỗi nào cũng tránh được nếu bạn biết trước.
 ## Lỗi 1: Chọn đời máy mới nhất thay vì chọn theo nhu cầu
 Người mua lần đầu thường nghĩ máy mới nhất là máy tốt nhất cho mình. Thực tế, với nhu cầu nhắn tin, mạng xã hội và chụp ảnh đời thường, máy đời trước hai đến ba năm vẫn dư sức, trong khi rẻ hơn đáng kể. Số tiền tiết kiệm được nên dùng để lên dung lượng hoặc mua phụ kiện bảo vệ.
 Cách tránh: xác định ngân sách và nhu cầu trước, rồi mới xem máy. Bài [nên mua iPhone nào](/tin-tuc/nen-mua-iphone-nao-2026) chia sẵn bốn mức ngân sách với gợi ý cụ thể.
@@ -881,10 +882,10 @@ Cách tránh: tự tính dung lượng cần dùng trong hai phút theo bài [iP
 ## Lỗi 3: Không kiểm tra máy khi nhận
 Nhiều người nhận máy, ký nhận rồi mới bóc hộp ở nhà. Nếu có vấn đề về ngoại hình hoặc phụ kiện, lúc đó rất khó chứng minh.
 Cách tránh: kiểm tra ngay khi nhận, đặc biệt với máy đã qua sử dụng. Sáu bước kiểm tra trong năm phút có ở bài [cách kiểm tra iPhone chính hãng](/tin-tuc/cach-kiem-tra-iphone-chinh-hang). Với đơn thanh toán khi nhận hàng, bạn được mở hộp kiểm tra ngoại hình và phụ kiện trước khi trả tiền.
-> Máy mới còn nguyên seal thì đừng vội bóc nếu chưa chắc chắn về màu và dung lượng. Máy đã kích hoạt không còn được đổi trả theo chính sách 7 ngày.
-## Lỗi 4: Chỉ hỏi số tiền trả góp mỗi tháng
-"Mỗi tháng góp bao nhiêu" là câu hỏi đầu tiên của hầu hết người mua trả góp, nhưng lại là câu ít quan trọng nhất. Hai gói cùng mức góp mỗi tháng có thể chênh nhau vài triệu ở tổng số tiền phải trả.
-Cách tránh: luôn hỏi tổng số tiền đến hết kỳ, phí chuyển đổi hoặc phí hồ sơ, và phạt trả chậm. So sánh hai hình thức trả góp phổ biến trong bài [trả góp qua thẻ tín dụng hay công ty tài chính](/tin-tuc/tra-gop-the-tin-dung-hay-cong-ty-tai-chinh).
+> Đối chiếu màu và dung lượng ngay lúc nhận. Giao sai so với đơn thì được hoàn tiền 100%, còn đổi ý thì không đổi được máy.
+## Lỗi 4: Không hỏi rõ bảo hành trước khi trả tiền
+Nhiều người so giá rất kỹ nhưng quên hỏi ai bảo hành, bảo hành bao lâu và máy lỗi thì được sửa hay được đổi. Với máy cũ, câu trả lời đáng giá hơn vài trăm nghìn chênh lệch.
+Cách tránh: đọc điều kiện bằng văn bản trước khi trả tiền và giữ hoá đơn có số IMEI. Tại phuonghihi, máy được bảo hành 12 tháng, 1 đổi 1 nếu lỗi phần cứng do nhà sản xuất, chi tiết ở [chính sách bảo hành](/chinh-sach/bao-hanh).
 ## Lỗi 5: Không ghi lại mật khẩu Apple Account
 Khi kích hoạt máy lần đầu, bạn sẽ tạo hoặc đăng nhập Apple Account. Nhiều người nhờ người bán tạo giúp, hoặc tự tạo rồi quên mật khẩu. Đến lúc đổi máy, bán máy hay khôi phục dữ liệu thì không đăng xuất được, máy bị khoá vào tài khoản.
 Cách tránh:
@@ -897,45 +898,43 @@ BODY,
                 'faqs' => [
                     ['question' => 'Lần đầu mua iPhone nên chọn máy mới nhất không?', 'answer' => 'Không nhất thiết. Với nhu cầu nhắn tin, mạng xã hội và chụp ảnh đời thường, máy đời trước hai đến ba năm vẫn dư sức và rẻ hơn đáng kể.'],
                     ['question' => 'Có nên nhờ người bán tạo Apple Account giúp không?', 'answer' => 'Không nên. Hãy tự tạo Apple Account bằng email và số điện thoại chính chủ, rồi ghi mật khẩu ở nơi an toàn. Quên mật khẩu thì không đăng xuất được khi bán hoặc đổi máy.'],
-                    ['question' => 'Nhận iPhone rồi mới phát hiện sai màu thì đổi được không?', 'answer' => 'Được nếu máy còn nguyên seal, đủ hộp, phụ kiện và hoá đơn, trong 7 ngày kể từ ngày nhận. Giao sai màu hoặc sai dung lượng so với đơn đặt hàng thì được hoàn tiền 100%.'],
+                    ['question' => 'Nhận iPhone rồi mới phát hiện sai màu thì đổi được không?', 'answer' => 'Giao sai màu hoặc sai dung lượng so với đơn đặt hàng thì được hoàn tiền 100%. Nếu giao đúng đơn mà bạn đổi ý về màu thì không đổi được.'],
                 ],
             ],
             [
-                'title' => 'Giao hàng và thanh toán tại phuonghihi: COD, VNPay, trả góp',
+                'title' => 'Giao hàng và thanh toán tại phuonghihi: miễn phí ship, COD, VNPay',
                 'slug' => 'giao-hang-va-thanh-toan-tai-phuonghihi',
                 'topic' => 'tin-moi',
                 'status' => 'published',
                 'published_at' => now()->addDays(56),
                 'focus_keyword' => 'thanh toán mua iphone',
-                'excerpt' => 'Phí giao hàng theo khu vực, thời gian giao theo khu vực, ba cách thanh toán và điều kiện của từng cách, cùng cách tra cứu đơn hàng và nhận hoàn tiền nếu cần.',
+                'excerpt' => 'Miễn phí giao hàng toàn quốc, thời gian giao theo khu vực, hai cách thanh toán và điều kiện của từng cách, cùng cách tra cứu đơn hàng và nhận hoàn tiền nếu cần.',
                 'body' => <<<'BODY'
-Mua iPhone tại phuonghihi, bạn có ba cách trả tiền: thanh toán khi nhận hàng, thanh toán online qua VNPay, hoặc trả góp cho đơn từ 3 triệu đồng. Phí giao hàng từ 20.000đ đến 35.000đ tuỳ khu vực, hiện rõ trước khi đặt. Nội thành nhận máy trong 2 đến 4 giờ làm việc, tỉnh thành khác trong 1 đến 3 ngày.
+Mua iPhone tại phuonghihi, bạn có hai cách trả tiền: thanh toán khi nhận hàng, hoặc thanh toán online qua VNPay. Cửa hàng miễn phí giao hàng toàn quốc. Nội thành nhận máy trong 2 đến 4 giờ làm việc, tỉnh thành khác trong 1 đến 3 ngày.
 ## Phí giao hàng bao nhiêu?
-Hà Nội và TP. Hồ Chí Minh 20.000đ; Đà Nẵng, Hải Phòng, Cần Thơ, Huế 25.000đ; các tỉnh thành khác 35.000đ. Phí này hiện ở bước thanh toán trước khi bạn bấm đặt hàng, và không phát sinh thêm bất kỳ khoản nào khi nhận máy.
+Miễn phí cho mọi đơn hàng, mọi tỉnh thành. Số tiền ở bước thanh toán là số tiền cuối cùng, không phát sinh thêm khoản nào khi nhận máy.
 ## Bao lâu thì nhận được máy?
 - **Nội thành**: 2 đến 4 giờ làm việc kể từ khi cửa hàng xác nhận đơn.
 - **Tỉnh thành khác**: 1 đến 3 ngày làm việc qua đối tác vận chuyển.
 Chi tiết đầy đủ có ở [chính sách vận chuyển và thanh toán](/chinh-sach/van-chuyen).
 ## Cách 1: Thanh toán khi nhận hàng (COD)
 Bạn trả tiền mặt trực tiếp cho nhân viên giao hàng. Với đơn COD, bạn được mở hộp kiểm tra ngoại hình và phụ kiện đi kèm trước khi trả tiền. Đây là lựa chọn an tâm nhất cho người mua online lần đầu.
-> Với máy mới còn nguyên seal, kiểm tra ngoại hình hộp, seal và phụ kiện là đủ. Đừng kích hoạt máy ngay trước mặt nhân viên giao hàng nếu chưa chắc chắn về màu và dung lượng, vì máy đã kích hoạt không còn được đổi trả theo chính sách 7 ngày.
+> Máy là hàng đã qua sử dụng, nên hãy xem kỹ ngoại hình, màu và dung lượng trước khi trả tiền. Giao sai so với đơn thì bạn được hoàn tiền 100%.
 ## Cách 2: Thanh toán online qua VNPay
 Ở bước thanh toán, chọn VNPay và trả bằng một trong ba cách:
 - Thẻ ATM nội địa có đăng ký thanh toán trực tuyến.
 - Thẻ quốc tế Visa hoặc Mastercard.
 - Quét mã QR bằng ứng dụng ngân hàng.
 Giao dịch được xử lý trên cổng thanh toán của VNPay, cửa hàng không lưu thông tin thẻ của bạn. Thanh toán xong, bạn được chuyển về trang xác nhận đơn hàng. Chọn cách này khi không có sẵn tiền mặt, hoặc khi người nhận máy không phải là bạn. Nếu đơn bị huỷ trước khi giao, tiền được hoàn 100% về đúng phương thức đã thanh toán trong 3 đến 7 ngày làm việc.
-## Cách 3: Trả góp
-Áp dụng cho đơn từ 3.000.000đ, qua thẻ tín dụng Visa hoặc Mastercard, hoặc qua công ty tài chính liên kết. Không cần chứng minh thu nhập và được xét duyệt trong ngày. Tính trước số tiền mỗi tháng ở [trang trả góp](/tra-gop), rồi liên hệ cửa hàng để làm hồ sơ.
 ## Theo dõi đơn hàng thế nào?
 Sau khi đặt, bạn nhận được mã đơn hàng. Nhập mã này tại [trang tra cứu đơn hàng](/don-hang/tra-cuu) để xem đơn đang ở bước nào. Nếu có tài khoản, toàn bộ đơn đã đặt nằm trong mục Đơn hàng của tôi.
 ## Muốn đổi trả hoặc hoàn tiền thì sao?
-Máy còn nguyên seal, đủ hộp, phụ kiện và hoá đơn được đổi trả trong 7 ngày kể từ ngày nhận. Giao sai sản phẩm, sai màu, sai dung lượng hoặc lỗi ngay khi mở hộp thì được hoàn tiền 100%. Gửi yêu cầu kèm mã đơn hàng, cửa hàng phản hồi trong 24 giờ làm việc. Điều kiện chi tiết ở [chính sách đổi trả](/chinh-sach/doi-tra).
+Máy lỗi phần cứng do nhà sản xuất được 1 đổi 1 trong 12 tháng kể từ ngày mua. Giao sai sản phẩm, sai màu, sai dung lượng, hoặc máy lỗi ngay khi mở hộp và bạn báo trong 48 giờ đầu, thì được hoàn tiền 100%. Gửi yêu cầu kèm mã đơn hàng, cửa hàng phản hồi trong 24 giờ làm việc. Điều kiện chi tiết ở [chính sách đổi trả](/chinh-sach/doi-tra).
 ## Sẵn sàng đặt hàng?
 Chọn máy, màu và dung lượng tại [trang sản phẩm](/san-pham), thêm vào giỏ và chọn cách thanh toán phù hợp ở bước cuối. Nếu còn phân vân, bạn có thể gọi hotline hoặc ghé cửa hàng để được tư vấn trực tiếp trước khi đặt.
 BODY,
                 'faqs' => [
-                    ['question' => 'Phí giao iPhone tại phuonghihi là bao nhiêu?', 'answer' => 'Từ 20.000đ đến 35.000đ tuỳ khu vực: Hà Nội và TP. Hồ Chí Minh 20.000đ, Đà Nẵng, Hải Phòng, Cần Thơ, Huế 25.000đ, nơi khác 35.000đ. Phí hiện rõ ở bước thanh toán trước khi đặt hàng và không phát sinh thêm khi nhận máy.'],
+                    ['question' => 'Phí giao iPhone tại phuonghihi là bao nhiêu?', 'answer' => 'Miễn phí. Cửa hàng miễn phí giao hàng cho mọi đơn hàng trên toàn quốc, không phát sinh thêm khoản nào khi nhận máy.'],
                     ['question' => 'Mua iPhone COD có được kiểm tra máy trước khi trả tiền không?', 'answer' => 'Có. Với đơn thanh toán khi nhận hàng, bạn được mở hộp kiểm tra ngoại hình và phụ kiện đi kèm trước khi trả tiền cho nhân viên giao hàng.'],
                     ['question' => 'Thanh toán VNPay rồi huỷ đơn thì hoàn tiền thế nào?', 'answer' => 'Nếu đơn bị huỷ trước khi giao, tiền được hoàn 100% về đúng phương thức đã thanh toán trong 3 đến 7 ngày làm việc.'],
                 ],

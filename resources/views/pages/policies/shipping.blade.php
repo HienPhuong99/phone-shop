@@ -1,14 +1,8 @@
 <x-policy-page title="Chính sách vận chuyển & thanh toán"
-    description="Chính sách vận chuyển và thanh toán tại phuonghihi: phí ship theo khu vực, thời gian giao hàng, các hình thức thanh toán gồm COD và VNPay.">
+    description="Chính sách vận chuyển và thanh toán tại phuonghihi: miễn phí vận chuyển toàn quốc, thời gian giao hàng, các hình thức thanh toán gồm COD và VNPay.">
     <div>
         <h2>Phí vận chuyển</h2>
-        {{-- Read from ShippingService, the same numbers checkout charges. --}}
-        <ul>
-            <li>Hà Nội và TP. Hồ Chí Minh: {{ number_format(\App\Services\ShippingService::TIER_1_FEE, 0, ',', '.') }}đ.</li>
-            <li>Đà Nẵng, Hải Phòng, Cần Thơ, Huế: {{ number_format(\App\Services\ShippingService::TIER_2_FEE, 0, ',', '.') }}đ.</li>
-            <li>Các tỉnh thành khác: {{ number_format(\App\Services\ShippingService::TIER_3_FEE, 0, ',', '.') }}đ.</li>
-        </ul>
-        <p class="mt-3">Phí hiển thị rõ ở bước thanh toán trước khi khách đặt hàng — không phát sinh thêm phí khi nhận.</p>
+        <p>Miễn phí vận chuyển toàn quốc cho mọi đơn hàng. Số tiền ở bước thanh toán là số tiền cuối cùng, không phát sinh thêm phí khi nhận.</p>
     </div>
 
     <div>

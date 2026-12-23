@@ -1,6 +1,6 @@
 <x-shop-layout
-    title="phuonghihi - Cửa hàng iPhone chính hãng, giá công khai"
-    description="Mua iPhone chính hãng tại phuonghihi: giá niêm yết công khai, bảo hành 12 tháng, trả góp 0%, thu cũ đổi mới và giao hàng toàn quốc."
+    title="phuonghihi - iPhone cũ xách tay, giá công khai"
+    description="Mua iPhone cũ xách tay tại phuonghihi: giá niêm yết công khai, bảo hành 12 tháng, 1 đổi 1 khi máy lỗi, thu cũ đổi mới và miễn phí giao hàng toàn quốc."
 >
     <x-slot:head>
         {{--
@@ -17,13 +17,13 @@
             'url' => route('home'),
             'logo' => url('/images/logo-icon.svg'),
             'image' => url('/images/logo-icon.svg'),
-            'description' => 'Cửa hàng chuyên iPhone chính hãng: giá niêm yết công khai, bảo hành 12 tháng, trả góp 0%, thu cũ đổi mới, giao hàng toàn quốc.',
+            'description' => 'Cửa hàng chuyên iPhone cũ xách tay: giá niêm yết công khai, bảo hành 12 tháng, 1 đổi 1 khi máy lỗi, thu cũ đổi mới, miễn phí giao hàng toàn quốc.',
             'telephone' => config('shop.phone'),
             'email' => config('shop.email'),
             'priceRange' => config('shop.price_range'),
             'openingHours' => config('shop.opening_hours_schema'),
             'currenciesAccepted' => 'VND',
-            'paymentAccepted' => 'Tiền mặt khi nhận hàng, VNPay, thẻ tín dụng, trả góp',
+            'paymentAccepted' => 'Tiền mặt khi nhận hàng, VNPay'.(config('shop.installment') ? ', trả góp' : ''),
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => config('shop.address.street'),
@@ -53,9 +53,9 @@
     <section class="bg-paper border-b border-line">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-                <p class="text-xs font-bold tracking-[2px] uppercase text-brand">Bộ sưu tập mới</p>
-                <h1 class="mt-3 font-extrabold text-[clamp(32px,4.5vw,48px)] leading-tight text-ink">Điện thoại chính hãng, giá tốt mỗi ngày</h1>
-                <p class="mt-4 text-ink-soft text-base sm:text-lg">Chuyên iPhone chính hãng — từ dòng mới nhất đến các đời máy giá tốt, bảo hành rõ ràng.</p>
+                <p class="text-xs font-bold tracking-[2px] uppercase text-brand">1 đổi 1 trong 12 tháng</p>
+                <h1 class="mt-3 font-extrabold text-[clamp(32px,4.5vw,48px)] leading-tight text-ink">iPhone cũ xách tay, giá tốt mỗi ngày</h1>
+                <p class="mt-4 text-ink-soft text-base sm:text-lg">Máy được kiểm tra kỹ trước khi bán, bảo hành 12 tháng, miễn phí giao hàng toàn quốc.</p>
                 <a href="{{ route('products.index') }}" class="inline-block mt-6 bg-brand hover:bg-brand-dark text-white rounded-2xl px-8 py-4 font-semibold shadow-sm transition">
                     Xem tất cả sản phẩm
                 </a>
@@ -86,9 +86,9 @@
                             <circle cx="12" cy="12" r="9" />
                         </svg>
                     </div>
-                    <h2 class="font-bold text-base text-ink">Sản phẩm chính hãng</h2>
+                    <h2 class="font-bold text-base text-ink">Máy đã kiểm tra kỹ</h2>
                 </div>
-                <p class="text-sm text-ink-soft">100% điện thoại có nguồn gốc rõ ràng, kiểm định chất lượng kỹ lưỡng trước khi đến tay bạn.</p>
+                <p class="text-sm text-ink-soft">iPhone cũ xách tay, được kiểm tra ngoại hình, linh kiện và pin trước khi đến tay bạn.</p>
             </div>
             <div class="bg-white border border-line border-l-[3px] border-l-amber-600 rounded-2xl shadow-sm p-6">
                 <div class="flex items-center gap-3 mb-2">
@@ -98,9 +98,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l1.8 1.8L14.8 10" />
                         </svg>
                     </div>
-                    <h2 class="font-bold text-base text-ink">Bảo hành uy tín</h2>
+                    <h2 class="font-bold text-base text-ink">Bảo hành 12 tháng</h2>
                 </div>
-                <p class="text-sm text-ink-soft">Chính sách bảo hành minh bạch, hỗ trợ kỹ thuật tận tâm và đổi trả nhanh chóng.</p>
+                <p class="text-sm text-ink-soft">1 đổi 1 trong suốt 12 tháng nếu máy lỗi phần cứng do nhà sản xuất.</p>
             </div>
             <div class="bg-white border border-line border-l-[3px] border-l-brand rounded-2xl shadow-sm p-6">
                 <div class="flex items-center gap-3 mb-2">
@@ -109,9 +109,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 3L4 14h6l-1 7 9-11h-6z" />
                         </svg>
                     </div>
-                    <h2 class="font-bold text-base text-ink">Giao hàng nhanh chóng</h2>
+                    <h2 class="font-bold text-base text-ink">Miễn phí giao hàng</h2>
                 </div>
-                <p class="text-sm text-ink-soft">Đóng gói tiêu chuẩn an toàn, vận chuyển toàn quốc và cho phép đồng kiểm khi nhận hàng.</p>
+                <p class="text-sm text-ink-soft">Miễn phí vận chuyển toàn quốc, đóng gói an toàn và cho phép đồng kiểm với đơn COD.</p>
             </div>
         </div>
     </section>

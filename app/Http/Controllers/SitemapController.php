@@ -40,6 +40,10 @@ class SitemapController extends Controller
         $urls = [];
 
         foreach (self::STATIC_ROUTES as $name => $changeFrequency) {
+            if ($name === 'pages.installment' && ! config('shop.installment')) {
+                continue;
+            }
+
             $urls[] = ['loc' => route($name), 'changefreq' => $changeFrequency];
         }
 

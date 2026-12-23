@@ -39,6 +39,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trả góp
+    |--------------------------------------------------------------------------
+    |
+    | Off for now. SHOP_INSTALLMENT=true brings back the /tra-gop page and its
+    | links; the two instalment articles are drafts, publish them in admin.
+    |
+    */
+
+    'installment' => (bool) env('SHOP_INSTALLMENT', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Tài khoản quản trị đầu tiên
     |--------------------------------------------------------------------------
     |

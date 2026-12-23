@@ -3,7 +3,7 @@
 @endphp
 
 <x-shop-layout title="Thu cũ đổi mới - phuonghihi"
-    description="Thu cũ đổi mới iPhone tại phuonghihi: ước tính giá máy cũ ngay trên web, trừ thẳng vào giá máy mới, phần chênh lệch có thể trả góp.">
+    description="Thu cũ đổi mới iPhone tại phuonghihi: ước tính giá máy cũ ngay trên web, trừ thẳng vào giá máy bạn chọn, chỉ trả phần chênh lệch.">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <nav aria-label="Đường dẫn" class="text-sm text-ink-soft mb-6">
             <a href="{{ route('home') }}" class="hover:text-brand transition">Trang chủ</a> /
@@ -12,7 +12,7 @@
         </nav>
 
         <h1 class="font-bold text-3xl text-ink mb-2">Thu cũ lên đời</h1>
-        <p class="text-ink-soft mb-8">Định giá máy cũ minh bạch, trừ thẳng vào hoá đơn khi lên đời máy mới. Chọn model và tình trạng máy bên dưới để xem giá ước tính.</p>
+        <p class="text-ink-soft mb-8">Định giá máy cũ minh bạch, trừ thẳng vào hoá đơn khi lên đời máy. Chọn model và tình trạng máy bên dưới để xem giá ước tính.</p>
 
         <div
             x-data="{
@@ -77,7 +77,7 @@
             <ol class="space-y-2 text-sm text-ink-soft list-decimal list-inside">
                 <li>Ước tính giá trên trang này để tham khảo trước.</li>
                 <li>Mang máy đến cửa hàng để kiểm tra và định giá chính xác.</li>
-                <li>Đồng ý mức giá — trừ thẳng vào hoá đơn mua máy mới, hoặc nhận tiền mặt.</li>
+                <li>Đồng ý mức giá — trừ thẳng vào hoá đơn mua máy, hoặc nhận tiền mặt.</li>
             </ol>
         </div>
     </div>

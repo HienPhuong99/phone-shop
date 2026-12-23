@@ -160,9 +160,25 @@ class CouponTest extends TestCase
 
         $this->assertSame('GIAM10', $order->coupon_code);
         $this->assertEquals(1000000, $order->discount_amount); // 10% of 10.000.000đ
-        // 10.000.000 - 1.000.000 discount + 20.000 Hà Nội shipping.
-        $this->assertEquals(9020000, $order->total_amount);
+        // 10.000.000 - 1.000.000 discount, free shipping.
+        $this->assertEquals(9000000, $order->total_amount);
         $this->assertSame(1, $coupon->fresh()->used_count);
+    }
+
+    public function test_an_order_a_coupon_covers_in_full_is_not_sent_to_vnpay(): void
+    {
+        $coupon = Coupon::create(['code' => 'TANGMAY', 'type' => 'percent', 'value' => 100, 'active' => true]);
+        $this->addToCart();
+        $this->actingAs($this->user)->post(route('cart.coupon.apply'), ['code' => 'TANGMAY']);
+        $buyer = ['recipient_name' => 'Buyer', 'phone' => '0900000000', 'address_line' => '123 Test Street', 'province' => 'Thành phố Hà Nội'];
+
+        $this->post('/thanh-toan', $buyer + ['payment_method' => 'vnpay'])
+            ->assertSessionHasErrors(['payment_method' => 'Đơn hàng 0đ không cần thanh toán online, vui lòng chọn thanh toán khi nhận hàng.']);
+        $this->assertSame(0, Order::count());
+        $this->assertSame(0, $coupon->fresh()->used_count);
+
+        $this->post('/thanh-toan', $buyer + ['payment_method' => 'cod'])->assertSessionHasNoErrors();
+        $this->assertEquals(0, Order::sole()->total_amount);
     }
 
     public function test_a_coupon_used_up_after_the_checkout_page_loaded_stops_the_order_instead_of_charging_full_price(): void

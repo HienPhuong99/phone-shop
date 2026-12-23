@@ -28,7 +28,6 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly CartService $cartService,
         private readonly VnpayService $vnpay,
-        private readonly ShippingService $shipping,
     ) {}
 
     public function index(Request $request): View|RedirectResponse
@@ -66,14 +65,10 @@ class CheckoutController extends Controller
         }
 
         $provinces = ShippingService::PROVINCES;
-        // Every province's fee, handed to the page so it can show the live
-        // total as soon as a province is picked, without a round trip.
-        $shippingFees = collect($provinces)->mapWithKeys(fn ($p) => [$p => $this->shipping->feeFor($p)]);
-
         $vnpayEnabled = $this->vnpay->isEnabled();
         $cartFingerprint = $this->fingerprint($cart->items, fn ($item) => $item->variant->price, $discount);
 
-        return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'shippingFees', 'vnpayEnabled', 'cartFingerprint'));
+        return view('checkout.index', compact('cart', 'addresses', 'subtotal', 'discount', 'coupon', 'provinces', 'vnpayEnabled', 'cartFingerprint'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -192,7 +187,7 @@ class CheckoutController extends Controller
                 // value older than this transaction" reasoning the existing
                 // stock check already followed.
                 $subtotal = (float) $items->sum(fn ($item) => $item->quantity * $variants->get($item->variant_id)->price);
-                $shippingFee = $this->shipping->feeFor($address->province);
+                $shippingFee = ShippingService::FEE;
                 $coupon = null;
 
                 if ($code = $this->cartService->couponCode($request)) {
@@ -221,6 +216,14 @@ class CheckoutController extends Controller
                     && ! hash_equals($data['cart_fingerprint'], $this->fingerprint($items, fn ($item) => $variants->get($item->variant_id)->price, $discount))) {
                     throw ValidationException::withMessages([
                         'cart' => 'Giá, mã giảm giá hoặc giỏ hàng vừa thay đổi. Vui lòng xem lại tổng tiền rồi đặt hàng.',
+                    ]);
+                }
+
+                // A coupon can cover the whole order now that shipping is free,
+                // and VNPay cannot take a payment of 0đ.
+                if ($data['payment_method'] === 'vnpay' && $subtotal + $shippingFee - $discount <= 0) {
+                    throw ValidationException::withMessages([
+                        'payment_method' => 'Đơn hàng 0đ không cần thanh toán online, vui lòng chọn thanh toán khi nhận hàng.',
                     ]);
                 }
 

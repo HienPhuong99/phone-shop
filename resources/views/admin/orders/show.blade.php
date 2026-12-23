@@ -46,7 +46,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-600">Phí vận chuyển</span>
-                    <span class="text-gray-900">{{ number_format($order->shipping_fee, 0, ',', '.') }}đ</span>
+                    <span class="text-gray-900">{{ $order->shipping_fee > 0 ? number_format($order->shipping_fee, 0, ',', '.').'đ' : 'Miễn phí' }}</span>
                 </div>
                 @if ($order->discount_amount > 0)
                     <div class="flex justify-between">

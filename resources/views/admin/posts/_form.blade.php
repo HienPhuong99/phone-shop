@@ -165,7 +165,7 @@
                 <li>Từ khoá chính có nằm trong tiêu đề không?</li>
                 <li>Đoạn đầu có trả lời thẳng câu hỏi ở tiêu đề trong 2–3 câu không?</li>
                 <li>Có ít nhất 3 mục <span class="font-mono">##</span>, mỗi mục là một câu hỏi thật của khách?</li>
-                <li>Có ít nhất 2 link sang trang sản phẩm, trả góp, thu cũ hoặc chính sách?</li>
+                <li>Có ít nhất 2 link sang trang sản phẩm, thu cũ hoặc chính sách?</li>
                 <li>Có con số cụ thể (giá, dung lượng, phần trăm pin, số ngày bảo hành) thay vì lời khen chung chung?</li>
                 <li>Đã điền đủ 3 câu hỏi thường gặp?</li>
                 <li>Ảnh đại diện đã tải lên?</li>

@@ -25,7 +25,6 @@ class CheckoutMoneyInvariantsTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
         mt_srand(42);
-        $ship = new ShippingService;
         $bad = [];
         $placed = 0;
         for ($n = 0; $n < 60; $n++) {
@@ -61,8 +60,8 @@ class CheckoutMoneyInvariantsTest extends TestCase
             if ($c && $o->coupon_code && $c->min_order_amount && $items < $c->min_order_amount) {
                 $bad[] = "#$n coupon below min applied";
             }
-            if ((float) $o->shipping_fee !== (float) $ship->feeFor($province)) {
-                $bad[] = "#$n ship {$o->shipping_fee} vs ".$ship->feeFor($province);
+            if ((float) $o->shipping_fee !== (float) ShippingService::FEE) {
+                $bad[] = "#$n ship {$o->shipping_fee} vs ".ShippingService::FEE;
             }
             if ((float) $o->discount_amount !== (float) $expDisc) {
                 $bad[] = "#$n disc {$o->discount_amount} vs $expDisc";

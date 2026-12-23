@@ -92,7 +92,7 @@ class CheckoutTest extends TestCase
 
         $response = $this->get('/thanh-toan');
 
-        $response->assertOk();
+        $response->assertOk()->assertSee('shippingFee: 0,', false);
     }
 
     public function test_checkout_with_empty_cart_redirects_to_cart(): void
@@ -229,8 +229,8 @@ class CheckoutTest extends TestCase
 
         $order = Order::first();
 
-        // 20.000.000đ variant price + 20.000đ Hà Nội shipping tier.
-        $this->assertEquals(20020000, $order->total_amount);
+        // 20.000.000đ variant price, free shipping.
+        $this->assertEquals(20000000, $order->total_amount);
     }
 
     public function test_a_second_submit_of_the_same_cart_does_not_place_a_second_order(): void

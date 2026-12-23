@@ -45,7 +45,7 @@ class OrderPlaced extends Notification
         }
 
         return $mail
-            ->line('Phí vận chuyển: '.$money($order->shipping_fee))
+            ->line('Phí vận chuyển: '.((float) $order->shipping_fee > 0 ? $money($order->shipping_fee) : 'Miễn phí'))
             ->line('**Tổng cộng: '.$money($order->total_amount).'**')
             ->line('Giao tới: '.$text("{$order->address->recipient_name}, {$order->address->phone}, {$order->address->address_line}, {$order->address->province}"))
             ->action('Xem đơn hàng', route('orders.show', $order))

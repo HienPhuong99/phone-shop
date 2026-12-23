@@ -38,6 +38,7 @@ class AlpineMarkupTest extends TestCase
         $variant->update(['stock_quantity' => 5]);
         Cart::create(['user_id' => $customer->id])->items()->create(['variant_id' => $variant->id, 'quantity' => 1]);
 
+        config(['shop.installment' => true]);
         $pages = [
             [null, '/'], [null, '/san-pham'], [null, route('products.show', $product->slug)], [null, '/tim-kiem?q=iphone'], [null, '/tim-kiem?q=zebra'],
             [null, '/thu-cu-doi-moi'], [null, '/so-sanh?slugs='.$product->slug.','.$other->slug], [null, route('pages.installment')], [null, '/tin-tuc'], [null, '/login'], [null, '/register'],

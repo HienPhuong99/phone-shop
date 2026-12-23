@@ -286,7 +286,7 @@ class ProductShowTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('href="#mo-ta"', false);
         $response->assertDontSee('Mô tả sản phẩm');
-        $response->assertSee('<meta name="description" content="iPhone Trống chính hãng', false);
+        $response->assertSee('<meta name="description" content="iPhone Trống cũ xách tay', false);
     }
 
     public function test_includes_meta_description_and_json_ld_product_schema(): void

@@ -53,8 +53,8 @@
 
     $descriptionText = trim(preg_replace('/\s+/', ' ', (string) $product->description));
     $metaDescription = $descriptionText !== ''
-        ? Illuminate\Support\Str::limit($descriptionText, 155)
-        : "{$product->name} chính hãng, giá ".number_format($offerPrice, 0, ',', '.')."đ tại phuonghihi. Bảo hành 12 tháng, giao toàn quốc.";
+        ? Illuminate\Support\Str::limit("{$product->name} cũ xách tay, bảo hành 12 tháng. {$descriptionText}", 155)
+        : "{$product->name} cũ xách tay, giá ".number_format($offerPrice, 0, ',', '.')."đ tại phuonghihi. Bảo hành 12 tháng, miễn phí giao toàn quốc.";
 
     $canonical = route('products.show', $product->slug);
 
@@ -68,6 +68,7 @@
         'offers' => [
             '@type' => 'Offer',
             'url' => $canonical,
+            'itemCondition' => 'https://schema.org/UsedCondition',
             'priceCurrency' => 'VND',
             'price' => (string) $offerPrice,
             'availability' => $product->total_stock > 0
@@ -266,7 +267,7 @@
             <!-- Ảnh sản phẩm -->
             <div>
                 <div class="relative aspect-square bg-white border border-line rounded-2xl shadow-sm overflow-hidden p-6 sm:p-10 flex items-center justify-center group">
-                    <span class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur border border-line/60 text-[11px] font-bold tracking-wide uppercase text-brand px-2.5 py-1 rounded-full shadow-sm">{{ $product->brand?->slug === 'apple' ? 'Chính hãng VN/A' : 'Chính hãng' }}</span>
+                    <span class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur border border-line/60 text-[11px] font-bold tracking-wide uppercase text-brand px-2.5 py-1 rounded-full shadow-sm">Hàng cũ xách tay</span>
 
                     <button
                         type="button"
@@ -411,21 +412,23 @@
                 <div class="mt-5 rounded-xl border border-line bg-paper/70 divide-y divide-line overflow-hidden">
                     <div class="flex items-center gap-2.5 px-3.5 py-2.5">
                         <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center"><x-spec-icon name="warranty" class="h-4 w-4" /></span>
-                        <span class="text-xs text-ink">Bảo hành chính hãng 12 tháng, 1 đổi 1 trong 30 ngày đầu</span>
+                        <span class="text-xs text-ink">Bảo hành 12 tháng, 1 đổi 1 nếu lỗi phần cứng do nhà sản xuất</span>
                     </div>
+                    @if (config('shop.installment'))
                     <a href="{{ route('pages.services') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-white transition">
                         <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center"><x-spec-icon name="percent" class="h-4 w-4" /></span>
                         <span class="text-xs text-ink">
                             Trả góp 0% — từ <span class="font-semibold" x-text="new Intl.NumberFormat('vi-VN').format(monthlyInstallment) + 'đ'"></span>/tháng (12 tháng)
                         </span>
                     </a>
+                    @endif
                     <div class="flex items-center gap-2.5 px-3.5 py-2.5">
                         <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center"><x-spec-icon name="swap" class="h-4 w-4" /></span>
                         <span class="text-xs text-ink">Thu cũ lên đời, trừ thẳng vào hoá đơn</span>
                     </div>
                     <div class="flex items-center gap-2.5 px-3.5 py-2.5">
                         <span class="shrink-0 w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center"><x-spec-icon name="truck" class="h-4 w-4" /></span>
-                        <span class="text-xs text-ink">Giao hàng toàn quốc, nội thành 2-4 giờ</span>
+                        <span class="text-xs text-ink">Miễn phí giao hàng toàn quốc, nội thành 2-4 giờ</span>
                     </div>
                 </div>
 

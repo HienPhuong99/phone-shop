@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -12,8 +13,13 @@ class PageController extends Controller
         return view('pages.services');
     }
 
-    public function installment(): View
+    public function installment(): View|RedirectResponse
     {
+        // Switched off for now: old links land on the services page, not a 404.
+        if (! config('shop.installment')) {
+            return redirect()->route('pages.services');
+        }
+
         return view('pages.installment');
     }
 

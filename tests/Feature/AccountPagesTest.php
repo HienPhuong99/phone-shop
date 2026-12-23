@@ -158,6 +158,7 @@ class AccountPagesTest extends TestCase
         $this->get(route('pages.trade-in'))
             ->assertSee('<label for="tradein-product"', false)->assertSee('id="tradein-product"', false)
             ->assertSee('name="tradein-condition"', false);
+        config(['shop.installment' => true]);
         $this->get(route('pages.installment'))
             ->assertSee('<label for="installment-price"', false)->assertSee('id="installment-price"', false);
     }

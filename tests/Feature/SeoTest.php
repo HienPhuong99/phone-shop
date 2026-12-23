@@ -88,9 +88,10 @@ class SeoTest extends TestCase
             ->assertSee('"brand":{"@type":"Brand","name":"Samsung"}', false)
             ->assertSee('"price":"24990000"', false)
             ->assertSee('giá 24.990.000đ', false)
-            // VN/A is Apple's Vietnam model code: a Samsung is just "Chính hãng".
-            ->assertDontSee('VN/A');
-        $this->get(route('products.show', $this->product('iPhone 16', 'iphone-16')->slug))->assertSee('Chính hãng VN/A');
+            // The shop sells used, hand-carried phones: never claim otherwise.
+            ->assertSee('UsedCondition"', false)
+            ->assertSee('Hàng cũ xách tay')
+            ->assertDontSee('Chính hãng');
     }
 
     public function test_product_schema_reports_the_rating_only_once_the_product_has_reviews(): void
@@ -194,7 +195,7 @@ class SeoTest extends TestCase
 
     public function test_every_static_page_ships_a_meta_description(): void
     {
-        foreach (['pages.about', 'pages.contact', 'pages.services', 'pages.installment', 'pages.policies', 'pages.policies.warranty'] as $route) {
+        foreach (['pages.about', 'pages.contact', 'pages.services', 'pages.policies', 'pages.policies.warranty'] as $route) {
             $this->get(route($route))->assertSee('<meta name="description" content="', false);
         }
     }

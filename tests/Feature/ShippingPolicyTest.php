@@ -11,16 +11,10 @@ class ShippingPolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_policy_page_shows_the_fees_checkout_charges(): void
+    public function test_the_policy_page_promises_the_fee_checkout_charges(): void
     {
-        $shipping = new ShippingService;
-
-        $this->get(route('pages.policies.shipping'))
-            ->assertOk()
-            ->assertDontSee('Đồng giá 30.000đ')
-            ->assertSee(number_format($shipping->feeFor('Thành phố Hà Nội'), 0, ',', '.').'đ')
-            ->assertSee(number_format($shipping->feeFor('Thành phố Đà Nẵng'), 0, ',', '.').'đ')
-            ->assertSee(number_format($shipping->feeFor('Tỉnh Lào Cai'), 0, ',', '.').'đ');
+        $this->assertSame(0, ShippingService::FEE);
+        $this->get(route('pages.policies.shipping'))->assertOk()->assertSee('Miễn phí vận chuyển toàn quốc');
     }
 
     public function test_the_migration_fixes_the_seeded_post_but_leaves_a_rewritten_one(): void

@@ -104,7 +104,7 @@
                     <p class="text-ink-soft">Tạm tính sau giảm giá</p>
                     <p class="text-xl font-bold text-ink">{{ number_format($subtotal - $discount, 0, ',', '.') }}đ</p>
                 </div>
-                <p class="text-xs text-ink-soft">Chưa gồm phí vận chuyển, tính theo khu vực nhận hàng ở bước thanh toán.</p>
+                <p class="text-xs text-ink-soft">Miễn phí vận chuyển toàn quốc.</p>
             </div>
 
             <div class="mt-6 flex justify-end">
