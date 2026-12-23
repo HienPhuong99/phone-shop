@@ -30,4 +30,8 @@ Thumbs.db
 /raw-images/
 /CLAUDE.md
 /AGENTS.md
-/.claude/launch.json
+/.claude/
+/.mcp.json
+/boost.json
+/ke-hoach-cai-tien-storefront.md
+/ke-hoach-hoan-thien-admin.md
