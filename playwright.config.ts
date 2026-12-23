@@ -8,7 +8,7 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   use: {
-    baseURL: '', // TODO: điền URL project khi cần, ví dụ http://127.0.0.1:8000
+    baseURL: 'http://127.0.0.1:8000',
     headless: true,
     trace: 'on-first-retry',
   },
