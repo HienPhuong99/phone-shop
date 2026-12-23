@@ -1,6 +1,6 @@
 <x-shop-layout
-    :title="$landing ? 'Giá '.$landing->name.' mới nhất - phuonghihi' : 'Bảng giá iPhone mới nhất - phuonghihi'"
-    :description="$landing ? 'Giá '.$landing->name.' đang bán tại phuonghihi: hàng cũ xách tay, bảo hành 12 tháng, miễn phí giao toàn quốc.' : 'Bảng giá iPhone đang bán tại phuonghihi, lọc theo dòng máy, dung lượng, màu và khoảng giá. Hàng cũ xách tay, bảo hành 12 tháng, miễn phí giao toàn quốc.'"
+    :title="$landing ? 'Giá '.$landing->name.' mới nhất - '.config('app.name') : 'Bảng giá iPhone mới nhất - '.config('app.name')"
+    :description="$landing ? 'Giá '.$landing->name.' đang bán tại '.config('app.name').': hàng cũ xách tay, bảo hành 12 tháng, miễn phí giao toàn quốc.' : 'Bảng giá iPhone đang bán tại '.config('app.name').', lọc theo dòng máy, dung lượng, màu và khoảng giá. Hàng cũ xách tay, bảo hành 12 tháng, miễn phí giao toàn quốc.'"
     :canonical="$landingUrl"
     :noindex="$products->isEmpty()"
 >

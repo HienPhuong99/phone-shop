@@ -1,9 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 
-const BASE_URL = 'http://127.0.0.1:8000';
-
 async function addFirstAvailableVariantToCart(page: Page): Promise<void> {
-    await page.goto(`${BASE_URL}/san-pham`);
+    await page.goto('/san-pham');
     await page.locator('a[href*="/san-pham/"]').first().click();
 
     const addButton = page.getByTestId('add-to-cart-button');
@@ -26,7 +24,7 @@ test.describe('Giỏ hàng & thanh toán', () => {
     test('khách vãng lai thêm sản phẩm vào giỏ hàng', async ({ page }) => {
         await addFirstAvailableVariantToCart(page);
 
-        await page.goto(`${BASE_URL}/gio-hang`);
+        await page.goto('/gio-hang');
         await expect(page.getByText('Giỏ hàng của bạn đang trống')).not.toBeVisible();
     });
 
@@ -35,16 +33,16 @@ test.describe('Giỏ hàng & thanh toán', () => {
 
         const uniqueEmail = `e2e-${Date.now()}@example.com`;
 
-        await page.goto(`${BASE_URL}/register`);
+        await page.goto('/register');
         await page.fill('#name', 'Người Dùng Test');
         await page.fill('#email', uniqueEmail);
         await page.fill('#password', 'password123');
         await page.fill('#password_confirmation', 'password123');
         await page.getByRole('button', { name: 'Đăng ký' }).click();
 
-        await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
+        await expect(page).toHaveURL('/dashboard');
 
-        await page.goto(`${BASE_URL}/thanh-toan`);
+        await page.goto('/thanh-toan');
         await page.fill('#recipient_name', 'Người Dùng Test');
         await page.fill('#phone', '0900000000');
         await page.fill('#address_line', '123 Đường Test, Quận 1, TP.HCM');

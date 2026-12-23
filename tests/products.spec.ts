@@ -1,10 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://127.0.0.1:8000';
-
 test.describe('Danh sách sản phẩm', () => {
     test('hiển thị danh sách và cho phép lọc theo khoảng giá', async ({ page }) => {
-        await page.goto(`${BASE_URL}/san-pham`);
+        await page.goto('/san-pham');
 
         await expect(page.getByRole('heading', { name: 'Sản phẩm', exact: true })).toBeVisible();
         await expect(page.getByTestId('product-count')).toContainText(/\d+ sản phẩm/);
@@ -18,7 +16,7 @@ test.describe('Danh sách sản phẩm', () => {
     });
 
     test('mở được trang chi tiết sản phẩm từ danh sách', async ({ page }) => {
-        await page.goto(`${BASE_URL}/san-pham`);
+        await page.goto('/san-pham');
 
         const firstProduct = page.locator('a[href*="/san-pham/"]').first();
         const href = await firstProduct.getAttribute('href');

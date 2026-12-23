@@ -158,7 +158,8 @@ class DashboardTest extends TestCase
     public function test_the_live_site_lists_settings_still_at_their_sample_value(): void
     {
         $this->app['env'] = 'production';
-        config(['mail.default' => 'log', 'vnpay.tmn_code' => '', 'app.url' => 'http://localhost', 'app.debug' => true, 'session.secure' => null]);
+        config(['shop.phone' => '0900 300 300', 'mail.default' => 'log', 'vnpay.tmn_code' => '', 'app.url' => 'http://localhost', 'app.debug' => true, 'session.secure' => null, 'shop.email' => 'hotro@phuonghihi.example', 'mail.from.address' => 'hello@example.com']);
+        $this->admin->forceFill(['email' => 'admin@phoneshop.test'])->save();
 
         $this->actingAs($this->admin)->get(route('admin.dashboard'))
             ->assertSee('Cài đặt còn để mặc định')
@@ -167,9 +168,17 @@ class DashboardTest extends TestCase
             ->assertSee('VNPAY_TMN_CODE')
             ->assertSee('APP_URL vẫn là localhost')
             ->assertSee('APP_DEBUG=false')
-            ->assertSee('SESSION_SECURE_COOKIE=true');
+            ->assertSee('SESSION_SECURE_COOKIE=true')
+            ->assertSee('SHOP_EMAIL')
+            ->assertSee('MAIL_FROM_ADDRESS')
+            ->assertSee('Tài khoản quản trị này vẫn dùng email mẫu')
+            ->assertDontSee('VNPay đang ở chế độ thử');
 
-        config(['shop.phone' => '028 1234 5678', 'mail.default' => 'smtp', 'vnpay.tmn_code' => 'REAL', 'app.url' => 'https://shop.vn', 'app.debug' => false, 'session.secure' => true]);
+        config(['vnpay.tmn_code' => 'REAL', 'vnpay.url' => 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html']);
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertSee('VNPay đang ở chế độ thử');
+
+        config(['shop.phone' => '028 1234 5678', 'mail.default' => 'smtp', 'vnpay.url' => 'https://pay.vnpay.vn/vpcpay.html', 'app.url' => 'https://shop.vn', 'app.debug' => false, 'session.secure' => true, 'shop.email' => 'lienhe@shop.vn', 'mail.from.address' => 'donhang@shop.vn']);
+        $this->admin->forceFill(['email' => 'chu@shop.vn'])->save();
 
         $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertDontSee('Cài đặt còn để mặc định');
     }

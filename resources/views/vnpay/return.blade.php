@@ -13,7 +13,7 @@
     $secondary = 'inline-flex items-center justify-center min-h-[44px] px-6 rounded-2xl border border-line text-ink hover:border-brand hover:text-brand text-sm font-semibold transition';
 @endphp
 
-<x-shop-layout title="Kết quả thanh toán - phuonghihi" :noindex="true">
+<x-shop-layout :title="'Kết quả thanh toán - '.config('app.name')" :noindex="true">
     <div class="max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div class="bg-white border border-line rounded-2xl shadow-sm px-6 py-8 sm:px-10 text-center">
             <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full {{ $tone }}">

@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? config('app.name', 'phuonghihi') }}</title>
+        <title>{{ $title ?? config('app.name') }}</title>
 
         @if ($description)
             <meta name="description" content="{{ $description }}">
@@ -19,9 +19,9 @@
         @endif
 
         <meta property="og:type" content="{{ $ogType }}">
-        <meta property="og:site_name" content="{{ config('app.name', 'phuonghihi') }}">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
         <meta property="og:locale" content="vi_VN">
-        <meta property="og:title" content="{{ $title ?? config('app.name', 'phuonghihi') }}">
+        <meta property="og:title" content="{{ $title ?? config('app.name') }}">
         <meta property="og:url" content="{{ $canonicalUrl() }}">
         @if ($description)
             <meta property="og:description" content="{{ $description }}">
@@ -31,7 +31,7 @@
         <meta property="og:image" content="{{ $ogImage }}">
 
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="{{ $title ?? config('app.name', 'phuonghihi') }}">
+        <meta name="twitter:title" content="{{ $title ?? config('app.name') }}">
         @if ($description)
             <meta name="twitter:description" content="{{ $description }}">
         @endif
@@ -75,9 +75,9 @@
             <header class="bg-brand [padding-top:env(safe-area-inset-top)]">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 min-h-[76px] py-2">
-                        <a href="{{ route('home') }}" aria-label="phuonghihi — Trang chủ" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
+                        <a href="{{ route('home') }}" aria-label="{{ config('app.name') }} — Trang chủ" class="shrink-0 font-extrabold text-xl tracking-tight flex items-center gap-2.5">
                             <img src="{{ asset('images/logo-icon.svg') }}" alt="" class="h-9 w-9 rounded-[11px] shadow-sm">
-                            <span class="hidden sm:inline"><span class="text-white">phuong</span><span class="text-[#FF6B4A]">hihi</span></span>
+                            <span class="hidden sm:block truncate max-w-28 md:max-w-56 lg:max-w-md text-white">{{ config('app.name') }}</span>
                         </a>
 
                         <div class="flex-1 min-w-0 sm:max-w-xl lg:min-w-[12rem]">
@@ -181,7 +181,7 @@
                         <a href="{{ route('pages.contact') }}" class="hover:text-brand transition">Liên hệ</a>
                     </div>
                     <div class="mt-6 text-sm text-ink-soft text-center">
-                        &copy; {{ date('Y') }} phuonghihi.
+                        &copy; {{ date('Y') }} {{ config('app.name') }}.
                     </div>
                 </div>
             </footer>

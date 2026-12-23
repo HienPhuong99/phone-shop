@@ -1,11 +1,11 @@
 @php
     $metaDescription = $activeTopic
-        ? App\Models\Post::TOPICS[$activeTopic].' iPhone: bài viết mới nhất từ phuonghihi — tư vấn chọn máy, so sánh đời máy và hướng dẫn sử dụng, cập nhật thường xuyên.'
-        : 'Tin tức iPhone, tư vấn chọn máy, so sánh đời máy và hướng dẫn sử dụng từ phuonghihi. Bài viết ngắn gọn, đi thẳng vào câu hỏi người mua hay gặp.';
+        ? App\Models\Post::TOPICS[$activeTopic].' iPhone: bài viết mới nhất từ '.config('app.name').' — tư vấn chọn máy, so sánh đời máy và hướng dẫn sử dụng, cập nhật thường xuyên.'
+        : 'Tin tức iPhone, tư vấn chọn máy, so sánh đời máy và hướng dẫn sử dụng từ '.config('app.name').'. Bài viết ngắn gọn, đi thẳng vào câu hỏi người mua hay gặp.';
 @endphp
 
 <x-shop-layout
-    :title="$activeTopic ? App\Models\Post::TOPICS[$activeTopic].' iPhone - Tin tức - phuonghihi' : 'Tin tức - phuonghihi'"
+    :title="$activeTopic ? App\Models\Post::TOPICS[$activeTopic].' iPhone - Tin tức - '.config('app.name') : 'Tin tức - '.config('app.name')"
     :description="$metaDescription"
     :canonical="$activeTopic ? route('posts.index', ['chu-de' => $activeTopic]) : null"
     :noindex="$posts->isEmpty()"

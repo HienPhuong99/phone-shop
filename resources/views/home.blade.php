@@ -1,6 +1,6 @@
 <x-shop-layout
-    title="phuonghihi - iPhone cũ xách tay, giá công khai"
-    description="Mua iPhone cũ xách tay tại phuonghihi: giá niêm yết công khai, bảo hành 12 tháng, 1 đổi 1 khi máy lỗi, thu cũ đổi mới và miễn phí giao hàng toàn quốc."
+    :title="config('app.name').' - iPhone cũ xách tay, giá công khai'"
+    :description="'Mua iPhone cũ xách tay tại '.config('app.name').': giá niêm yết công khai, bảo hành 12 tháng, 1 đổi 1 khi máy lỗi, thu cũ đổi mới và miễn phí giao hàng toàn quốc.'"
 >
     <x-slot:head>
         {{--
@@ -13,7 +13,8 @@
         <script type="application/ld+json">{!! json_encode([
             '@@context' => 'https://schema.org',
             '@type' => 'Store',
-            'name' => config('shop.legal_name'),
+            'name' => config('app.name'),
+            'legalName' => config('shop.legal_name'),
             'url' => route('home'),
             'logo' => url('/images/logo-icon.svg'),
             'image' => url('/images/logo-icon.svg'),
@@ -23,7 +24,7 @@
             'priceRange' => config('shop.price_range'),
             'openingHours' => config('shop.opening_hours_schema'),
             'currenciesAccepted' => 'VND',
-            'paymentAccepted' => 'Tiền mặt khi nhận hàng, VNPay'.(config('shop.installment') ? ', trả góp' : ''),
+            'paymentAccepted' => 'Tiền mặt khi nhận hàng'.(app(\App\Services\VnpayService::class)->isEnabled() ? ', VNPay' : '').(config('shop.installment') ? ', trả góp' : ''),
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => config('shop.address.street'),
@@ -37,7 +38,7 @@
         <script type="application/ld+json">{!! json_encode([
             '@@context' => 'https://schema.org',
             '@type' => 'WebSite',
-            'name' => config('shop.legal_name'),
+            'name' => config('app.name'),
             'url' => route('home'),
             'potentialAction' => [
                 '@type' => 'SearchAction',

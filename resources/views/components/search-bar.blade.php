@@ -12,7 +12,6 @@
         loading: false,
         highlighted: -1,
         controller: null,
-        popular: ['iPhone 16 Pro Max', 'iPhone 15', 'iPhone 14', 'iPhone 13'],
         recent: (() => {
             try { return JSON.parse(localStorage.getItem('recentSearches') || '[]'); }
             catch (e) { return []; }
@@ -150,17 +149,19 @@
         >
             <template x-if="q.trim().length < 2">
                 <div class="p-4">
-                    <p class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2">Từ khoá được tìm nhiều</p>
-                    <div class="flex flex-wrap gap-2">
-                        <template x-for="item in popular" :key="item">
-                            <a
-                                :href="`{{ route('search') }}?q=${encodeURIComponent(item)}`"
-                                @click="addRecent(item)"
-                                class="px-3.5 py-1.5 rounded-full border border-line text-sm font-medium text-ink hover:border-brand hover:text-brand transition"
-                                x-text="item"
-                            ></a>
-                        </template>
-                    </div>
+                    @if ($quickSeries->isNotEmpty())
+                        <p class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2">Chọn theo dòng máy</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($quickSeries as $item)
+                                <a
+                                    href="{{ route('products.index', ['series' => $item->slug]) }}"
+                                    class="px-3.5 py-1.5 rounded-full border border-line text-sm font-medium text-ink hover:border-brand hover:text-brand transition"
+                                >{{ $item->name }}</a>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-sm text-ink-soft">Gõ ít nhất 2 ký tự để tìm.</p>
+                    @endif
                 </div>
             </template>
 
@@ -293,23 +294,9 @@
                         </div>
                     </template>
 
-                    <div class="px-4 pt-4 pb-2">
-                        <p class="text-xs font-bold tracking-wide uppercase text-ink-soft">Từ khoá được tìm nhiều</p>
-                        <div class="flex flex-wrap gap-2 mt-2.5">
-                            <template x-for="item in popular" :key="item">
-                                <a
-                                    :href="`{{ route('search') }}?q=${encodeURIComponent(item)}`"
-                                    @click="addRecent(item)"
-                                    class="min-h-[36px] flex items-center px-3.5 rounded-full border border-line text-sm font-medium text-ink"
-                                    x-text="item"
-                                ></a>
-                            </template>
-                        </div>
-                    </div>
-
                     @if ($quickSeries->isNotEmpty())
-                        <div class="mt-2 px-4 pt-4 pb-6 border-t border-line">
-                            <p class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2.5">Hoặc chọn theo dòng máy</p>
+                        <div class="px-4 pt-4 pb-6">
+                            <p class="text-xs font-bold tracking-wide uppercase text-ink-soft mb-2.5">Chọn theo dòng máy</p>
                             <div class="grid grid-cols-2 gap-2">
                                 @foreach ($quickSeries as $item)
                                     <a

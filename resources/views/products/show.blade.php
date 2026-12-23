@@ -54,7 +54,7 @@
     $descriptionText = trim(preg_replace('/\s+/', ' ', (string) $product->description));
     $metaDescription = $descriptionText !== ''
         ? Illuminate\Support\Str::limit("{$product->name} cũ xách tay, bảo hành 12 tháng. {$descriptionText}", 155)
-        : "{$product->name} cũ xách tay, giá ".number_format($offerPrice, 0, ',', '.')."đ tại phuonghihi. Bảo hành 12 tháng, miễn phí giao toàn quốc.";
+        : "{$product->name} cũ xách tay, giá ".number_format($offerPrice, 0, ',', '.')."đ tại ".config('app.name').". Bảo hành 12 tháng, miễn phí giao toàn quốc.";
 
     $canonical = route('products.show', $product->slug);
 
@@ -107,7 +107,7 @@
 @endphp
 
 <x-shop-layout
-    :title="$product->name.' - phuonghihi'"
+    :title="$product->name.' - '.config('app.name')"
     :hide-bottom-nav="true"
     :description="$metaDescription"
     :og-image="$shareImage ? url($shareImage) : null"
