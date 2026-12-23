@@ -160,7 +160,11 @@
             },
             switchImage(index) {
                 if (index === this.activeImage) return;
-                window.swapPicture([this.$refs.zoomed, this.$refs.picture], this.gallery[index].url, index > this.activeImage ? 1 : -1, () => { this.activeImage = index; });
+                window.swapPicture([this.$refs.zoomed, this.$refs.picture], this.gallery[index].url, index > this.activeImage ? 1 : -1, () => {
+                    this.activeImage = index;
+                    // A colour picked a moment ago may have been overtaken by this change.
+                    this.gallery[0] = this.renders[this.selected?.color] ?? this.gallery[0];
+                });
             },
             get selected() {
                 return this.variants.find(v => v.id === this.selectedId) ?? null;
@@ -321,7 +325,7 @@
                         </button>
                     </template>
 
-                    <div class="max-w-3xl w-full max-h-[85vh] bg-white rounded-2xl p-4 sm:p-8 shadow-2xl flex items-center justify-center">
+                    <div class="relative overflow-hidden max-w-3xl w-full max-h-[85vh] bg-white rounded-2xl p-4 sm:p-8 shadow-2xl flex items-center justify-center">
                         <img
                             :src="gallery[activeImage]?.url"
                             :alt="gallery[activeImage]?.alt"

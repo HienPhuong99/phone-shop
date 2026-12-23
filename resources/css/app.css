@@ -218,7 +218,8 @@
     }
 
     ::view-transition-group(picture) {
-        animation-duration: var(--glide-time);
+        /* Short: the page takes no taps until this is over. */
+        animation-duration: 0.28s;
         animation-timing-function: var(--glide);
     }
 

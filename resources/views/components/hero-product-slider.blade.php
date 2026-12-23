@@ -4,13 +4,20 @@
     x-data="{
         active: 0,
         goal: 0,
+        going: false,
         count: {{ $products->count() }},
+        init() {
+            // Turning the phone changes the width of a slide: stay on the same one.
+            new ResizeObserver(() => this.$refs.rail.scrollTo({ left: this.goal * this.$refs.rail.clientWidth, behavior: 'instant' })).observe(this.$refs.rail);
+        },
         show(index) {
+            if (! this.going) this.goal = index;
             if (index !== this.active) window.settle(this.$refs.dots?.children ?? [], () => { this.active = index; });
         },
         // goal, not active: quick taps count on from where the last one is still heading.
         go(index) {
             this.goal = (index + this.count) % this.count;
+            this.going = true;
             this.$refs.rail.scrollTo({ left: this.goal * this.$refs.rail.clientWidth });
         },
     }"
@@ -22,7 +29,7 @@
     <div
         x-ref="rail"
         @scroll.passive="show(Math.round($el.scrollLeft / $el.clientWidth))"
-        @scroll.debounce.120ms="goal = active"
+        @scroll.debounce.120ms="goal = active; going = false"
         class="hero-rail absolute inset-0 flex overflow-x-auto snap-x snap-mandatory rounded-2xl"
     >
     @foreach ($products as $index => $product)

@@ -163,7 +163,7 @@ class VnpayController extends Controller
         if (! $this->vnpay->isValidSignature($params)) {
             // Anyone can call this address: keep only a short order code of what they sent.
             $code = $params['vnp_TxnRef'] ?? null;
-            Log::warning('VNPay IPN refused: invalid signature', ['order_code' => is_string($code) ? mb_substr($code, 0, 30) : null]);
+            Log::warning('VNPay IPN refused: invalid signature', ['order_code' => is_string($code) ? preg_replace('/[^A-Za-z0-9]/', '', mb_substr($code, 0, 30)) : null]);
 
             return response()->json(['RspCode' => '97', 'Message' => 'Invalid signature']);
         }
