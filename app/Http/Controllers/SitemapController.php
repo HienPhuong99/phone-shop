@@ -26,6 +26,7 @@ class SitemapController extends Controller
         'pages.services' => 'monthly',
         'pages.installment' => 'monthly',
         'pages.trade-in' => 'monthly',
+        'warranty.create' => 'monthly',
         'pages.policies' => 'yearly',
         'pages.policies.warranty' => 'yearly',
         'pages.policies.returns' => 'yearly',

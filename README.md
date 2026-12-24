@@ -31,6 +31,7 @@ Trang sửa sản phẩm: [xem ảnh](docs/images/sua-san-pham.jpg). Đơn hàng
 - Giỏ hàng cho cả khách chưa đăng nhập, tự gộp khi đăng nhập
 - Đặt hàng không cần tài khoản, mã giảm giá, trả tiền khi nhận hoặc qua VNPay
 - Tra cứu đơn bằng mã đơn và số điện thoại; khách có tài khoản xem lại được mọi đơn
+- Tra hạn bảo hành bằng số IMEI, không cần hoá đơn hay tài khoản
 - Đánh giá sản phẩm, chỉ dành cho người đã mua và nhận hàng
 - Tin tức, thu cũ đổi mới, các trang chính sách
 
@@ -38,6 +39,7 @@ Trang sửa sản phẩm: [xem ảnh](docs/images/sua-san-pham.jpg). Đơn hàng
 - Sản phẩm, phiên bản, ảnh, danh mục, thương hiệu, dòng máy
 - Đơn hàng, khách hàng, mã giảm giá, đánh giá, bài viết, thông báo đầu trang
 - Tổng quan: doanh thu, đơn mới, máy sắp hết, cảnh báo cài đặt còn để mẫu trên web thật
+- Ghi IMEI từng máy đã giao, tìm lại đơn bằng IMEI; hệ thống báo khi gõ nhầm số hoặc một máy ghi cho hai đơn
 - Email báo cửa hàng khi có đơn mới; email báo khách có tài khoản khi đặt hàng và khi đơn đổi trạng thái
 
 **Phần kỹ thuật đáng xem**

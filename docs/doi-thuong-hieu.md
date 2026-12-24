@@ -59,7 +59,7 @@ Mỗi cửa hàng một khác, nên phải đọc và sửa bằng tay. **Chủ 
 git grep -nE 'xách tay|[0-9]+ tháng|1 đổi 1|[Mm]iễn phí|[0-9]+-[0-9]+ (giờ|ngày)|đồng kiểm|[Hh]oàn tiền|[Tt]hu cũ|kiểm tra kỹ|VAT' -- resources/views app/Notifications
 ```
 
-- [ ] Đọc cả trang: `resources/views/pages/policies/` (bảo hành, đổi trả, vận chuyển, bảo mật), `about.blade.php`, `services.blade.php`, `trade-in.blade.php` và `home.blade.php`.
+- [ ] Đọc cả trang: `resources/views/pages/policies/` (bảo hành, đổi trả, vận chuyển, bảo mật), `about.blade.php`, `services.blade.php`, `trade-in.blade.php` và `home.blade.php`. Đổi số tháng bảo hành thì sửa cả `WARRANTY_MONTHS` trong `app/Models/Order.php`, trang tra cứu bảo hành tính theo số đó.
 - [ ] Bán máy mới: trong `resources/views/products/show.blade.php` đổi `UsedCondition` thành `NewCondition`. Dòng này không hiện trên trang nhưng báo Google là máy cũ.
 - [ ] Thu cũ đổi mới: giá ước tính là 70%, 55%, 40% giá máy, đặt ở `rate` trong `resources/views/pages/trade-in.blade.php`.
 - [ ] Không chỉ bán iPhone: `git grep -n 'iPhone' -- resources/views` rồi sửa câu chữ.

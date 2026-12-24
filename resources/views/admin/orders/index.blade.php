@@ -3,7 +3,7 @@
         <h1 class="text-lg font-semibold text-gray-900">Đơn hàng</h1>
 
         <form method="GET" class="flex flex-wrap items-center gap-2">
-            <input type="search" name="q" value="{{ request('q') }}" aria-label="Tìm đơn" placeholder="Mã đơn, SĐT hoặc tên" class="text-sm rounded-md border-gray-300 w-48">
+            <input type="search" name="q" value="{{ request('q') }}" aria-label="Tìm đơn" placeholder="Mã đơn, SĐT, tên, IMEI" class="text-sm rounded-md border-gray-300 w-56">
             <select name="status" aria-label="Lọc theo trạng thái" onchange="this.form.submit()" class="text-sm rounded-md border-gray-300">
                 <option value="">Tất cả trạng thái</option>
                 @foreach (['pending' => 'Chờ xử lý', 'paid' => 'Đã thanh toán', 'shipping' => 'Đang giao', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã huỷ'] as $value => $label)

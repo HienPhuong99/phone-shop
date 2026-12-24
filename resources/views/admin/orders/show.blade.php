@@ -82,6 +82,26 @@
             @endif
         </div>
 
+        @if ($order->status !== 'cancelled')
+            <form method="POST" action="{{ route('admin.orders.devices.update', $order) }}" class="mt-4 bg-white border border-gray-200 rounded-lg p-6">
+                @csrf
+                @method('PUT')
+                <h2 class="font-semibold text-gray-900">IMEI máy giao cho khách</h2>
+                <p class="mt-1 text-sm text-gray-500">Mỗi dòng một IMEI, gõ tay hoặc quét mã vạch. Khách tra được hạn bảo hành theo số này. Đổi máy 1 đổi 1 thì thay số cũ bằng số mới, hạn bảo hành vẫn tính từ ngày mua.</p>
+                @php $typed = is_array(old('imeis')) ? old('imeis') : []; @endphp
+                @foreach ($order->items as $item)
+                    <div class="mt-4">
+                        <label for="imeis-{{ $item->id }}" class="flex justify-between gap-3 text-sm text-gray-700">
+                            <span>{{ $item->product_name_snapshot }} ({{ $item->variant_label_snapshot }})</span>
+                            <span class="shrink-0 {{ $item->devices->count() < $item->quantity ? 'text-amber-700' : 'text-emerald-700' }}">Đã ghi {{ $item->devices->count() }}/{{ $item->quantity }}</span>
+                        </label>
+                        <textarea id="imeis-{{ $item->id }}" name="imeis[{{ $item->id }}]" rows="{{ min($item->quantity, 6) }}" inputmode="numeric" autocomplete="off" spellcheck="false" class="mt-1 block w-full rounded-md border-gray-300 text-sm tabular-nums">{{ array_key_exists($item->id, $typed) && ! is_array($typed[$item->id]) ? $typed[$item->id] : $item->devices->pluck('imei')->implode("\n") }}</textarea>
+                    </div>
+                @endforeach
+                <button type="submit" class="mt-4 text-sm bg-brand hover:bg-brand-dark text-white px-3 py-1.5 rounded-md">Lưu IMEI</button>
+            </form>
+        @endif
+
         <a href="{{ route('admin.orders.index') }}" class="inline-flex items-center min-h-[44px] mt-2 text-brand hover:underline text-sm">&larr; Quay lại danh sách</a>
     </div>
 </x-admin-layout>
