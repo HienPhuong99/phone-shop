@@ -40,7 +40,7 @@ class OrderLookupController extends Controller
                 )
                 // An old number saved with other characters, typed the same way.
                 ->orWhere('phone', $data['phone'])))
-            ->with(['items', 'address', 'payment'])
+            ->with(['items.devices', 'address', 'payment'])
             ->first();
 
         if (! $order) {
@@ -63,7 +63,7 @@ class OrderLookupController extends Controller
      */
     public function confirmation(Order $order): View
     {
-        $order->load(['items', 'address', 'payment']);
+        $order->load(['items.devices', 'address', 'payment']);
 
         return view('orders.show', ['order' => $order, 'isGuestView' => true]);
     }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\NewOrderForShop;
 use App\Notifications\OrderPlaced;
 use App\Notifications\OrderStatusChanged;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,9 @@ class Order extends Model
     public const STATUS_COMPLETED = 'completed';
 
     public const STATUS_CANCELLED = 'cancelled';
+
+    /** The policy pages promise the same number of months: change both together. */
+    public const WARRANTY_MONTHS = 12;
 
     protected function casts(): array
     {
@@ -57,6 +61,12 @@ class Order extends Model
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class);
+    }
+
+    /** Last day the phones are covered, counted from the day of purchase as the policy says. */
+    public function warrantyEndsOn(): CarbonInterface
+    {
+        return $this->created_at->copy()->addMonthsNoOverflow(self::WARRANTY_MONTHS)->endOfDay();
     }
 
     /**
@@ -118,8 +128,9 @@ class Order extends Model
     }
 
     /**
-     * Give back what this order was holding — its items to stock and its
-     * coupon use to the coupon — for an order that is being cancelled.
+     * Give back what this order was holding — its items to stock, its coupon
+     * use to the coupon and its phones' IMEIs, which must not keep a warranty
+     * or block the next sale — for an order that is being cancelled.
      * Call it inside the same transaction that sets the cancelled status.
      */
     public function releaseStockAndCoupon(): void
@@ -130,6 +141,8 @@ class Order extends Model
                 ProductVariant::whereKey($item->variant_id)->increment('stock_quantity', $item->quantity);
             }
         }
+
+        SoldDevice::whereIn('order_item_id', $this->items->modelKeys())->delete();
 
         if ($this->coupon_code) {
             Coupon::where('code', $this->coupon_code)->where('used_count', '>', 0)->decrement('used_count');

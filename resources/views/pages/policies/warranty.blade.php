@@ -2,7 +2,7 @@
     :description="'Chính sách bảo hành iPhone tại '.config('app.name').': thời hạn bảo hành, trường hợp được bảo hành, trường hợp từ chối và cách gửi máy bảo hành.'">
     <div>
         <h2>Thời hạn bảo hành</h2>
-        <p>12 tháng kể từ ngày mua, do cửa hàng trực tiếp bảo hành, tính theo số IMEI ghi trên hoá đơn. Thời hạn bảo hành được tra cứu công khai tại quầy hoặc qua hotline, không cần giữ hoá đơn giấy.</p>
+        <p>12 tháng kể từ ngày mua, do cửa hàng trực tiếp bảo hành, tính theo số IMEI ghi trên hoá đơn. Thời hạn bảo hành được tra cứu công khai ở trang <a href="{{ route('warranty.create') }}" class="text-brand hover:text-brand-dark font-medium">Tra cứu bảo hành</a>, tại quầy hoặc qua hotline, không cần giữ hoá đơn giấy.</p>
     </div>
 
     <div>

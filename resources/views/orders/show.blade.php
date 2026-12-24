@@ -40,6 +40,9 @@
                                     <a href="{{ route('products.show', $item->product) }}#danh-gia" class="inline-flex items-center min-h-[44px] sm:min-h-0 ml-1 font-medium text-brand hover:text-brand-dark">Đánh giá</a>
                                 @endif
                             @endif
+                            @foreach ($item->devices as $device)
+                                <span class="block text-ink-soft tabular-nums">IMEI {{ $device->imei }} · Bảo hành đến hết {{ $order->warrantyEndsOn()->format('d/m/Y') }}</span>
+                            @endforeach
                         </span>
                         <span class="text-ink font-medium shrink-0 whitespace-nowrap">{{ number_format($item->subtotal, 0, ',', '.') }}đ</span>
                     </div>

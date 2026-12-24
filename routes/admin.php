@@ -39,6 +39,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::patch('orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+    Route::put('orders/{order}/devices', [OrderController::class, 'updateDevices'])->name('orders.devices.update');
 
     Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
     Route::patch('reviews/{review}/toggle-hidden', [ReviewController::class, 'toggleHidden'])->name('reviews.toggle-hidden');

@@ -81,7 +81,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // The framework's own redirect back, minus array values: a text box
         // sent as email[]=a would come back through old('email') and crash
-        // the form page. The post editor's FAQ rows are the one real array.
+        // the form page. The real arrays are the post editor's FAQ rows and an
+        // order's IMEI boxes, whose views check what they get back.
         $exceptions->render(function (ValidationException $e, Request $request) {
             if ($e->response || $request->expectsJson()) {
                 return null;
@@ -91,7 +92,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $errorBag = $request->input('_error_bag');
 
             return redirect($e->redirectTo ?? url()->previous())
-                ->withInput(Arr::where($input, fn ($value, $key) => ! is_array($value) || $key === 'faqs'))
+                ->withInput(Arr::where($input, fn ($value, $key) => ! is_array($value) || in_array($key, ['faqs', 'imeis'], true)))
                 ->withErrors($e->errors(), is_string($errorBag) ? $errorBag : $e->errorBag);
         });
     })->create();

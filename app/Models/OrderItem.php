@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['order_id', 'variant_id', 'product_id', 'product_name_snapshot', 'variant_label_snapshot', 'price_snapshot', 'quantity'])]
 class OrderItem extends Model
@@ -40,6 +41,12 @@ class OrderItem extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'variant_id');
+    }
+
+    /** The phones handed over for this line, once the shop has recorded them. */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(SoldDevice::class);
     }
 
     public function getSubtotalAttribute(): string

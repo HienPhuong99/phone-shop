@@ -177,6 +177,8 @@
                         <a href="{{ route('posts.index') }}" class="hover:text-brand transition">Tin tức</a>
                         <a href="{{ route('pages.services') }}" class="hover:text-brand transition">Dịch vụ</a>
                         <a href="{{ route('pages.policies') }}" class="hover:text-brand transition">Chính sách</a>
+                        <a href="{{ route('orders.lookup') }}" class="hover:text-brand transition">Tra cứu đơn hàng</a>
+                        <a href="{{ route('warranty.create') }}" class="hover:text-brand transition">Tra cứu bảo hành</a>
                         <a href="{{ route('pages.about') }}" class="hover:text-brand transition">Giới thiệu</a>
                         <a href="{{ route('pages.contact') }}" class="hover:text-brand transition">Liên hệ</a>
                     </div>

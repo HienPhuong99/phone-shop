@@ -15,6 +15,7 @@ use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VnpayController;
+use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +74,12 @@ Route::post('/don-hang/tra-cuu', [OrderLookupController::class, 'show'])
 Route::get('/don-hang/xac-nhan/{order}', [OrderLookupController::class, 'confirmation'])
     ->middleware('signed')
     ->name('orders.guest-show');
+
+// Throttle: IMEI của cùng một đời máy gần nhau, không giới hạn thì dò được máy shop đã bán.
+Route::get('/bao-hanh', [WarrantyController::class, 'create'])->name('warranty.create');
+Route::post('/bao-hanh', [WarrantyController::class, 'show'])
+    ->middleware('throttle:10,1,warranty')
+    ->name('warranty.show');
 
 Route::get('/dich-vu', [PageController::class, 'services'])->name('pages.services');
 Route::get('/tra-gop', [PageController::class, 'installment'])->name('pages.installment');
